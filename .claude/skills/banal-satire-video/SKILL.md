@@ -71,6 +71,7 @@ Before starting, read `references/learnings.md` and `references/graphics-roadmap
 5. **Graphics upgrade**: take the top item of "Next" in `references/graphics-roadmap.md`, build it into the shared code (template base/props/compositions) and use it in this video. Every video must look at least a little better than the last.
 6. **Check**: `npx hyperframes lint`, then `npx hyperframes snapshot --at <one time per shot, plus mid-action moments> --no-end` and look at every still: full figure and face in frame, nothing inside anything, key prop readable. Fix, re-snapshot.
 7. **Render** in the background, one render at a time (software GL, ≈10–14 min): `npx hyperframes render -o <out>.mp4`. Look at a contact sheet of the result before sending it.
+   When the user asks how far a video is, answer with the bar from `python3 $SK/scripts/progress.py <render.log> <out.mp4>` (redirect the render output to a log file for this).
 
 ## Voice (locked)
 
