@@ -1,6 +1,6 @@
 ---
 name: banal-satire-video
-description: Make a short German low-poly 3D satire video (hook line with an absurd overkill, everyday problem, „… einfach …“, „Denn …, … hingegen nicht.“), with the most gripping TikTok hook per video, (banal problem, normal fix, absurdly exaggerated alternative), with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
+description: Make a short German low-poly 3D satire video (gripping TikTok hook with an absurd overkill, everyday problem, „… einfach …“, „Denn …“ and a concrete payoff ending) with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
 metadata:
   internal: true
 ---
@@ -14,7 +14,14 @@ the same low-poly character, the same narrator voice, word-by-word captions, ✅
 
 ## The format
 
-> [Hook: the overkill in one punchy line] [the everyday problem] · [normal fix as a short imperative with „einfach“] · „Denn [absurde Folge], [normale Lösung] hingegen nicht.“
+> [Hook: the overkill in one punchy line] [the everyday problem] · [normal fix as a short imperative with „einfach“] · „Denn [absurde Folge] – [Schluss-Pointe].“
+
+**The ending line (user rule: „… hingegen nicht“ is worn out, don't use it any more).** End with a concrete, visual payoff instead, and vary the pattern from video to video:
+- **Concrete promise**: „… – der Lieferdienst klingelt in dreißig Minuten.“
+- **Twist**: „… – und die Fliege ist immer noch da.“
+- **Callback to the hook**: „… Und das Kraftwerk? Läuft einfach weiter.“
+- **Short contrast without „hingegen“**: „Die Mikrowelle braucht dreißig Sekunden.“
+The last shot shows exactly that payoff (the doorbell + pizza box, the fly still sitting there).
 
 The structure stays (overkill → problem → normal fix → absurd consequence → normal fix), but the **first sentence is chosen per video** (see "The hook" below). „Wusstest du, dass du nicht … musst, wenn …?“ is one option, not a must.
 
@@ -25,7 +32,19 @@ Five shots, one per clause; the absurd image comes first, so the first second al
 2. the problem
 3. the normal fix ✅
 4. „Denn [Folge]“: the absurd consequence
-5. „[normale Lösung] hingegen nicht“: back to the normal fix ✅ (or a twist ending, e.g. the fly survives)
+5. the ending line: the payoff of the normal fix ✅ (or a twist ending, e.g. the fly survives)
+
+## Long format: escalation with slang (~20–30 s)
+
+When the user wants a longer video or the youth-slang tone („Digga", „Bro", „Sheesh", „Wallah", „ehrenlos", „komplett lost", „du Lauch"), use this instead of the 5-shot sentence:
+
+> [Hook: problem + refusal of the normal fix] · Level eins: [overkill 1]. [what breaks]? [Ausruf]. · Level zwei: … · Level drei: … · [Twist question]? [Twist answer]. [Slang punchline].
+
+- The narrator talks like a mate who comments, not a teacher; slang words sit at the end of a beat (one per beat at most) and are coloured yellow (`"slang"` in `hud_cfg.json`), the things that break are red.
+- Each level is bigger than the last (furniture → room → house); a „LEVEL n VON 3 · NAME" badge (`"badges"` in `hud_cfg.json`) sits top left during its level.
+- The twist undoes the whole effort (the remote was under his butt) and the last word gets a visual pun (a leek drops on his head at „Lauch").
+- Plan: `plan_shots.py <align> <cfg> "Aufstehen,Level,Level,Level,Und,Lag"` (any number of cut words) prints `s2..sN`; put beats inside shots (the hit, the rip) into `window.__kBeats` in `world.html` by hand from `align.json`.
+- Reference: `examples/fernbedienung` (sofa, telescopic grabber, vase crash, drone shredding a curtain, tower crane lifting a roof, crane hook lifting the hero, leek).
 
 ## The hook (find the most exciting opening for every video)
 
@@ -49,29 +68,53 @@ Viewers decide in the first 1–2 seconds whether they keep watching. For every 
 ## Work loop
 
 `SK=.claude/skills/banal-satire-video` (paths below are relative to it). The CLI is `npx hyperframes` (or a global `hyperframes`).
-Before starting, read `references/learnings.md` and `references/graphics-roadmap.md`.
+**First, always:** `$SK/scripts/sync_skill.sh pull` – merges the newest version of this skill from `main` (other sessions improve it too). Then read `references/learnings.md` and `references/graphics-roadmap.md`.
+On a fresh clone the SFX and voice reference are Git LFS pointers: run `git lfs pull --include=".claude/skills/banal-satire-video/**"` first (a 130-byte `.mp3` means it was not pulled).
 
-1. **Idea**: give the user 5–6 ideas (line + one sentence of what is seen), recommend two; the user picks. Never start a video on an idea they have not picked.
+1. **Idea**: follow `references/ideation.md` (problem × overkill family, at least two techniques, score the 5 gates, skip "Done"). Give the user 5–6 ideas (title, hook line, one sentence of what is seen, format), recommend two; the user picks. Never start a video on an idea they have not picked.
+1b. **Text**: follow `references/writing.md`: write 3 versions with different hooks, run `python3 -I $SK/scripts/text_check.py "<text>" --target <s>` on each, fix every ✗, pick the best and say why in one line. Never voice a first draft.
 2. **Project + voice + captions in one command** (once per machine first: `$SK/scripts/setup_voice_env.sh <venv>`):
-   `VENV=<venv> $SK/scripts/new_video.sh <project> "<hook …. … einfach … . Denn …, … hingegen …>" [first words of shots 2–5, e.g. "wenn,Stell,Denn,in"]`
+   `VENV=<venv> $SK/scripts/new_video.sh <project> "<hook … . … einfach … . Denn … – [payoff].>" [first words of shots 2–5, e.g. "wenn,Stell,Denn,der"]`
    It copies the template, speaks the sentence in the cloned voice (one take), aligns the words, drafts `hud_cfg.json`, applies the captions and prints `window.__kShots`. Without the cuts argument it finds the shots for the „Wusstest du“ pattern or falls back to the spoken pauses; pass the cuts for any other hook.
    Read the printed alignment: every `|` (pause) must sit after a comma or period; if a word is misheard, rephrase that word and run again.
-3. **Timing**: paste the printed `window.__kShots` into `compositions/world.html`. Add one big SFX (impact, glitch) on the stressed word of shot 1 and shot 4 in `hud_cfg.json`, then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
-4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90; a set's ground and floors must stay within ±14 m of its offset, wide outdoor grounds go to x ≥ 120, or overlapping floors flicker) from the prop library first (`lib/props.part.js`: `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`, set dressing: `propPlant`, `propFrame`, `propClock`, `propRug`, `propShelf`, `propFloorLamp`, `propNightstand`), then build:
+3. **Timing and sound**: paste the printed `window.__kShots` into `compositions/world.html`. Every big hit gets three things at the same time: the right SFX from the kit (table below), a `"flashes"` entry in `hud_cfg.json` and the time in `window.__kHits` (camera shake). Then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
+4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90; a set's ground and floors must stay within ±14 m of its offset, wide outdoor grounds go to x ≥ 120, or overlapping floors flicker) from the prop library first (`lib/props.part.js`: `propSofa`, `propRemote`, `propHook`, `propDrone`, `propLeek`, `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`, set dressing: `propPlant`, `propFrame`, `propClock`, `propRug`, `propShelf`, `propFloorLamp`, `propNightstand`), then build:
    `cat lib/base.part.js lib/props.part.js lib/sets.part.js > lib/build.js`
-   Write the five shots in `compositions/world.html`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
+   Write the shots in `compositions/world.html`; call `setMood("indoor" | "outdoor" | "night")` at the top of each shot (warm/cool rim light, light fog outdoors) and let every shot move with `drift(...)`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
    - `examples/akku`: phone in hand, kneeling, sparks, electrocution, charring
    - `examples/nachbar`: sledgehammer held with both hands, exploding brick wall, doorbell press, shower, door
    - `examples/umzug`: carrying a box on a sidewalk, moving truck, items flying into a basket, unrolling invoice, broom; `remap()` for hook order
    - `examples/feuerwehr`: watering can pour, phone at the ear (`reachArm`), fire truck with water cannon, growing water jet, flood, things washing away
    - `examples/hauswand`: front wall tipping out, window opened by its handle, sweating, crowd with phones, character in underwear
    - `examples/flug`: airport departure board, boarding pass + suitcase held, tall building with camera tilt, walking up stairs, beach with a passing plane
+   - `examples/vulkan`: long pole held with both hands over lava, mug melting in drips, microwave with turntable and button press, steam, mug at the mouth
+   - `examples/kran-haus`: tower crane with cables to the roof, whole house lifted and tilted, furniture tumbling out of the door onto the street, pocket patting, locksmith van with readable label, second character holding up a key; uses `__kFocus`
    - `examples/kraftwerk`: two-handed lever, power plant with cooling towers and steam, lying in bed, light switch press, room going dark, night city whose lights go out in a wave, Zzz
+   - `examples/pizza`: seated on a sofa with a thought bubble, phone shown to the camera, convertible with hands on the steering wheel on a scrolling highway (road, trees and a big green sign move, the car stays), day→dusk→night→day time-lapse, door that opens towards the wall, courier handing boxes over (`give` blend) and the hero turning to the camera
+   - `examples/fernbedienung` (long format): seated on a sofa, telescopic grabber from the hand, vase tipping off a sideboard and shattering, drone through a window, curtain strips torn off, tower crane lifting a roof (ropes via `link()`), hero hanging from a crane hook by the collar, leek landing on a head
    (Older examples define their own helpers; new sets use the `prop*` library.)
 5. **Graphics upgrade**: take the top item of "Next" in `references/graphics-roadmap.md`, build it into the shared code (template base/props/compositions) and use it in this video. Every video must look at least a little better than the last.
-6. **Check**: `npx hyperframes lint`, then `npx hyperframes snapshot --at <one time per shot, plus mid-action moments> --no-end` and look at every still: full figure and face in frame, nothing inside anything, key prop readable. Fix, re-snapshot.
+6. **Check**: `npx hyperframes lint`, then the automatic frame check `node $SK/scripts/check_frames.mjs <project>` (needs `NODE_PATH=$(npm root -g)`; ~1 min, no rendering). It lists every moment where the figure or a focus prop is cut off (CUT), only the feet are cut (FEET), the face is hidden behind something (HIDDEN), the ✅/⚠️ badge or the caption sits on the face (ICON, CAPTION), the figure is tiny (SMALL), and floors that overlap in one plane and will flicker (FLICKER). Register props that must stay in frame with `window.__kFocus = (t) => [obj, …]` in `world.html`. Fix until it prints OK (a FEET line is fine for a deliberate medium shot), then `npx hyperframes snapshot --at <one time per shot, plus mid-action moments> --no-end` and look at every still: nothing inside anything, key prop readable, it reads at a glance.
 7. **Render** in the background, one render at a time (software GL, ≈10–14 min): `npx hyperframes render -o <out>.mp4`. Look at a contact sheet of the result before sending it.
    When the user asks how far a video is, answer with the bar from `python3 $SK/scripts/progress.py <render.log> <out.mp4>` (redirect the render output to a log file for this).
+
+## Sound effects
+
+`new_video.sh` synthesizes a comedy kit into `assets/audio/` (`scripts/make_sfx.py`, deterministic, no downloads), next to the template's whoosh/impact/glitch/ping/chime/pop. Pick the sound that matches the action, never a generic whoosh for everything:
+
+| SFX | Use for | Volume |
+| --- | --- | --- |
+| shatter | glass, vase, plate breaks | 0.45 |
+| bonk / boing | hit on the head, something lands or bounces (visual pun) | 0.5 / 0.4 |
+| rip | curtain, paper, clothes tear | 0.45 |
+| buzz / drill | drone, fly / drill, saw, power tools | 0.2 |
+| rumble / creak | crane, truck, earthquake / roof, door, ladder | 0.45 / 0.4 |
+| slide-up / slide-down | something lifts / falls, fail moment | 0.2 |
+| scratch | freeze before the twist („Und die Fernbedienung?") | 0.35 |
+| swish | fast camera move, throw | 0.3 |
+| ding | level badge pops in | 0.3 |
+| splash | water, flood, drink | 0.4 |
+| impact-bass-1/2, glitch-1 | under the biggest hit (layer with the specific sound) | 0.4–0.55 |
 
 ## Voice (locked)
 
@@ -101,4 +144,4 @@ The user wants this skill to get better with every video: graphics a bit nicer e
 2. If a fix is reusable, put it into the code too: a helper in `template/compositions/world.html` or `template/lib/base.part.js`, a script in `scripts/`, or a new worked example under `examples/<name>/` (its build file, `world.html`, `hud_cfg.json`).
 3. Move the graphics upgrade you shipped to "Done" in `references/graphics-roadmap.md`; add new upgrade ideas to "Next". Props you modelled for this video that could appear again go into `template/lib/props.part.js` as a `prop*` factory.
 4. Update this SKILL.md when the work loop or a rule changed.
-5. Commit only the skill folder (`.claude/skills/banal-satire-video/`) with a `docs:`/`feat:` message and push it to the session's development branch; say in one line what was improved. Never push to `main` directly; a pull request carries it there.
+5. Commit only the skill folder (`.claude/skills/banal-satire-video/`) with a `docs:`/`feat:` message, then run `$SK/scripts/sync_skill.sh publish`: it merges `main` (keeps other sessions' progress), pushes the session branch and puts the skill folder onto `main`. **The user allowed pushing this folder – and only this folder – directly to `main`, so every session always has the newest skill; no pull request needed.** On a merge conflict keep both sides' improvements (never drop another session's work), commit, publish again. If the push to `main` is refused, tell the user. Say in one line what was improved.

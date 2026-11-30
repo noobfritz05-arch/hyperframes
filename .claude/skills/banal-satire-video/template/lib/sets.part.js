@@ -9,5 +9,5 @@
   const hero = makeChar(0x8db3d6, 0x3b4c6e, false);
   scene.add(hero);
 
-  window.__kWorld = { S, sm, hash, renderer, scene, camera, hemi, key, fill, hero, setExpr, poseWalk, poseIdle, poseSit, poseSquat, holdBelly, tintTo };
+  window.__kWorld = { S, sm, hash, renderer, scene, camera, hemi, key, fill, rim, setMood, hero, setExpr, poseWalk, poseIdle, poseSit, poseSquat, holdBelly, tintTo };
 })();

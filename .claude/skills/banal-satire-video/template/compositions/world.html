@@ -20,6 +20,8 @@
     // paste the line printed by new_video.sh / plan_shots.py:
     // s2 = "wenn…", s3 = the imperative ("…einfach…"), s4 = "Denn…", s5 = the last clause.
     window.__kShots = { s2: 1.4, s3: 3.0, s4: 4.6, s5: 7.2 };
+    // big hits (camera shake; pair them with "flashes" + an impact SFX in hud_cfg.json)
+    window.__kHits = [];
   </script>
   <script src="lib/three.min.js"></script>
   <script src="lib/build.js"></script>
@@ -116,6 +118,35 @@
         pointBone(arm.el, Hn.sub(arm.el.getWorldPosition(new THREE.Vector3())));
       }
 
+      // camera life (graphics roadmap, done in Fernbedienung): every shot drifts from one framing to another
+      //   return drift(t, shotStart, shotEnd, camFrom, camTo, lookFrom, lookTo);
+      const drift = (t, a, b, p0, p1, q0, q1) => {
+        const k = sm((t - a) / (b - a));
+        return [p0.clone().lerp(p1, k), q0.clone().lerp(q1, k)];
+      };
+      // thin cylinder (height 1, along y) stretched between two world points: ropes, cables
+      const _UP = new THREE.Vector3(0, 1, 0);
+      function link(m, a, b) {
+        const d = b.clone().sub(a);
+        m.position.copy(a).add(b).multiplyScalar(0.5);
+        m.scale.set(1, d.length(), 1);
+        m.quaternion.setFromUnitVectors(_UP, d.normalize());
+      }
+
+      // impact shake: list the big hits in window.__kHits (seconds); the camera jolts and settles in ~0.35 s
+      const _shake = new THREE.Vector3();
+      function shake(t, hits, amp) {
+        _shake.set(0, 0, 0);
+        for (const h of hits || []) {
+          const d = t - h;
+          if (d < 0 || d > 0.4) continue;
+          const k = Math.exp(-d * 11) * (amp || 0.06);
+          _shake.x += Math.sin(d * 63) * k;
+          _shake.y += Math.cos(d * 51) * k * 0.7;
+        }
+        return _shake;
+      }
+
       function shotCam(t) {
         if (t < S.s2) return [V(0.4, 1.6, 1.8), V(0, 1.45, -1.0)];
         if (t < S.s3) return [V(0.4, 1.6, 1.8), V(0, 1.45, -1.0)];
@@ -144,8 +175,9 @@
         }
         keepOut(hero, WALL_Z);
         const [p, q] = shotCam(t);
-        camera.position.copy(p);
-        camera.lookAt(q);
+        const sh = shake(t, window.__kHits);
+        camera.position.copy(p).add(sh);
+        camera.lookAt(q.clone().add(sh));
         key.position.set(p.x + 4, 7, 6);
         key.target.position.set(q.x, 0, q.z);
         renderer.render(scene, camera);
