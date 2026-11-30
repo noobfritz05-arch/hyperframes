@@ -1,0 +1,271 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #a9d6f5;
+    }
+    #k-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1080" data-height="1920">
+    <canvas id="k-canvas" width="1620" height="2880"></canvas>
+  </div>
+  <script>
+    // Shot boundaries in seconds (voice starts at 0.2). Take them from align.json:
+    // s2 = first word of "solltest…", s3 = "und nicht…", s4 = "Denn…", s5 = the last clause.
+    window.__kShots = { s2: 2.65, s3: 3.8, s4: 5.59, s5: 8.06 };
+  </script>
+  <script src="lib/three.min.js"></script>
+  <script src="lib/build.js"></script>
+  <script>
+    (function () {
+      const W = window.__kWorld;
+      const { S, sm, hash, renderer, scene, camera, hemi, key, hero, undies, sash, handleTip, curtains, thermo, front, dust, sweat, crowd, cphones, BACK_Z, FRONT_Z, setExpr, poseIdle, tintTo } = W;
+      const P = hero.userData;
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      const tv = new THREE.Vector3();
+      const tv2 = new THREE.Vector3();
+      const box3 = new THREE.Box3();
+      // ---- physical-correctness helpers (use them in every shot) ----
+      const WALL_Z = -2.385; // front face of the back wall of the current set
+      // stand exactly on the floor and never inside the back wall
+      function keepOut(c, wallZ) {
+        const Q = c.userData;
+        c.updateMatrixWorld(true);
+        box3.makeEmpty();
+        for (const part of [Q.legL.hip, Q.legR.hip, Q.torso]) box3.expandByObject(part);
+        c.position.y -= box3.min.y;
+        if (wallZ !== undefined && box3.min.z < wallZ) c.position.z += wallZ - box3.min.z;
+        c.children[0].position.y = 0.012 - c.position.y; // contact shadow stays on the floor
+        c.updateMatrixWorld(true);
+      }
+      const handOf = (arm) => arm.el.children[arm.el.children.length - 1];
+      // aim one straight arm at a world point; k blends from rest (0) to touching (1)
+      const restQ = new THREE.Quaternion();
+      const aimQ = new THREE.Quaternion();
+      function aimArm(c, arm, target, k) {
+        c.updateMatrixWorld(true);
+        arm.sh.getWorldPosition(tv);
+        tv2.copy(target).sub(tv).normalize();
+        const inv = new THREE.Quaternion();
+        c.userData.torso.getWorldQuaternion(inv);
+        tv2.applyQuaternion(inv.invert());
+        aimQ.setFromUnitVectors(new THREE.Vector3(0, -1, 0), tv2);
+        restQ.setFromEuler(new THREE.Euler(0, 0, 0.08));
+        arm.sh.quaternion.copy(restQ).slerp(aimQ, k);
+        arm.el.rotation.set(0, 0, 0);
+      }
+      // put a held object at a hand (world position), e.g. a phone or a tool
+      function atHand(c, arm, obj, offset) {
+        c.updateMatrixWorld(true);
+        handOf(arm).getWorldPosition(tv);
+        obj.position.copy(tv).add(offset || V(0, 0, 0));
+      }
+
+      // stand on a raised ground (e.g. the sidewalk)
+      function stand(c, gy, wallZ) {
+        keepOut(c, wallZ);
+        c.position.y += gy;
+        c.children[0].position.y += gy;
+      }
+      function carryPose(c) {
+        const Q = c.userData;
+        Q.armL.sh.rotation.set(-1.15, 0, 0.32);
+        Q.armR.sh.rotation.set(-1.15, 0, -0.32);
+        Q.armL.el.rotation.set(-0.5, 0, 0);
+        Q.armR.el.rotation.set(-0.5, 0, 0);
+      }
+      function between(c, obj, up) {
+        c.updateMatrixWorld(true);
+        handOf(c.userData.armL).getWorldPosition(tv);
+        handOf(c.userData.armR).getWorldPosition(tv2);
+        obj.position.copy(tv).add(tv2).multiplyScalar(0.5);
+        obj.position.y += up;
+      }
+      // two-bone reach: shoulder + elbow bend so the hand lands exactly on a world point.
+      // pole = world direction the elbow should point to (e.g. down and outward)
+      const _q = new THREE.Quaternion();
+      function pointBone(bone, dir) {
+        bone.parent.getWorldQuaternion(_q);
+        bone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize()).premultiply(_q.invert());
+        bone.updateMatrixWorld(true);
+      }
+      function reachArm(c, arm, target, pole) {
+        arm.sh.rotation.set(0, 0, 0);
+        arm.el.rotation.set(0, 0, 0);
+        c.updateMatrixWorld(true);
+        const S0 = arm.sh.getWorldPosition(new THREE.Vector3());
+        const E0 = arm.el.getWorldPosition(new THREE.Vector3());
+        const H0 = handOf(arm).getWorldPosition(new THREE.Vector3());
+        const L1 = S0.distanceTo(E0), L2 = E0.distanceTo(H0);
+        const dv = target.clone().sub(S0);
+        const d = Math.min(L1 + L2 - 1e-3, Math.max(Math.abs(L1 - L2) + 1e-3, dv.length()));
+        const dir = dv.normalize();
+        const a1 = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+        const perp = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+        const E = S0.clone().add(dir.clone().multiplyScalar(Math.cos(a1) * L1)).add(perp.multiplyScalar(Math.sin(a1) * L1));
+        pointBone(arm.sh, E.clone().sub(S0));
+        const Hn = S0.clone().add(dir.multiplyScalar(d));
+        pointBone(arm.el, Hn.sub(arm.el.getWorldPosition(new THREE.Vector3())));
+      }
+      const DOWN = V(0, -1, 0);
+      const phoneHolders = [0, 2, 5, 7];
+
+      function shotCam(t) {
+        if (t < S.s2) {
+          const k = sm(t / S.s2);
+          return [V(3.0 - k * 1.2, 2.6, 19.5 - k * 7.5), V(0, 1.9 - k * 0.5, 2.0)];
+        }
+        if (t < S.s3) return [V(-1.7, 2.0, 2.3), V(0.35, 1.15, -1.5)];
+        if (t < S.s4) return [V(-1.5, 1.95, 0.9), V(0.9, 1.35, -1.9)];
+        if (t < S.s5) {
+          const k = (t - S.s4) / (S.s5 - S.s4);
+          return [V(1.0, 3.6, 15.5 - k * 2.0), V(0.2, 1.2, 1.0)];
+        }
+        return [V(-1.6, 1.95, 1.9), V(0.9, 1.25, -1.4)];
+      }
+
+      function openWindow(a) {
+        sash.rotation.y = -a;
+        sash.updateMatrixWorld(true);
+        curtains.forEach((c, i) => (c.rotation.x = -a * 0.12 * (0.6 + 0.4 * Math.sin(performanceT * 3 + i))));
+      }
+      let performanceT = 0;
+
+      function renderAt(t) {
+        performanceT = t;
+        poseIdle(hero, t);
+        poseIdle(undies, t);
+        hero.visible = true;
+        undies.visible = false;
+        hero.rotation.set(0, 0, 0);
+        hero.position.set(0, 0, 0);
+        hero.children[0].position.y = 0.012;
+        P.tint(0);
+        front.rotation.x = 0;
+        openWindow(0);
+        thermo.scale.y = 1;
+        thermo.position.y = 1.85;
+        dust.forEach((d) => (d.visible = false));
+        sweat.forEach((d) => (d.visible = false));
+        cphones.forEach((c) => (c.p.visible = false));
+        crowd.forEach((c) => {
+          c.visible = false;
+          poseIdle(c, t + c.position.x);
+        });
+
+        if (t < S.s2) {
+          // 1: he pushes the whole front wall out of the house
+          const k = t / S.s2;
+          hero.position.set(0, 0, 1.75);
+          setExpr(hero, k > 0.62 ? "smug" : "neutral", t);
+          keepOut(hero);
+          const fall = sm((k - 0.22) / 0.38);
+          front.rotation.x = (Math.PI / 2) * fall * fall;
+          const reach = Math.min(1, 0.4 + fall);
+          reachArm(hero, P.armL, V(-0.24, 1.45, 1.75 + 0.75 * (0.55 + 0.45 * reach)), V(0, -1, -0.3));
+          reachArm(hero, P.armR, V(0.24, 1.45, 1.75 + 0.75 * (0.55 + 0.45 * reach)), V(0, -1, -0.3));
+          const land = t - S.s2 * 0.6;
+          if (land > 0) {
+            dust.forEach((d, i) => {
+              const a = (i / dust.length) * Math.PI * 2;
+              const r = 1 + land * 2.2;
+              d.visible = land < 1.4;
+              d.position.set(Math.cos(a) * 3.6 * Math.min(1, r / 2), 0.15 + land * 0.5 * hash(i), 4.2 + Math.sin(a) * 1.8 * Math.min(1, r / 2));
+              d.scale.setScalar(0.6 + land * 1.2);
+            });
+          }
+        } else if (t < S.s3) {
+          // 2: too hot: sweating, fanning himself
+          hero.position.set(0.3, 0, -1.5);
+          hero.rotation.y = -0.3;
+          setExpr(hero, "chatter", t);
+          tintTo(hero, 0xff5a4a, 0.35);
+          keepOut(hero, BACK_Z);
+          P.head.updateMatrixWorld(true);
+          const fan = P.head.localToWorld(V(0.42, 0.05 + Math.sin(t * 22) * 0.12, 0.25));
+          reachArm(hero, P.armR, fan, V(0.3, -1, 0));
+          sweat.forEach((d, i) => {
+            const ph = (t * 1.6 + hash(i)) % 1;
+            const o = P.head.localToWorld(V((hash(i + 4) - 0.5) * 0.36, 0.2 - ph * 0.4, 0.27));
+            d.visible = true;
+            d.position.copy(o);
+          });
+        } else if (t < S.s4) {
+          // 3: opens the window, cool breeze
+          const k = (t - S.s3) / (S.s4 - S.s3);
+          const a = 1.1 * sm((k - 0.12) / 0.45);
+          openWindow(a);
+          hero.position.set(1.2, 0, -1.6);
+          hero.rotation.y = Math.PI + 0.45;
+          setExpr(hero, k > 0.5 ? "happy" : "neutral", t);
+          tintTo(hero, 0xff5a4a, 0.35 * (1 - sm((k - 0.4) / 0.4)));
+          keepOut(hero, BACK_Z);
+          handleTip.getWorldPosition(tv2);
+          reachArm(hero, P.armR, tv2.clone(), V(0.4, -1, 0.3));
+          thermo.scale.y = 1 - 0.6 * sm((k - 0.4) / 0.5);
+          thermo.position.y = 1.85 - 0.25 * (1 - thermo.scale.y);
+        } else if (t < S.s5) {
+          // 4: no wall: the whole street watches him in his underwear
+          const k = (t - S.s4) / (S.s5 - S.s4);
+          front.rotation.x = Math.PI / 2;
+          hero.visible = false;
+          undies.visible = true;
+          undies.position.set(0.2, 0, 0.6);
+          undies.rotation.set(0, 0, 0);
+          undies.userData.hug(1);
+          setExpr(undies, "frozen", t);
+          tintTo(undies, 0xff5a4a, 0.3);
+          keepOut(undies);
+          crowd.forEach((c, i) => {
+            c.visible = true;
+            setExpr(c, i % 3 === 0 ? "frozen" : "smug", t);
+            c.updateMatrixWorld(true);
+          });
+          phoneHolders.forEach((ci, j) => {
+            const c = crowd[ci];
+            const Q = c.userData;
+            Q.head.updateMatrixWorld(true);
+            const target = Q.head.localToWorld(V(0.12, 0.0, 0.45));
+            reachArm(c, Q.armR, target, V(0, -1, 0));
+            const ph = cphones[j];
+            ph.p.visible = true;
+            handOf(Q.armR).getWorldPosition(tv);
+            ph.p.position.copy(tv);
+            ph.p.position.y += 0.07;
+            ph.p.rotation.set(0, c.rotation.y, 0);
+            const on = Math.sin(t * 9 + j * 2.1) > 0.92;
+            ph.fl.material = on ? ph.fl.userData.on || (ph.fl.userData.on = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 4 })) : ph.fl.userData.off || (ph.fl.userData.off = ph.fl.material);
+          });
+        } else {
+          // 5: window open, relaxed in the breeze
+          openWindow(1.1);
+          hero.position.set(1.15, 0, -1.1);
+          hero.rotation.y = 0.35;
+          P.handsOnHips();
+          setExpr(hero, "happy", t);
+          keepOut(hero, BACK_Z);
+          thermo.scale.y = 0.4;
+          thermo.position.y = 1.85 - 0.15;
+        }
+        const [p, q] = shotCam(t);
+        camera.position.copy(p);
+        camera.lookAt(q);
+        key.position.set(p.x + 4, 7, p.z + 2);
+        key.target.position.set(q.x, 0, q.z);
+        renderer.render(scene, camera);
+      }
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.world = Promise.resolve();
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      renderAt(0);
+      window.__timelines["world"] = gsap.timeline({ paused: true });
+    })();
+  </script>
+</template>

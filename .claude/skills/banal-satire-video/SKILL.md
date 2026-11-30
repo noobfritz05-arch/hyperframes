@@ -43,7 +43,13 @@ Five shots, one per clause. The hook shows the absurd image first, so the first 
    - copy `all_t.wav` to `<project>/assets/audio/voice.wav`
 3. **Timing**: voice starts at 0.2 s. Shot cuts (`window.__kShots` in `compositions/world.html`) sit on the first word of each clause + 0.2 (s2 = „wenn“, s3 = the imperative, s4 = „Denn“, s5 = the last clause). Put a big beat (impact, flash) on the stressed word.
 4. **Scenes**: write `lib/sets.part.js` (rooms and props, each set at its own x offset: 0, 30, 60 …), then
-   `cat lib/base.part.js lib/sets.part.js > lib/build.js`, and the five shots in `compositions/world.html`. Copy patterns from `examples/akku` (phone in hand, kneeling, sparks, electrocution, charring) and `examples/nachbar` (sledgehammer held with both hands, exploding brick wall, doorbell press, shower, door).
+   `cat lib/base.part.js lib/sets.part.js > lib/build.js`, and the five shots in `compositions/world.html`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
+   - `examples/akku`: phone in hand, kneeling, sparks, electrocution, charring
+   - `examples/nachbar`: sledgehammer held with both hands, exploding brick wall, doorbell press, shower, door
+   - `examples/umzug`: carrying a box on a sidewalk, moving truck, items flying into a basket, unrolling invoice, broom; `remap()` for hook order
+   - `examples/feuerwehr`: watering can pour, phone at the ear (`reachArm`), fire truck with water cannon, growing water jet, flood, things washing away
+   - `examples/hauswand`: front wall tipping out, window opened by its handle, sweating, crowd with phones, character in underwear
+   - `examples/flug`: airport departure board, boarding pass + suitcase held, tall building with camera tilt, walking up stairs, beach with a passing plane
 5. **Captions + sound**: edit `<project>/hud_cfg.json` (`red`: indices of the "wrong" key words in `align.json`; icon windows; `dur`; `black` = dur − 0.25; SFX `[name, start, volume]` from `assets/audio/`), then `python3 $SK/scripts/make_hud.py <project> <dir>/align.json <project>/hud_cfg.json`.
 6. **Check**: `npx hyperframes lint`, then `npx hyperframes snapshot --at <one time per shot> --no-end` and look at every still. Fix, re-snapshot.
 7. **Render** in the background (software GL, ≈7–14 min): `npx hyperframes render -o <out>.mp4`. Look at a contact sheet of the result before sending it.
@@ -52,7 +58,7 @@ Five shots, one per clause. The hook shows the absurd image first, so the first 
 
 Nothing may pass through anything. In every shot:
 - `keepOut(hero, WALL_Z)` after posing: feet exactly on the floor, never in the back wall; the contact shadow stays on the floor.
-- Held objects follow the hand (`atHand`); tools run through both hands (see the sledgehammer); buttons are pressed with `aimArm` so the fingertip lands on them, and the button moves in.
+- Held objects follow the hand (`atHand`); a hand that must land on a point with a bent elbow (ear, handle, grip) uses `reachArm(c, arm, target, pole)`; tools run through both hands (see the sledgehammer); buttons are pressed with `aimArm` so the fingertip lands on them, and the button moves in.
 - Objects lie on surfaces (top + half thickness), cables run along floor and furniture, sitting figures sit on the edge with legs in front of the furniture.
 - Hats/caps hide the hair under them. Flying debris flies away from the character.
 - Reset every changed property at the top of `renderAt` so any frame renders the same in any order.

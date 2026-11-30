@@ -2,11 +2,15 @@ import sys, json, re, subprocess
 wav, tj, text = sys.argv[1], sys.argv[2], sys.argv[3]
 words = text.split()
 d = json.load(open(tj)); ww = d if isinstance(d, list) else d.get('words', d)
-wt = [(x['start'] + x['end']) / 2 for x in ww]
+# whisper stretches the last word before a pause into the pause, so anchor on the word start
+wt = [x['start'] + min(0.08, (x['end'] - x['start']) / 2) for x in ww]
 dur = float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',wav]))
 log = subprocess.run(['ffmpeg','-i',wav,'-af','silencedetect=n=-32dB:d=0.07','-f','null','-'],capture_output=True,text=True).stderr
 ss = [float(v) for v in re.findall(r'silence_start: ([0-9.]+)', log)]
 se = [float(v) for v in re.findall(r'silence_end: ([0-9.]+)', log)]
+# breaths shorter than 0.12 s are not caption pauses (they split words from their phrase)
+keep = [(a, b) for a, b in zip(ss, se) if b - a >= 0.12]
+ss, se = [a for a, _ in keep], [b for _, b in keep]
 # speech segments = complement of silences
 segs=[]; cur=0.0
 for a,b in zip(ss,se):
@@ -34,6 +38,15 @@ def seg_of(t):
 assign=[]; last=0
 for t in mids:
     k=max(last, seg_of(t)); assign.append(k); last=k
+# a word ending in punctuation that landed right after a pause belongs before it:
+# "Durst | haben? Nimm" -> "Durst haben? | Nimm" (whisper often runs late mid-take)
+pun = lambda w: re.search(r'[,.!?;:]$', w) is not None
+changed = True
+while changed:
+    changed = False
+    for i in range(1, n):
+        if assign[i] > assign[i-1] and pun(words[i]) and not pun(words[i-1]):
+            assign[i] = assign[i-1]; changed = True
 # a sentence end closes its segment: words after it move to the next segment
 for i in range(n-1):
     if re.search(r'[.!?]$', words[i]) and assign[i+1]==assign[i] and assign[i]+1<len(segs):

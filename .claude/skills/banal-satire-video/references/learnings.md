@@ -40,3 +40,14 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - `between()` needs an Object3D (use a `holdPt`), not a Vector3.
 - Hand to a point that needs a bent elbow (phone at the ear) → `reachArm(c, arm, target, pole)` two-bone IK in the template; `aimArm` only does straight arms.
 - Captions: a word one before a pause that follows punctuation belongs to the next segment (`align.py` punctuation rule).
+
+## Hook batch (Umzug, Feuerwehr, Hauswand, Flug)
+- „Wusstest du“ order: shot 1 = the overkill. To reorder an existing 5-shot world, keep its old `__kShots` and map time with `remap()` (see `examples/umzug/world.html`): new shot i plays old shot ORDER[i].
+- Whisper stretches the last word before a pause into the pause and can run ~0.5 s late mid-take. `align.py` now anchors on word starts, ignores breaths < 0.12 s, and moves a punctuated word that landed after a pause back before it. Always read the printed alignment: each `|` must sit after a comma/period.
+- Flying items (tidy-up, debris) must not pass the figure: put the figure outside every flight path, then check a still at mid-flight.
+- `stand()` set the contact shadow twice as high on raised ground → fixed (shadow at gy + 0.012).
+- Stairs: pose the walk, then raise the figure to the highest step top under either foot (heel + toe of both feet); the back foot may hover a little, nothing goes into a riser.
+- Window opening: hinge the sash, keep the figure outside the swing arc, and drive the hand with `reachArm` to a `handleTip` on the sash every frame.
+- Removing a wall: pivot it on its outer bottom edge and tip it away from the figure (onto the lawn), dust at landing.
+- Canvas text signs with a round badge need `transparent: true` or the corners show black.
+- Narrow portrait frame: a camera can tilt from the figure up to a far target (5th floor) within one shot instead of framing both.
