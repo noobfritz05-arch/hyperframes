@@ -39,6 +39,12 @@ for i in range(n-1):
     if re.search(r'[.!?]$', words[i]) and assign[i+1]==assign[i] and assign[i]+1<len(segs):
         for j in range(i+1,n):
             if assign[j]==assign[i]: assign[j]+=1
+# a pause one word away from punctuation belongs at the punctuation:
+# "Straße, beim | Fenster" -> "Straße, | beim Fenster"
+punct=lambda w: re.search(r'[,.!?;:]$', w) is not None
+for i in range(1, n-1):
+    if assign[i] != assign[i+1] and not punct(words[i]) and punct(words[i-1]) and assign[i-1] == assign[i]:
+        assign[i] = assign[i+1]
 syl=lambda w: max(1, len(re.findall(r'[aeiouäöüy]+', w.lower())))
 out=[]
 for k,(a,b) in enumerate(segs):

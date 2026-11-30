@@ -8,12 +8,12 @@ Kopiere einen Prompt, ersetze die Teile in [eckigen Klammern] und schick ihn ab.
 
 > Mach ein neues banales 3D-Satire-Video im gleichen Stil wie das Kühlschrank-, Klo-, Nachbar- und Akku-Video.
 >
-> **Text:** „Wenn [Alltagsproblem], solltest du [normale Lösung] und nicht [völlig übertriebene Lösung]. Denn [Folge der übertriebenen Lösung], [normale Lösung] hingegen nicht.“
+> **Text:** „Wusstest du, dass du nicht [völlig übertriebene Lösung] musst, wenn [Alltagsproblem]? [Normale Lösung] einfach. Denn [Folge der übertriebenen Lösung], [normale Lösung] hingegen nicht.“
 >
 > **Regeln:**
 > - Gleiche geklonte Erzählerstimme, in einem Durchgang gesprochen
 > - Gleiche Low-Poly-Figur und gleicher 3D-Grafikstil (HyperFrames + Three.js), nur Räume und Requisiten ändern
-> - 5 Szenen: Problem → richtige Lösung ✅ → übertriebene Lösung ⚠️ → absurde Folge → zurück zur richtigen Lösung ✅
+> - 5 Szenen: übertriebene Lösung ⚠️ (zum „Wusstest du“) → Problem → richtige Lösung ✅ → absurde Folge → zurück zur richtigen Lösung ✅
 > - Untertitel Wort für Wort, exakt synchron zur Stimme, in Pausen kein Text; das „falsche“ Schlüsselwort in Rot
 > - Nichts darf ineinander stecken: Figur steht auf dem Boden, nicht in Wänden, Gegenstände liegen auf Flächen statt darin, Hände greifen Dinge wirklich
 > - Hochformat 1080×1920, ca. 8–11 Sekunden, Soundeffekte aus HyperFrames

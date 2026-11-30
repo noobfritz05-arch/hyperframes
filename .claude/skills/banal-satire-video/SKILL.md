@@ -1,6 +1,6 @@
 ---
 name: banal-satire-video
-description: Make a short German low-poly 3D satire video in the "Wenn …, solltest du … und nicht … Denn …, … hingegen nicht." format (banal problem, normal fix, absurdly exaggerated alternative), with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
+description: Make a short German low-poly 3D satire video in the "Wusstest du, dass du nicht … musst, wenn …? … einfach … Denn …, … hingegen nicht." format (banal problem, normal fix, absurdly exaggerated alternative), with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
 metadata:
   internal: true
 ---
@@ -12,12 +12,21 @@ the same low-poly character, the same narrator voice, word-by-word captions, ✅
 
 ## The format
 
-> „Wenn [Alltagsproblem], solltest du [normale Lösung] und nicht [völlig übertriebene Lösung]. Denn [absurde Folge], [normale Lösung] hingegen nicht.“
+Every video opens with the hook **„Wusstest du, dass …“** (user rule since the Umzug/Feuerwehr batch):
+
+> „Wusstest du, dass du nicht [völlig übertriebene Lösung] musst, wenn [Alltagsproblem]? [Normale Lösung als kurzer Imperativ, mit „einfach“]. Denn [absurde Folge], [normale Lösung] hingegen nicht.“
+
+Example: „Wusstest du, dass du nicht umziehen musst, wenn dein Zimmer unordentlich ist? Räum einfach auf. Denn ein Umzug kostet ein Vermögen, Aufräumen hingegen nicht.“
+The older form („Wenn …, solltest du … und nicht …“) is only used when the user asks for it.
 
 Ideas must be **banal but wildly over the top**, not clever life advice: tear down the wall instead of ringing, book a flight to reach the 5th floor, call the fire brigade to water flowers. When asked for ideas, give 5–6 with the line and one sentence of what is seen; recommend the two strongest. Keep it cartoonish, no real violence.
 
-Five shots, one per clause:
-1. the problem · 2. the normal fix ✅ · 3. the absurd overkill ⚠️ · 4. the absurd consequence · 5. back to the normal fix ✅
+Five shots, one per clause. The hook shows the absurd image first, so the first second already grabs:
+1. „Wusstest du, dass du nicht [Übertreibung] musst“: the absurd overkill ⚠️
+2. „wenn [Problem]?“: the problem
+3. „[Normale Lösung]“: the normal fix ✅
+4. „Denn [Folge]“: the absurd consequence
+5. „[normale Lösung] hingegen nicht“: back to the normal fix ✅
 
 ## Work loop
 
@@ -30,7 +39,7 @@ Five shots, one per clause:
    - `$SK/scripts/prep_voice.sh <dir> "<sentence>"` → `all_t.wav`, `align.json` (word start/end, `|` = pause)
    - read the transcript back; if a word is misheard, rephrase that word and regenerate the whole take
    - copy `all_t.wav` to `<project>/assets/audio/voice.wav`
-3. **Timing**: voice starts at 0.2 s. Shot cuts (`window.__kShots` in `compositions/world.html`) sit on the first word of each clause + 0.2. Put a big beat (impact, flash) on the stressed word.
+3. **Timing**: voice starts at 0.2 s. Shot cuts (`window.__kShots` in `compositions/world.html`) sit on the first word of each clause + 0.2 (s2 = „wenn“, s3 = the imperative, s4 = „Denn“, s5 = the last clause). Put a big beat (impact, flash) on the stressed word.
 4. **Scenes**: write `lib/sets.part.js` (rooms and props, each set at its own x offset: 0, 30, 60 …), then
    `cat lib/base.part.js lib/sets.part.js > lib/build.js`, and the five shots in `compositions/world.html`. Copy patterns from `examples/akku` (phone in hand, kneeling, sparks, electrocution, charring) and `examples/nachbar` (sledgehammer held with both hands, exploding brick wall, doorbell press, shower, door).
 5. **Captions + sound**: edit `<project>/hud_cfg.json` (`red`: indices of the "wrong" key words in `align.json`; icon windows; `dur`; `black` = dur − 0.25; SFX `[name, start, volume]` from `assets/audio/`), then `python3 $SK/scripts/make_hud.py <project> <dir>/align.json <project>/hud_cfg.json`.
