@@ -54,7 +54,14 @@ case "${1:-}" in
         git push -q origin HEAD:main
       ) && ok=1 || ok=0
       git worktree remove --force "$TMP"
-      [ $ok = 1 ] && { echo "skill: published to main"; exit 0; }
+      if [ $ok = 1 ]; then
+        # bring the sync commit back into the branch right away (same content on both sides → clean merge),
+        # so branch and main never drift apart and the next publish does not conflict with itself
+        retry git fetch -q origin main
+        git merge --no-edit -q origin/main && retry git push -q origin "$BR"
+        echo "skill: published to main"
+        exit 0
+      fi
       echo "skill: main moved or push refused, retrying ($attempt)" >&2
       sleep $((attempt * 2))
     done
