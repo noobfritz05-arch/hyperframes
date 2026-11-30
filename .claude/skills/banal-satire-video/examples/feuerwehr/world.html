@@ -1,0 +1,305 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #a9d6f5;
+    }
+    #k-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1080" data-height="1920">
+    <canvas id="k-canvas" width="1620" height="2880"></canvas>
+  </div>
+  <script>
+    // Shot boundaries in seconds (voice starts at 0.2). Take them from align.json:
+    // s2 = first word of "solltest…", s3 = "und nicht…", s4 = "Denn…", s5 = the last clause.
+    window.__kShots = { s2: 1.48, s3: 3.07, s4: 4.62, s5: 7.2 };
+  </script>
+  <script src="lib/three.min.js"></script>
+  <script src="lib/build.js"></script>
+  <script>
+    (function () {
+      const W = window.__kWorld;
+      const { S, sm, hash, renderer, scene, camera, hemi, key, hero, flowers, gnome, gnomeP0, can, canTip, drops, phone, truck, fwheels, blues, muzzle, jet, setJet, flood, clods, FENCE_Z, setExpr, poseIdle, poseWalk } = W;
+      const P = hero.userData;
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      const tv = new THREE.Vector3();
+      const tv2 = new THREE.Vector3();
+      const box3 = new THREE.Box3();
+      // ---- physical-correctness helpers (use them in every shot) ----
+      const WALL_Z = -2.385; // front face of the back wall of the current set
+      // stand exactly on the floor and never inside the back wall
+      function keepOut(c, wallZ) {
+        const Q = c.userData;
+        c.updateMatrixWorld(true);
+        box3.makeEmpty();
+        for (const part of [Q.legL.hip, Q.legR.hip, Q.torso]) box3.expandByObject(part);
+        c.position.y -= box3.min.y;
+        if (wallZ !== undefined && box3.min.z < wallZ) c.position.z += wallZ - box3.min.z;
+        c.children[0].position.y = 0.012 - c.position.y; // contact shadow stays on the floor
+        c.updateMatrixWorld(true);
+      }
+      const handOf = (arm) => arm.el.children[arm.el.children.length - 1];
+      // aim one straight arm at a world point; k blends from rest (0) to touching (1)
+      const restQ = new THREE.Quaternion();
+      const aimQ = new THREE.Quaternion();
+      function aimArm(c, arm, target, k) {
+        c.updateMatrixWorld(true);
+        arm.sh.getWorldPosition(tv);
+        tv2.copy(target).sub(tv).normalize();
+        const inv = new THREE.Quaternion();
+        c.userData.torso.getWorldQuaternion(inv);
+        tv2.applyQuaternion(inv.invert());
+        aimQ.setFromUnitVectors(new THREE.Vector3(0, -1, 0), tv2);
+        restQ.setFromEuler(new THREE.Euler(0, 0, 0.08));
+        arm.sh.quaternion.copy(restQ).slerp(aimQ, k);
+        arm.el.rotation.set(0, 0, 0);
+      }
+      // put a held object at a hand (world position), e.g. a phone or a tool
+      function atHand(c, arm, obj, offset) {
+        c.updateMatrixWorld(true);
+        handOf(arm).getWorldPosition(tv);
+        obj.position.copy(tv).add(offset || V(0, 0, 0));
+      }
+
+      // stand on a raised ground (e.g. the sidewalk)
+      function stand(c, gy, wallZ) {
+        keepOut(c, wallZ);
+        c.position.y += gy;
+        c.children[0].position.y += gy;
+      }
+      function carryPose(c) {
+        const Q = c.userData;
+        Q.armL.sh.rotation.set(-1.15, 0, 0.32);
+        Q.armR.sh.rotation.set(-1.15, 0, -0.32);
+        Q.armL.el.rotation.set(-0.5, 0, 0);
+        Q.armR.el.rotation.set(-0.5, 0, 0);
+      }
+      function between(c, obj, up) {
+        c.updateMatrixWorld(true);
+        handOf(c.userData.armL).getWorldPosition(tv);
+        handOf(c.userData.armR).getWorldPosition(tv2);
+        obj.position.copy(tv).add(tv2).multiplyScalar(0.5);
+        obj.position.y += up;
+      }
+      // two-bone reach: shoulder + elbow bend so the hand lands exactly on a world point.
+      // pole = world direction the elbow should point to (e.g. down and outward)
+      const _q = new THREE.Quaternion();
+      function pointBone(bone, dir) {
+        bone.parent.getWorldQuaternion(_q);
+        bone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize()).premultiply(_q.invert());
+        bone.updateMatrixWorld(true);
+      }
+      function reachArm(c, arm, target, pole) {
+        arm.sh.rotation.set(0, 0, 0);
+        arm.el.rotation.set(0, 0, 0);
+        c.updateMatrixWorld(true);
+        const S0 = arm.sh.getWorldPosition(new THREE.Vector3());
+        const E0 = arm.el.getWorldPosition(new THREE.Vector3());
+        const H0 = handOf(arm).getWorldPosition(new THREE.Vector3());
+        const L1 = S0.distanceTo(E0), L2 = E0.distanceTo(H0);
+        const dv = target.clone().sub(S0);
+        const d = Math.min(L1 + L2 - 1e-3, Math.max(Math.abs(L1 - L2) + 1e-3, dv.length()));
+        const dir = dv.normalize();
+        const a1 = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+        const perp = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+        const E = S0.clone().add(dir.clone().multiplyScalar(Math.cos(a1) * L1)).add(perp.multiplyScalar(Math.sin(a1) * L1));
+        pointBone(arm.sh, E.clone().sub(S0));
+        const Hn = S0.clone().add(dir.multiplyScalar(d));
+        pointBone(arm.el, Hn.sub(arm.el.getWorldPosition(new THREE.Vector3())));
+      }
+      const tip = new THREE.Vector3();
+      const bedHit = V(-0.4, 0.2, -0.9);
+
+      function shotCam(t) {
+        if (t < S.s2) return [V(-2.3, 2.1, 4.6 - t * 0.1), V(0.6, 0.85, -0.6)];
+        if (t < S.s3) return [V(-2.1, 2.0, 4.3), V(0.75, 0.9, -0.6)];
+        if (t < S.s4) {
+          const k = (t - S.s3) / (S.s4 - S.s3);
+          return [V(2.2 - k * 0.3, 2.0, 5.6), V(0.4, 1.45, -2.4)];
+        }
+        if (t < S.s5) {
+          const k = (t - S.s4) / (S.s5 - S.s4);
+          return [V(2.2, 3.4, 8.4 - k * 0.6), V(0.3, 1.3, -1.8)];
+        }
+        return [V(-2.1, 2.0, 4.3 - (t - S.s5) * 0.15), V(0.75, 0.9, -0.6)];
+      }
+
+      // hold the watering can in the right hand, pour when k > 0
+      function water(t, pour, happy) {
+        hero.position.set(1.3, 0, -0.45);
+        hero.rotation.y = -Math.PI / 2 + 0.25;
+        setExpr(hero, happy ? "happy" : "smug", t);
+        keepOut(hero);
+        aimArm(hero, P.armR, V(0.5, 1.0, -0.55), 0.9);
+        can.visible = true;
+        atHand(hero, P.armR, can, V(0, 0.02, 0));
+        can.rotation.set(0, Math.PI, -0.65 * pour);
+        can.updateMatrixWorld(true);
+        canTip.getWorldPosition(tip);
+        for (let i = 0; i < 20; i++) {
+          const d = drops[i];
+          if (pour < 0.6) continue;
+          const tau = ((t * 2.2 + i / 20) % 1) * 0.42;
+          d.visible = true;
+          d.position.set(tip.x - 0.5 * tau, tip.y - 4.9 * tau * tau, tip.z + (hash(i) - 0.5) * 0.06);
+          if (d.position.y < 0.12) d.visible = false;
+        }
+      }
+
+      function renderAt(t) {
+        poseIdle(hero, t);
+        hero.rotation.set(0, 0, 0);
+        hero.children[0].position.y = 0.012;
+        hero.position.set(1.3, 0, -0.3);
+        hero.visible = true;
+        can.visible = false;
+        phone.visible = false;
+        jet.visible = false;
+        flood.visible = false;
+        drops.forEach((d) => (d.visible = false));
+        clods.forEach((c) => (c.visible = false));
+        flowers.forEach((f) => {
+          f.g.visible = true;
+          f.g.position.copy(f.p0);
+          f.g.rotation.set(0, 0, 0);
+          f.head.scale.setScalar(1);
+        });
+        gnome.position.copy(gnomeP0);
+        gnome.rotation.set(0, -0.4, 0);
+        truck.position.x = 40;
+        blues.forEach((b) => (b.material.emissiveIntensity = 0));
+        hemi.color.set(0xffffff);
+
+        if (t < S.s2) {
+          // 1: thirsty flowers droop, he is sad
+          flowers.forEach((f) => f.g.rotation.set(1.15 + hash(f.seed) * 0.2, 0, (hash(f.seed + 3) - 0.5) * 0.4));
+          hero.rotation.y = -0.9;
+          P.armL.sh.rotation.set(0, 0, -0.55);
+          P.armR.sh.rotation.set(0, 0, 0.55);
+          P.armL.el.rotation.set(0, 0, -0.9);
+          P.armR.el.rotation.set(0, 0, 0.9);
+          setExpr(hero, "frozen", t);
+          keepOut(hero);
+          hemi.color.set(0xffe2b0);
+        } else if (t < S.s3) {
+          // 2: watering can, flowers stand up
+          const k = t - S.s2;
+          const pour = sm(k / 0.35);
+          water(t, pour, false);
+          const up = sm((k - 0.45) / 0.7);
+          flowers.forEach((f) => f.g.rotation.set((1.15 + hash(f.seed) * 0.2) * (1 - up), 0, (hash(f.seed + 3) - 0.5) * 0.4 * (1 - up)));
+        } else if (t < S.s4) {
+          // 3: phone at the ear, the fire truck pulls up behind the fence
+          const k = (t - S.s3) / (S.s4 - S.s3);
+          flowers.forEach((f) => f.g.rotation.set(1.15 + hash(f.seed) * 0.2, 0, (hash(f.seed + 3) - 0.5) * 0.4));
+          hero.position.set(1.0, 0, 0.5);
+          hero.rotation.y = -0.25;
+          setExpr(hero, "smug", t);
+          keepOut(hero);
+          // phone at the right ear: hand next to the head, elbow down and out
+          const H = P.head;
+          const ear = H.localToWorld(V(0.33, 0.1, 0.0));
+          const side = H.localToWorld(V(1, 0, 0)).sub(H.getWorldPosition(new THREE.Vector3())).normalize();
+          reachArm(hero, P.armR, ear, V(0, -1, 0).add(side.clone().multiplyScalar(0.6)));
+          phone.visible = true;
+          hero.updateMatrixWorld(true);
+          handOf(P.armR).getWorldPosition(tv);
+          phone.position.copy(tv).add(side.clone().multiplyScalar(-0.03));
+          phone.position.y += 0.05;
+          phone.quaternion.copy(hero.quaternion);
+          phone.rotateY(-Math.PI / 2);
+          const drive = sm(k / 0.65);
+          truck.position.x = -14 + drive * 14;
+          fwheels.forEach((w) => (w.rotation.y = drive * 30));
+          const on = Math.sin(t * 28) > 0 ? 3 : 0.2;
+          blues[0].material.emissiveIntensity = on;
+        } else if (t < S.s5) {
+          // 4: the fire hose washes the whole garden away
+          const k = t - S.s4;
+          truck.position.x = 0;
+          blues[0].material.emissiveIntensity = Math.sin(t * 28) > 0 ? 3 : 0.2;
+          truck.updateMatrixWorld(true);
+          muzzle.getWorldPosition(tv);
+          const grow = sm(k / 0.25);
+          const end = tv.clone().lerp(bedHit, grow);
+          jet.visible = true;
+          setJet(tv.clone(), end, 0.9 * grow, 0.09 + 0.03 * Math.sin(t * 40));
+          const fl = sm((k - 0.2) / 0.8);
+          flood.visible = fl > 0.01;
+          flood.position.y = fl * 0.22;
+          flood.position.z = 0.8 + Math.sin(t * 6) * 0.05;
+          // big spray at the impact
+          for (let i = 20; i < 70; i++) {
+            if (k < 0.22) break;
+            const d = drops[i];
+            const tau = ((t * 1.7 + hash(i) ) % 1) * 0.7;
+            const a = hash(i + 1) * Math.PI - Math.PI;
+            d.visible = true;
+            d.position.set(bedHit.x + Math.cos(a) * 1.6 * tau, bedHit.y + 3.2 * tau - 4.9 * tau * tau, bedHit.z + Math.abs(Math.sin(a)) * 1.0 * tau + 0.1);
+            if (d.position.y < 0) d.visible = false;
+          }
+          // flowers, gnome and soil float off towards the front (away from him)
+          const wash = Math.max(0, k - 0.3);
+          flowers.forEach((f) => {
+            const w = Math.max(0, wash - hash(f.seed + 9) * 0.25);
+            f.g.position.set(f.p0.x - w * 0.5, f.p0.y + Math.min(0.15, w) + fl * 0.14, f.p0.z + w * w * 1.6 + w * 0.8);
+            f.g.rotation.set(1.35 * Math.min(1, w * 3) + w * 2, w * 3 * (hash(f.seed) - 0.5), Math.sin(w * 5 + f.seed) * 0.6);
+          });
+          const gw = Math.max(0, wash - 0.2);
+          gnome.position.set(gnomeP0.x - gw * 0.9, fl * 0.12, gnomeP0.z + gw * gw * 1.5 + gw);
+          gnome.rotation.set(Math.min(1.5, gw * 3), -0.4 + gw * 2, 0);
+          clods.forEach((c, i) => {
+            const tau = k - 0.25 - hash(i + 40) * 0.3;
+            if (tau < 0) return;
+            c.visible = true;
+            c.position.set(-1.5 + hash(i) * 2.1 - tau * 0.4, 0.1 + 2.4 * tau - 4.9 * tau * tau, -0.9 + tau * (1.4 + hash(i + 2)));
+            c.position.y = Math.max(fl * 0.22, c.position.y);
+            c.rotation.set(tau * 8, tau * 5, 0);
+          });
+          // he stands at the side, arms up, frozen
+          hero.position.set(1.75, 0, 0.7);
+          hero.rotation.y = -0.6;
+          P.armL.sh.rotation.set(0, 0, -2.5);
+          P.armR.sh.rotation.set(0, 0, 2.5);
+          setExpr(hero, "frozen", t);
+          keepOut(hero);
+          hero.position.x += Math.sin(t * 60) * 0.01;
+        } else {
+          // 5: back to the watering can, flowers bloom
+          water(t, 1, true);
+          const b = sm((t - S.s5) / 0.6);
+          flowers.forEach((f) => f.head.scale.setScalar(1 + 0.35 * b));
+        }
+        const [p, q] = shotCam(t);
+        camera.position.copy(p);
+        camera.lookAt(q);
+        key.position.set(p.x + 4, 7, 6);
+        key.target.position.set(q.x, 0, q.z);
+        renderer.render(scene, camera);
+      }
+      // hook order: new shot i shows old shot ORDER[i] ("Wusstest du" opens on the overkill)
+      const NEWS = [0, 2.07, 3.92, 5.59, 8.2, 9.9];
+      const ORDER = [2, 0, 1, 3, 4];
+      function remap(t) {
+        const OLD = [0, S.s2, S.s3, S.s4, S.s5, 9.0];
+        let i = 4;
+        for (let k = 0; k < 5; k++) if (t < NEWS[k + 1]) { i = k; break; }
+        const u = Math.min(0.999, Math.max(0, (t - NEWS[i]) / (NEWS[i + 1] - NEWS[i])));
+        const o = ORDER[i];
+        return OLD[o] + u * (OLD[o + 1] - OLD[o]);
+      }
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.world = Promise.resolve();
+      window.addEventListener("hf-seek", (e) => renderAt(remap(e.detail.time)));
+      renderAt(remap(0));
+      window.__timelines["world"] = gsap.timeline({ paused: true });
+    })();
+  </script>
+</template>

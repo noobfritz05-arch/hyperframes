@@ -1,0 +1,210 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #dfe7ef;
+    }
+    #k-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1080" data-height="1920">
+    <canvas id="k-canvas" width="1620" height="2880"></canvas>
+  </div>
+  <script src="lib/three.min.js"></script>
+  <script src="lib/ak-build.js"></script>
+  <script>
+    (function () {
+      const W = window.__kWorld;
+      const { S, sm, hash, renderer, scene, camera, hemi, key, fill, hero, phone, cable, biteSocket, drawBattery, sparks, bolts, smoke, setExpr, poseIdle, poseSit, poseSquat, tintTo } = W;
+      const P = hero.userData;
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      const glowCol = new THREE.Color(0x9fe6ff);
+      const black = new THREE.Color(0x000000);
+
+      const WALL_Z = -2.385;
+      const box3 = new THREE.Box3();
+      const tmpV = new THREE.Vector3();
+      // keep the character out of the floor and the back wall
+      function keepOut() {
+        hero.updateMatrixWorld(true);
+        box3.makeEmpty();
+        for (const part of [P.legL.hip, P.legR.hip, P.torso]) box3.expandByObject(part);
+        hero.position.y -= box3.min.y;
+        if (box3.min.z < WALL_Z) hero.position.z += WALL_Z - box3.min.z;
+        hero.children[0].position.y = 0.012 - hero.position.y;
+        hero.updateMatrixWorld(true);
+      }
+      // the phone sits in the right hand, screen to camera
+      function phoneInHand() {
+        hero.updateMatrixWorld(true);
+        const hand = P.armR.el.children[P.armR.el.children.length - 1];
+        hand.getWorldPosition(tmpV);
+        phone.position.set(tmpV.x + 0.02, tmpV.y + 0.17, tmpV.z + 0.06);
+        phone.rotation.set(-0.1, 0.2, 0.0);
+      }
+      function resetHero(t) {
+        poseIdle(hero, t);
+        hero.rotation.set(0, 0, 0);
+        P.torso.rotation.set(0, 0, 0);
+        P.tint(0);
+        P.skinM.emissive.copy(black);
+        P.shirtM.emissive.copy(black);
+        P.hair.forEach((h) => {
+          h.m.position.y = h.y;
+          h.m.scale.copy(h.s);
+        });
+        P.hairM.color.copy(P.hairBase);
+      }
+      function shotCam(t) {
+        if (t < S.s2) {
+          const k = t / S.s2;
+          return [V(0.35, 1.6, 1.75 - k * 0.2), V(0, 1.45, -1.0)];
+        }
+        if (t < S.s3) {
+          const k = (t - S.s2) / (S.s3 - S.s2);
+          return [V(0.05, 1.05, -0.95 - k * 0.15), V(-0.35, 0.6, -2.1)];
+        }
+        if (t < S.s4) {
+          const k = (t - S.s3) / (S.s4 - S.s3);
+          return [V(3.7 - k * 0.15, 1.35, -0.15), V(0.7, 0.75, -2.0)];
+        }
+        if (t < S.s5) {
+          const shake = Math.sin(t * 70) * 0.02;
+          return [V(0.7 + shake, 1.75, 1.35), V(0.3, 1.55, -1.6)];
+        }
+        const k = (t - S.s5) / 2.3;
+        return [V(-0.25, 1.35, 1.9 - k * 0.2), V(-0.95, 1.0, -1.5)];
+      }
+
+      function renderAt(t) {
+        resetHero(t);
+        hero.children[0].position.y = 0.012;
+        phone.visible = false;
+        sparks.forEach((s) => (s.m.visible = false));
+        bolts.forEach((b) => (b.visible = false));
+        smoke.forEach((s) => (s.visible = false));
+        hemi.color.set(0xffffff);
+        hemi.intensity = 0.4;
+
+        if (t < S.s2) {
+          // 1: empty battery, sad face, showing the phone
+          hero.position.set(0, 0, -1.0);
+          P.armR.sh.rotation.set(-0.9, 0, -0.2);
+          P.armR.el.rotation.set(-1.0, 0, 0);
+          phone.visible = true;
+          phoneInHand();
+          drawBattery(0.02, false);
+          setExpr(hero, "frozen", t);
+        } else if (t < S.s3) {
+          // 2: charging on the nightstand
+          hero.visible = false;
+          phone.visible = true;
+          phone.position.set(-0.5, 0.568, -2.0);
+          phone.rotation.set(-Math.PI / 2, 0, 0);
+          const k = (t - S.s2) / (S.s3 - S.s2);
+          drawBattery(0.02 + sm((k - 0.2) / 0.8) * 0.78, true);
+        } else if (t < S.s4) {
+          // 3: kneels down and bites the socket
+          hero.visible = true;
+          const k = (t - S.s3) / (S.s4 - S.s3);
+          poseSquat(hero);
+          P.torso.rotation.x = 0.5;
+          P.head.rotation.x = -0.45;
+          P.armL.sh.rotation.set(-0.6, 0, -0.3);
+          P.armR.sh.rotation.set(-0.6, 0, 0.3);
+          const lean = sm((t - (S.s3 + 0.2)) / (S.bite - S.s3 - 0.2));
+          hero.rotation.y = Math.PI;
+          P.armL.sh.rotation.set(0.4, 0, -0.25);
+          P.armR.sh.rotation.set(0.4, 0, 0.25);
+          setExpr(hero, t > S.bite ? "frozen" : "chatter", t);
+          hero.position.set(0.9, 0, -1.2);
+          keepOut();
+          // line the face up with the socket, then lean in until the face just touches the wall
+          P.head.getWorldPosition(tmpV);
+          hero.position.x += biteSocket.position.x - tmpV.x;
+          biteSocket.position.y = tmpV.y - 0.02;
+          const faceZ = tmpV.z - 0.27;
+          hero.position.z += (WALL_Z + 0.015 - faceZ) * lean;
+          keepOut();
+          if (t > S.bite) {
+            const d = t - S.bite;
+            sparks.forEach((s, i) => {
+              s.m.visible = d < 0.5;
+              s.m.position.set(biteSocket.position.x + s.v.x * d, biteSocket.position.y + s.v.y * d - 4 * d * d, -2.3 + s.v.z * d);
+            });
+            hemi.intensity = 0.4 + Math.max(0, 1 - d / 0.15) * 2.5;
+          }
+        } else if (t < S.s5) {
+          // 4: the shock: rigid, flashing, hair up, then charred
+          hero.position.set(0.3, 0, -1.6 + Math.sin(t * 90) * 0.02);
+          keepOut();
+          hero.rotation.y = 0.15;
+          P.armL.sh.rotation.set(0, 0, -1.45 + Math.sin(t * 60) * 0.12);
+          P.armR.sh.rotation.set(0, 0, 1.45 + Math.sin(t * 63) * 0.12);
+          P.legL.hip.rotation.z = 0.25;
+          P.legR.hip.rotation.z = -0.25;
+          const charred = sm((t - S.char) / 0.15);
+          const flash = charred < 0.5 && Math.floor(t * 16) % 2 === 0;
+          if (flash) {
+            P.skinM.emissive.copy(glowCol);
+            P.shirtM.emissive.copy(glowCol);
+          }
+          // hair stands straight up
+          P.hair.forEach((h) => {
+            h.m.scale.set(h.s.x * 0.8, h.s.y * 2.0, h.s.z * 0.8);
+            h.m.position.y = h.y + 0.12;
+          });
+          bolts.forEach((b, i) => {
+            b.visible = charred < 0.5 && hash(Math.floor(t * 14) * 7 + i) > 0.35;
+            const a = hash(i + Math.floor(t * 14)) * Math.PI * 2;
+            b.position.set(0.3 + Math.cos(a) * 0.45, 0.6 + hash(i + 3) * 1.0, -1.6 + Math.sin(a) * 0.3);
+            b.rotation.set(0, a, (hash(i + 9) - 0.5) * 0.8);
+          });
+          if (charred > 0) {
+            P.skinM.color.lerp(new THREE.Color(0x2b2b2b), charred);
+            P.shirtM.color.lerp(new THREE.Color(0x3a3a3a), charred);
+            P.hairM.color.lerp(new THREE.Color(0x111111), charred);
+            smoke.forEach((s, i) => {
+              s.visible = true;
+              const p = ((t - S.char) * 0.8 + hash(i)) % 1;
+              s.position.set(0.3 + (hash(i + 1) - 0.5) * 0.4, 2.0 + p * 0.8, -1.6 + (hash(i + 2) - 0.5) * 0.3);
+              s.scale.setScalar(0.6 + p * 1.6);
+              s.material.opacity = 0.55 * (1 - p);
+            });
+          }
+          setExpr(hero, "frozen", t);
+          hemi.intensity = flash ? 1.2 : 0.4;
+        } else {
+          // 5: relaxed on the bed, phone charging to 100%
+          hero.position.set(-1.35, -0.12, -0.95);
+          poseSit(hero);
+          P.armL.sh.rotation.set(0, 0, -0.35);
+          P.armR.sh.rotation.set(0, 0, 0.35);
+          setExpr(hero, "happy", t);
+          hero.updateMatrixWorld(true);
+          phone.visible = true;
+          phone.position.set(-0.5, 0.568, -2.0);
+          phone.rotation.set(-Math.PI / 2, 0, 0);
+          drawBattery(1.0, true);
+        }
+        const [p, q] = shotCam(t);
+        camera.position.copy(p);
+        camera.lookAt(q);
+        key.position.set(p.x + 4, 7, 6);
+        key.target.position.set(q.x, 0, q.z);
+        renderer.render(scene, camera);
+      }
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.world = Promise.resolve();
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      renderAt(0);
+      window.__timelines["world"] = gsap.timeline({ paused: true });
+    })();
+  </script>
+</template>
