@@ -5,6 +5,7 @@ add to it after every video (see "Keep improving this skill" in SKILL.md).
 Newest entries at the bottom. Each entry: what went wrong or what the user asked for → the rule or fix.
 
 ## User preferences
+- The skill must update itself everywhere and keep improving: `sync_skill.sh pull` before work, `sync_skill.sh publish` after every improvement. The user allowed pushing the skill folder (only it) straight to `main`.
 - Hair style (FINAL, user): the original faceted low-poly tufts, but FINER – every big tuft split into 3–4 smaller flat-shaded dodecahedrons, plus the faceted base layer and small fill tufts. Angular, not smooth, not spiky, not a quiff.
 - No more „…, [X] hingegen nicht.“ endings (worn out). End with a concrete payoff, twist or callback, different from the previous video.
 - The voice is final: keep the cloned narrator exactly as it is. Improve captions, graphics, detail and visual storytelling instead, a bit with every video (see graphics-roadmap.md).
@@ -113,3 +114,11 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - Hair fill (user: "ein paar mehr Blöcke, die Lücken füllen"): a faceted base layer (icosahedron detail 2, pushed 6 % outside HEAD, cut along the hairline) under the tufts, plus 12 smaller fill tufts placed on HEAD directions. No scalp shows through from any angle.
 - Quiff build (reference image): smooth cap for sides/back along the hairline + LatheGeometry teardrop clumps (round base, pointed tip; scale x wide, y long, z thin). Front row of 5 across the forehead (`S2` normalises the direction before `HEAD`), each with a tip clump flicking back and to the side; three rows behind, the back row pointing DOWN along the skull. Tube/ribbon clumps with Frenet frames twisted and looked crumpled – don't.
 - Final hair: user showed a screenshot of the first faceted hair and asked "wie da, aber ein bisschen feiner, dennoch eckig" → split tufts into 3–4 smaller dodecahedrons (r × 0.6–0.72) around each original spot. The quiff attempt (smooth teardrops) was dropped.
+
+## Pizza (first video after merging the other session's skill: setMood, drift, shake, SFX kit, text check)
+- Text check caught a 18-word sentence in the first draft; 3 versions → the question+warning hook with an exact number won. Don't reuse the previous video's hook pattern („dümmste Art" was Kran-Haus).
+- Driving: keep the car still and scroll the road (stripes, trees, signs by `(x - t·v) mod L`), wheels spin; much easier to frame than a moving car.
+- Doors in the back wall must open towards the side the camera is NOT on, or the open leaf hides the doorway.
+- A hand-over: `give = sm(...)`, the object lerps from the giver's hold point to the receiver's; both characters' hands follow the object while they touch it; end with the receiver turning to the camera (the payoff needs a face).
+- The frame check also catches syntax errors ("SCRIPT ERROR") before any render.
+- Hook log: Pizza = short question + warning („Hunger auf Pizza? Fahr niemals nach Italien!") with a concrete ending („Der Pizzabote? Dreißig Minuten.").
