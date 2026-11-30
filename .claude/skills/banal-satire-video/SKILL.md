@@ -7,6 +7,8 @@ metadata:
 
 # Banal 3D satire video
 
+**Talk to the user in German** (chat, status, questions, summaries); the video text is German too.
+
 Output: a 1080×1920 MP4, about 8–11 s, in the house style of the Kühlschrank/Klo/Nachbar/Akku videos:
 the same low-poly character, the same narrator voice, word-by-word captions, ✅ / ⚠️ icons, small SFX.
 

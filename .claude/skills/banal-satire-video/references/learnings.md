@@ -5,6 +5,7 @@ add to it after every video (see "Keep improving this skill" in SKILL.md).
 Newest entries at the bottom. Each entry: what went wrong or what the user asked for → the rule or fix.
 
 ## User preferences
+- Always answer the user in German: chat messages, status updates, questions and summaries.
 - Ideas: banal everyday problem + a completely over-the-top, unrealistic fix (tear the wall down instead of ringing, book a flight to reach the 5th floor). Not clever life advice, not random nonsense; it should feel "krass übertrieben, aber cool".
 - Exaggerate the visual payoff (the whole wall explodes, not a small hole).
 - One consistent narrator: the cloned voice, spoken as one take. Never generate line by line (sounds like different people).
