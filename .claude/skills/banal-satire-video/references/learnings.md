@@ -87,3 +87,8 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - Head: ONE deformed sphere (lower half narrows into cheeks and a soft chin, front pushed forward so the mouth sits on the surface). Separate chin/cheek spheres made visible lumps – don't.
 - Eyes moved to z 0.236 (they sank into the rounder face), with a small highlight. Brows: rotate the geometry, not the mesh – `setExpr` overwrites `rotation.z` of the brows every frame.
 - Hair: icosahedron detail 2 curls (smooth) plus small curls; nose/ears round; shirt with placket, collar, cuffs; belt; hands = palm + curled fingers + thumb; sneakers with a sole.
+
+## Realistic head + side part (user: "Kopfform wie bei einem echten Menschen", "Jawline", "Seitenscheitel schräg nach oben", "Haare nicht so hoch, mehr Struktur, etwas Volumen")
+- `HEAD(nx, ny, nz)` in makeChar maps a unit direction to the head surface: oval (x 0.8, y 1.12), back of the skull, forehead sloping back, temples, cheekbones, jaw angle at ny ≈ -0.5, defined chin. Exposed as `P.headSurface`; the hair cap is built from the same function, so hair always fits the head.
+- Features moved onto the narrower face: eyes ±0.083 at z 0.218 (smaller), ears ±0.2, brows ±0.085.
+- Hair: cap = sphere triangles above a hairline (`0.1 + 0.52·nz` in front, `0.68·nz` at the back down to the nape) pushed 4.5 % outside the head; long narrow capsule strands laid along the scalp with a basis (side, comb, normal); side part at nx = -0.32 kept clear and drawn as a thin skin line; the big side combed across and up (tips lift at the front). Big blobs and tilted caps looked like a helmet or left the back bald.

@@ -210,48 +210,60 @@
     head.position.set(0, 0.86, 0.01);
     torso.add(head);
     P.head = head;
-    // one smooth head shape: a sphere whose lower half narrows into cheeks and a soft chin
-    // (the mouth sits on its front at z ≈ 0.236, y ≈ -0.03)
+    // realistic head shape: an oval (taller than wide) with narrower temples, a rounded back of the skull,
+    // a forehead that slopes back slightly, cheekbones, a jaw angle and a defined chin.
+    // HEAD(nx, ny, nz) maps a unit direction to the surface; the hair cap and features use it too.
+    const HEAD = (nx, ny, nz) => {
+      const R = 0.25;
+      let x = nx * R * 0.8, y = ny * R * 1.12, z = nz * R * 0.95;
+      if (nz < 0 && ny > -0.4) z *= 1 + 0.1 * Math.min(1, (ny + 0.4) / 0.6); // back of the skull
+      if (ny > 0.15 && nz > 0) z *= 1 - 0.07 * ((ny - 0.15) / 0.85) * nz; // forehead slopes back
+      if (Math.abs(ny) < 0.45) x *= 1 - 0.04 * Math.max(0, 1 - Math.abs(ny - 0.25) / 0.2) * Math.abs(nx); // temples
+      if (ny > -0.25 && ny < 0.15 && nz > 0.3) x *= 1 + 0.04 * Math.abs(nx); // cheekbones
+      if (ny < 0.05) {
+        const k = (0.05 - ny) / 1.05; // 0 at the cheekbones, 1 at the chin
+        const wx = ny > -0.5 ? 1 - 0.05 * ((0.05 - ny) / 0.55) : 0.95 - 0.5 * Math.pow((-0.5 - ny) / 0.5, 1.4); // jaw angle, then chin
+        x *= wx;
+        if (nz > 0) z *= 1 + 0.2 * Math.sin(Math.min(1, k * 1.7) * Math.PI * 0.5) * (1 - 0.25 * k); // face forward (mouth on it)
+        if (ny < -0.78) y = y * 0.93; // flatter chin bottom
+        if (ny < -0.55 && nz > 0.2) z += 0.014 * ((-0.55 - ny) / 0.45); // chin forward
+      }
+      return new THREE.Vector3(x, y, z);
+    };
+    P.headSurface = HEAD;
     {
-      const hg = new THREE.SphereGeometry(0.25, 40, 30);
+      const hg = new THREE.SphereGeometry(1, 48, 36);
       const pos = hg.attributes.position, v = new THREE.Vector3();
       for (let i = 0; i < pos.count; i++) {
         v.fromBufferAttribute(pos, i);
-        const y = v.y / 0.25; // -1 (chin) .. 1 (top)
-        v.x *= 0.95; v.z *= 0.95; v.y *= 1.08;
-        if (y < 0.15) {
-          const k = (0.15 - y) / 1.15; // 0 at the cheeks, 1 at the chin
-          v.x *= 1 - 0.28 * k * k; // narrower towards the chin
-          if (v.z > 0) v.z *= 1 + 0.26 * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5) * (1 - 0.35 * k); // face forward
-        }
-        if (v.z < 0) v.z *= 0.97;
-        pos.setXYZ(i, v.x, v.y, v.z);
+        const q = HEAD(v.x, v.y, v.z);
+        pos.setXYZ(i, q.x, q.y, q.z);
       }
       hg.computeVertexNormals();
       add(hg, skinM, 0, 0.12, 0, head);
     }
-    sph(0.032, skinM, 0, 0.07, 0.245, head, 0.85, 1.05, 1.15); // nose
-    sph(0.018, skinM, 0, 0.045, 0.262, head, 1.4, 0.8, 0.9); // nose tip
+    sph(0.03, skinM, 0, 0.075, 0.238, head, 0.8, 1.2, 1.15); // nose bridge + nose
+    sph(0.019, skinM, 0, 0.042, 0.256, head, 1.35, 0.85, 0.95); // nose tip
     for (const s of [-1, 1]) {
-      sph(0.048, skinM, s * 0.238, 0.1, -0.01, head, 0.45, 1.05, 0.8); // ears
-      sph(0.022, smooth(0xc8906c, 0.6), s * 0.248, 0.1, 0.0, head, 0.4, 0.9, 0.6);
+      sph(0.048, skinM, s * 0.2, 0.1, -0.02, head, 0.45, 1.1, 0.8); // ears
+      sph(0.022, smooth(0xc8906c, 0.6), s * 0.21, 0.1, -0.01, head, 0.4, 0.9, 0.6);
     }
     const eyeW = smooth(0xffffff, 0.25);
     const eyeK = smooth(0x1a1a1a, 0.2);
     P.eyes = [];
     for (const s of [-1, 1]) {
       const e = new THREE.Group();
-      e.position.set(s * 0.095, 0.15, 0.236); // sits on the rounder face
+      e.position.set(s * 0.083, 0.15, 0.218); // on the oval face
       head.add(e);
-      sph(0.045, eyeW, 0, 0, 0, e, 1, 1.1, 0.5);
-      sph(0.026, eyeK, 0, 0, 0.022, e, 1, 1.2, 0.5);
+      sph(0.04, eyeW, 0, 0, 0, e, 1, 1.05, 0.5);
+      sph(0.024, eyeK, 0, 0, 0.02, e, 1, 1.15, 0.5);
       sph(0.007, smooth(0xffffff, 0.1), 0.008, 0.012, 0.035, e); // highlight
       P.eyes.push(e);
     }
     P.brows = [-1, 1].map((s) => {
-      const geo = new THREE.CylinderGeometry(0.011, 0.013, 0.095, 10);
+      const geo = new THREE.CylinderGeometry(0.008, 0.01, 0.09, 10);
       geo.rotateZ(Math.PI / 2); // lie horizontally above the eye
-      return add(geo, smooth(0x3a2214, 0.7), s * 0.095, 0.232, 0.232, head);
+      return add(geo, smooth(0x3a2214, 0.7), s * 0.085, 0.215, 0.222, head);
     });
     // mouths: soft curved lips instead of boxes/rings (natural look, see learnings "Mouth")
     const lipM = new THREE.MeshStandardMaterial({ color: 0xa85f58, roughness: 0.5 });
@@ -373,29 +385,64 @@
       ring.position.z = 0.002;
       P.mTeeth.add(ring);
     }
-    // hair: soft rounded curls (smooth shading)
-    const tufts = [
-      [0, 0.33, -0.02, 0.2],
-      [-0.12, 0.3, 0.06, 0.13],
-      [0.12, 0.31, 0.05, 0.14],
-      [0.04, 0.28, 0.15, 0.12],
-      [-0.08, 0.27, 0.16, 0.11],
-      [-0.2, 0.2, -0.04, 0.12],
-      [0.2, 0.2, -0.04, 0.12],
-      [0, 0.22, -0.18, 0.17],
-      [-0.14, 0.12, -0.15, 0.12],
-      [0.14, 0.12, -0.15, 0.12],
-    ];
-    P.hair = tufts.map(([x, y, z, r], i) => {
-      const d = add(new THREE.IcosahedronGeometry(r, 2), hairM, x, y, z, head);
-      d.scale.set(1, 0.85 + hash(i) * 0.2, 1);
-      d.rotation.set(hash(i) * 3, hash(i + 4) * 3, 0);
-      return d;
-    });
-    // a few small curls for texture
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2;
-      add(new THREE.IcosahedronGeometry(0.06, 1), hairM, Math.cos(a) * 0.17, 0.33 + Math.sin(i * 2.3) * 0.02, Math.sin(a) * 0.12 - 0.02, head);
+    // hair: close cap along a real hairline + flat strand clumps. Side part on the left; the big side is
+    // combed across and diagonally UP at the front (a soft side-swept quiff); the small side lies down.
+    {
+      const C = new THREE.Vector3(0, 0.12, 0);
+      const hairline = (nz) => (nz > 0 ? 0.1 + 0.52 * nz : 0.1 + 0.68 * nz); // down to the nape at the back
+      const PART = -0.32; // part line at nx = PART (character's left)
+      const capPt = (n, lift) => HEAD(n.x, n.y, n.z).multiplyScalar(1 + (lift || 0)).add(C);
+      const sg = new THREE.SphereGeometry(1, 96, 64).toNonIndexed();
+      const sp = sg.attributes.position, keep = [], v = new THREE.Vector3();
+      for (let i = 0; i < sp.count; i += 3) {
+        let cy = 0, cz = 0;
+        for (let k = 0; k < 3; k++) { cy += sp.getY(i + k) / 3; cz += sp.getZ(i + k) / 3; }
+        if (cy <= hairline(cz)) continue;
+        for (let k = 0; k < 3; k++) {
+          v.set(sp.getX(i + k), sp.getY(i + k), sp.getZ(i + k));
+          const q = HEAD(v.x, v.y, v.z).multiplyScalar(1.045);
+          keep.push(q.x, q.y, q.z);
+        }
+      }
+      const capGeo = new THREE.BufferGeometry();
+      capGeo.setAttribute("position", new THREE.Float32BufferAttribute(keep, 3));
+      capGeo.computeVertexNormals();
+      add(capGeo, hairM, C.x, C.y, C.z, head);
+      // the part: a thin skin line from the hairline back to the crown
+      const partPts = [];
+      for (let i = 0; i <= 10; i++) {
+        const nz = 0.75 - i * 0.12, nx = PART * (1 - i * 0.05);
+        const ny = Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
+        partPts.push(capPt(new THREE.Vector3(nx, ny, nz), 0.05));
+      }
+      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(partPts), 20, 0.006, 5, false), smooth(0xc99272, 0.7), 0, 0, 0, head);
+      const strandGeo = new THREE.CapsuleGeometry(0.026, 0.15, 4, 12); // long, narrow strands
+      P.hair = [];
+      let n = 0;
+      for (let ring = 0; ring < 8; ring++) {
+        const lat = 0.08 + ring * 0.24;
+        const count = 8 + ring * 4;
+        for (let j = 0; j < count; j++) {
+          const lon = (j / count) * Math.PI * 2 + ring * 0.45;
+          const nrm = new THREE.Vector3(Math.sin(lon) * Math.sin(lat), Math.cos(lat), Math.cos(lon) * Math.sin(lat));
+          if (nrm.y < hairline(nrm.z) + 0.1) continue;
+          if (Math.abs(nrm.x - PART) < 0.1 && nrm.y > 0.25 && nrm.z > -0.4) continue; // keep the part clear
+          const big = nrm.x > PART; // the side that is combed across
+          const front = Math.max(0, nrm.z) * Math.max(0, nrm.y);
+          const comb = big ? new THREE.Vector3(0.85, 0.35 + 0.6 * front, 0.45).normalize() : new THREE.Vector3(-0.9, -0.5, 0.2).normalize();
+          const tan = comb.clone().sub(nrm.clone().multiplyScalar(comb.dot(nrm))).normalize();
+          const side = new THREE.Vector3().crossVectors(tan, nrm).normalize();
+          const st = new THREE.Mesh(strandGeo, hairM);
+          st.castShadow = true;
+          st.position.copy(capPt(nrm, 0.06 + (big ? 0.05 * front : 0)));
+          st.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, tan, nrm));
+          if (big && front > 0.2) st.rotateX(0.35 * front); // tips lift off the scalp at the front: swept diagonally upward
+          st.scale.set(1.2 + hash(n) * 0.25, (big ? 0.85 + 0.45 * front : 0.6) + hash(n + 3) * 0.25, 0.42);
+          head.add(st);
+          P.hair.push(st);
+          n++;
+        }
+      }
     }
     if (jacketMode) {
       // beanie

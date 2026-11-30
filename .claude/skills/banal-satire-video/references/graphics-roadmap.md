@@ -24,6 +24,8 @@ Check each upgrade on snapshots of the new video before rendering; if an upgrade
 
 ## Done
 
+- (Realistic head) Human head shape with jawline and chin, side-part hair with structure and moderate volume, smaller eyes on the narrower face.
+
 - (Smooth character) Round one-piece head with cheeks and chin, round nose/ears, eye highlights, smooth curls, collar/placket/cuffs/belt, hands with thumb, rounded sneakers; all smooth shading.
 
 - (Mouth) Natural lips: upper lip with cupid's bow, fuller lower lip, parting line, soft bevel; open mouths with dark inside, tongue, teeth; new smirk for `smug`.
