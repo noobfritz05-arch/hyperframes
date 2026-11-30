@@ -91,7 +91,7 @@
   const scrollers = [];
   for (let i = 0; i < 8; i++) {
     const t = propTree(hw, 0, 0, 0.9 + hash(i + 80) * 0.5);
-    scrollers.push({ g: t, z: i % 2 ? -5.2 : 5.4, off: i * 5 });
+    scrollers.push({ g: t, z: i % 2 ? -5.2 : -9.5, off: i * 5 }); // never on the camera side: trees would pass through the lens
   }
   const signTex = (lines) => propTextTex(1280, 420, (g) => {
     g.fillStyle = "#0f7a3d"; g.fillRect(0, 0, 1280, 420);

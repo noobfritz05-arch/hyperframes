@@ -122,3 +122,4 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - A hand-over: `give = sm(...)`, the object lerps from the giver's hold point to the receiver's; both characters' hands follow the object while they touch it; end with the receiver turning to the camera (the payoff needs a face).
 - The frame check also catches syntax errors ("SCRIPT ERROR") before any render.
 - Hook log: Pizza = short question + warning („Hunger auf Pizza? Fahr niemals nach Italien!") with a concrete ending („Der Pizzabote? Dreißig Minuten.").
+- NEVER wave away a HIDDEN line from `check_frames.mjs`: in Pizza a one-sample HIDDEN at 5.55 s was a roadside tree scrolling right through the camera (a fully green frame in the render). Scrolling props must stay on the far side of the road / behind the camera; re-check with a finer step (`check_frames.mjs <project> 0.1`).
