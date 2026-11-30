@@ -1,0 +1,119 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    .w {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      top: 1160px;
+      text-align: center;
+      font-family: "Outfit", sans-serif;
+      font-weight: 800;
+      font-size: 96px;
+      color: #ffffff;
+      opacity: 0;
+      -webkit-text-stroke: 4px #1a1a1a;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .red {
+      color: #ff3b30;
+    }
+    .ic {
+      position: absolute;
+      left: 790px;
+      top: 230px;
+      width: 190px;
+      height: 190px;
+      opacity: 0;
+    }
+    #h-black {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1080" data-height="1920">
+    <svg class="ic" id="ic1" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#22c55e" stroke="#fff" stroke-width="6" /><path d="M28 52 L44 67 L73 36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <svg class="ic" id="ic2" viewBox="0 0 100 100"><path d="M50 4 L96 50 L50 96 L4 50 Z" fill="#fff" stroke="#e11d1d" stroke-width="8" stroke-linejoin="round" /><rect x="45" y="26" width="10" height="34" rx="4" fill="#111" /><circle cx="50" cy="71" r="6" fill="#111" /></svg>
+    <svg class="ic" id="ic3" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#22c55e" stroke="#fff" stroke-width="6" /><path d="M28 52 L44 67 L73 36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <div class="w" id="w0">Wenn</div>
+    <div class="w" id="w1">dein</div>
+    <div class="w" id="w2">Akku</div>
+    <div class="w" id="w3">leer</div>
+    <div class="w" id="w4">ist,</div>
+    <div class="w" id="w5">solltest</div>
+    <div class="w" id="w6">du</div>
+    <div class="w" id="w7">dein</div>
+    <div class="w" id="w8">Handy</div>
+    <div class="w" id="w9">aufladen</div>
+    <div class="w" id="w10">und</div>
+    <div class="w" id="w11">nicht</div>
+    <div class="w" id="w12">in</div>
+    <div class="w" id="w13">die</div>
+    <div class="w red" id="w14">Steckdose</div>
+    <div class="w" id="w15">beißen.</div>
+    <div class="w" id="w16">Denn</div>
+    <div class="w" id="w17">in</div>
+    <div class="w" id="w18">der</div>
+    <div class="w red" id="w19">Steckdose</div>
+    <div class="w" id="w20">kriegst</div>
+    <div class="w" id="w21">du</div>
+    <div class="w" id="w22">einen</div>
+    <div class="w red" id="w23">Schlag,</div>
+    <div class="w" id="w24">am</div>
+    <div class="w" id="w25">Ladekabel</div>
+    <div class="w" id="w26">hingegen</div>
+    <div class="w" id="w27">nicht.</div>
+    <div id="h-black"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const word = (sel, a, d) => {
+      const inD = Math.min(0.08, d * 0.5);
+      tl.fromTo(sel, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: inD, ease: "back.out(3)" }, a);
+      tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none", immediateRender: false }, a + d - 0.01);
+    };
+    word("#w0", 0.16, 0.19);
+    word("#w1", 0.35, 0.19);
+    word("#w2", 0.54, 0.38);
+    word("#w3", 0.91, 0.19);
+    word("#w4", 1.1, 0.23);
+    word("#w5", 1.41, 0.32);
+    word("#w6", 1.73, 0.16);
+    word("#w7", 1.89, 0.16);
+    word("#w8", 2.06, 0.33);
+    word("#w9", 2.38, 0.53);
+    word("#w10", 3.07, 0.19);
+    word("#w11", 3.26, 0.19);
+    word("#w12", 3.45, 0.19);
+    word("#w13", 3.64, 0.23);
+    word("#w14", 3.93, 0.42);
+    word("#w15", 4.36, 0.32);
+    word("#w16", 5.21, 0.1);
+    word("#w17", 5.3, 0.1);
+    word("#w18", 5.4, 0.1);
+    word("#w19", 5.5, 0.33);
+    word("#w20", 5.91, 0.25);
+    word("#w21", 6.16, 0.25);
+    word("#w22", 6.41, 0.5);
+    word("#w23", 6.91, 0.29);
+    word("#w24", 7.42, 0.15);
+    word("#w25", 7.58, 0.61);
+    word("#w26", 8.19, 0.46);
+    word("#w27", 8.65, 0.19);
+    const icon = (sel, a, b) => {
+      tl.fromTo(sel, { opacity: 0, scale: 0.2, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.25, ease: "back.out(2.5)" }, a);
+      tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "none", immediateRender: false }, b - 0.1);
+    };
+    icon("#ic1", 2.42, 3.05);
+    icon("#ic2", 3.97, 4.62);
+    icon("#ic3", 8.69, 9.6);
+    tl.fromTo("#h-black", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "none" }, 9.35);
+    window.__timelines["hud"] = tl;
+  </script>
+</template>

@@ -1,0 +1,160 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #dfe7ef;
+    }
+    #k-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1080" data-height="1920">
+    <canvas id="k-canvas" width="1620" height="2880"></canvas>
+  </div>
+  <script>
+    // Shot boundaries in seconds (voice starts at 0.2). Take them from align.json:
+    // s2 = first word of "solltest…", s3 = "und nicht…", s4 = "Denn…", s5 = the last clause.
+    window.__kShots = { s2: 1.4, s3: 3.0, s4: 4.6, s5: 7.2 };
+  </script>
+  <script src="lib/three.min.js"></script>
+  <script src="lib/build.js"></script>
+  <script>
+    (function () {
+      const W = window.__kWorld;
+      const { S, sm, hash, renderer, scene, camera, hemi, key, hero, setExpr, poseIdle } = W;
+      const P = hero.userData;
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      const tv = new THREE.Vector3();
+      const tv2 = new THREE.Vector3();
+      const box3 = new THREE.Box3();
+
+      // ---- physical-correctness helpers (use them in every shot) ----
+      const WALL_Z = -2.385; // front face of the back wall of the current set
+      // stand exactly on the floor and never inside the back wall
+      function keepOut(c, wallZ) {
+        const Q = c.userData;
+        c.updateMatrixWorld(true);
+        box3.makeEmpty();
+        for (const part of [Q.legL.hip, Q.legR.hip, Q.torso]) box3.expandByObject(part);
+        c.position.y -= box3.min.y;
+        if (wallZ !== undefined && box3.min.z < wallZ) c.position.z += wallZ - box3.min.z;
+        c.children[0].position.y = 0.012 - c.position.y; // contact shadow stays on the floor
+        c.updateMatrixWorld(true);
+      }
+      const handOf = (arm) => arm.el.children[arm.el.children.length - 1];
+      // aim one straight arm at a world point; k blends from rest (0) to touching (1)
+      const restQ = new THREE.Quaternion();
+      const aimQ = new THREE.Quaternion();
+      function aimArm(c, arm, target, k) {
+        c.updateMatrixWorld(true);
+        arm.sh.getWorldPosition(tv);
+        tv2.copy(target).sub(tv).normalize();
+        const inv = new THREE.Quaternion();
+        c.userData.torso.getWorldQuaternion(inv);
+        tv2.applyQuaternion(inv.invert());
+        aimQ.setFromUnitVectors(new THREE.Vector3(0, -1, 0), tv2);
+        restQ.setFromEuler(new THREE.Euler(0, 0, 0.08));
+        arm.sh.quaternion.copy(restQ).slerp(aimQ, k);
+        arm.el.rotation.set(0, 0, 0);
+      }
+      // put a held object at a hand (world position), e.g. a phone or a tool
+      function atHand(c, arm, obj, offset) {
+        c.updateMatrixWorld(true);
+        handOf(arm).getWorldPosition(tv);
+        obj.position.copy(tv).add(offset || V(0, 0, 0));
+      }
+
+      // stand on a raised ground (e.g. the sidewalk)
+      function stand(c, gy, wallZ) {
+        keepOut(c, wallZ);
+        c.position.y += gy;
+        c.children[0].position.y += gy;
+      }
+      function carryPose(c) {
+        const Q = c.userData;
+        Q.armL.sh.rotation.set(-1.15, 0, 0.32);
+        Q.armR.sh.rotation.set(-1.15, 0, -0.32);
+        Q.armL.el.rotation.set(-0.5, 0, 0);
+        Q.armR.el.rotation.set(-0.5, 0, 0);
+      }
+      function between(c, obj, up) {
+        c.updateMatrixWorld(true);
+        handOf(c.userData.armL).getWorldPosition(tv);
+        handOf(c.userData.armR).getWorldPosition(tv2);
+        obj.position.copy(tv).add(tv2).multiplyScalar(0.5);
+        obj.position.y += up;
+      }
+      // two-bone reach: shoulder + elbow bend so the hand lands exactly on a world point.
+      // pole = world direction the elbow should point to (e.g. down and outward)
+      const _q = new THREE.Quaternion();
+      function pointBone(bone, dir) {
+        bone.parent.getWorldQuaternion(_q);
+        bone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize()).premultiply(_q.invert());
+        bone.updateMatrixWorld(true);
+      }
+      function reachArm(c, arm, target, pole) {
+        arm.sh.rotation.set(0, 0, 0);
+        arm.el.rotation.set(0, 0, 0);
+        c.updateMatrixWorld(true);
+        const S0 = arm.sh.getWorldPosition(new THREE.Vector3());
+        const E0 = arm.el.getWorldPosition(new THREE.Vector3());
+        const H0 = handOf(arm).getWorldPosition(new THREE.Vector3());
+        const L1 = S0.distanceTo(E0), L2 = E0.distanceTo(H0);
+        const dv = target.clone().sub(S0);
+        const d = Math.min(L1 + L2 - 1e-3, Math.max(Math.abs(L1 - L2) + 1e-3, dv.length()));
+        const dir = dv.normalize();
+        const a1 = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+        const perp = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+        const E = S0.clone().add(dir.clone().multiplyScalar(Math.cos(a1) * L1)).add(perp.multiplyScalar(Math.sin(a1) * L1));
+        pointBone(arm.sh, E.clone().sub(S0));
+        const Hn = S0.clone().add(dir.multiplyScalar(d));
+        pointBone(arm.el, Hn.sub(arm.el.getWorldPosition(new THREE.Vector3())));
+      }
+
+      function shotCam(t) {
+        if (t < S.s2) return [V(0.4, 1.6, 1.8), V(0, 1.45, -1.0)];
+        if (t < S.s3) return [V(0.4, 1.6, 1.8), V(0, 1.45, -1.0)];
+        if (t < S.s4) return [V(0.4, 1.6, 1.8), V(0, 1.45, -1.0)];
+        if (t < S.s5) return [V(0.4, 1.6, 1.8), V(0, 1.45, -1.0)];
+        return [V(0.4, 1.6, 1.8), V(0, 1.45, -1.0)];
+      }
+
+      function renderAt(t) {
+        // reset everything that any shot changes, so every frame is a pure function of t
+        poseIdle(hero, t);
+        hero.rotation.set(0, 0, 0);
+        hero.children[0].position.y = 0.012;
+        hero.position.set(0, 0, -1.0);
+
+        if (t < S.s2) {
+          setExpr(hero, "chatter", t); // 1: the problem
+        } else if (t < S.s3) {
+          setExpr(hero, "neutral", t); // 2: the normal fix  ✅
+        } else if (t < S.s4) {
+          setExpr(hero, "smug", t); // 3: the absurd overkill  ⚠️
+        } else if (t < S.s5) {
+          setExpr(hero, "frozen", t); // 4: the consequence
+        } else {
+          setExpr(hero, "happy", t); // 5: back to the normal fix  ✅
+        }
+        keepOut(hero, WALL_Z);
+        const [p, q] = shotCam(t);
+        camera.position.copy(p);
+        camera.lookAt(q);
+        key.position.set(p.x + 4, 7, 6);
+        key.target.position.set(q.x, 0, q.z);
+        renderer.render(scene, camera);
+      }
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.world = Promise.resolve();
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      renderAt(0);
+      window.__timelines["world"] = gsap.timeline({ paused: true });
+    })();
+  </script>
+</template>
