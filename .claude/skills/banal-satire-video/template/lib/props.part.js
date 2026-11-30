@@ -336,3 +336,40 @@
     box(0.52, 0.03, 0.42, 0x9a6b45, 0, 0.515, 0, g);
     return { g, top: 0.53 };
   }
+
+  // ---------------- material detail (graphics roadmap): procedural canvas textures ----------------
+  // wooden plank material with grain lines; use instead of flat colours for floors and furniture
+  function propWoodMat(col, seed) {
+    const base = new THREE.Color(col || 0xc99d68);
+    const tex = propTextTex(256, 256, (g) => {
+      g.fillStyle = "#" + base.getHexString();
+      g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 26; i++) {
+        const y = hash(i + (seed || 0) * 31) * 256;
+        g.strokeStyle = `rgba(80,45,20,${0.08 + hash(i + 7) * 0.14})`;
+        g.lineWidth = 1 + hash(i + 3) * 2;
+        g.beginPath();
+        g.moveTo(0, y);
+        for (let x = 0; x <= 256; x += 32) g.lineTo(x, y + Math.sin(x * 0.03 + i) * 4);
+        g.stroke();
+      }
+      g.fillStyle = "rgba(60,35,15,0.35)";
+      g.beginPath(); g.ellipse(60 + hash(seed || 1) * 120, 130, 9, 5, 0, 0, Math.PI * 2); g.fill();
+    });
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, flatShading: true });
+  }
+  // speckled material (asphalt, plaster, concrete): fine noise on a base colour
+  function propSpeckleMat(col, amount) {
+    const base = new THREE.Color(col || 0x888888);
+    const tex = propTextTex(256, 256, (g) => {
+      g.fillStyle = "#" + base.getHexString();
+      g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1800; i++) {
+        const v = hash(i + 900) > 0.5 ? 255 : 0;
+        g.fillStyle = `rgba(${v},${v},${v},${(amount || 0.06) * hash(i + 901)})`;
+        g.fillRect(hash(i + 902) * 256, hash(i + 903) * 256, 2, 2);
+      }
+    });
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, flatShading: true });
+  }

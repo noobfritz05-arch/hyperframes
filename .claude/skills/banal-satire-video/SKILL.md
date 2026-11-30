@@ -1,6 +1,6 @@
 ---
 name: banal-satire-video
-description: Make a short German low-poly 3D satire video in the "Wusstest du, dass du nicht … musst, wenn …? … einfach … Denn …, … hingegen nicht." format (banal problem, normal fix, absurdly exaggerated alternative), with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
+description: Make a short German low-poly 3D satire video (hook line with an absurd overkill, everyday problem, „… einfach …“, „Denn …, … hingegen nicht.“), with the most gripping TikTok hook per video, (banal problem, normal fix, absurdly exaggerated alternative), with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
 metadata:
   internal: true
 ---
@@ -14,21 +14,37 @@ the same low-poly character, the same narrator voice, word-by-word captions, ✅
 
 ## The format
 
-Every video opens with the hook **„Wusstest du, dass …“** (user rule since the Umzug/Feuerwehr batch):
+> [Hook: the overkill in one punchy line] [the everyday problem] · [normal fix as a short imperative with „einfach“] · „Denn [absurde Folge], [normale Lösung] hingegen nicht.“
 
-> „Wusstest du, dass du nicht [völlig übertriebene Lösung] musst, wenn [Alltagsproblem]? [Normale Lösung als kurzer Imperativ, mit „einfach“]. Denn [absurde Folge], [normale Lösung] hingegen nicht.“
+The structure stays (overkill → problem → normal fix → absurd consequence → normal fix), but the **first sentence is chosen per video** (see "The hook" below). „Wusstest du, dass du nicht … musst, wenn …?“ is one option, not a must.
 
-Example: „Wusstest du, dass du nicht umziehen musst, wenn dein Zimmer unordentlich ist? Räum einfach auf. Denn ein Umzug kostet ein Vermögen, Aufräumen hingegen nicht.“
-The older form („Wenn …, solltest du … und nicht …“) is only used when the user asks for it.
+Ideas must be **banal but wildly over the top**, not clever life advice: tear down the wall instead of ringing, book a flight to reach the 5th floor, call the fire brigade to water flowers. When asked for ideas, give 5–6, each with its best hook line and one sentence of what is seen; recommend the two strongest. Keep it cartoonish, no real violence.
 
-Ideas must be **banal but wildly over the top**, not clever life advice: tear down the wall instead of ringing, book a flight to reach the 5th floor, call the fire brigade to water flowers. When asked for ideas, give 5–6 with the line and one sentence of what is seen; recommend the two strongest. Keep it cartoonish, no real violence.
-
-Five shots, one per clause. The hook shows the absurd image first, so the first second already grabs:
-1. „Wusstest du, dass du nicht [Übertreibung] musst“: the absurd overkill ⚠️
-2. „wenn [Problem]?“: the problem
-3. „[Normale Lösung]“: the normal fix ✅
+Five shots, one per clause; the absurd image comes first, so the first second already grabs:
+1. hook line: the absurd overkill ⚠️ (or, for a question hook, the problem in a striking image, then the overkill)
+2. the problem
+3. the normal fix ✅
 4. „Denn [Folge]“: the absurd consequence
-5. „[normale Lösung] hingegen nicht“: back to the normal fix ✅
+5. „[normale Lösung] hingegen nicht“: back to the normal fix ✅ (or a twist ending, e.g. the fly survives)
+
+## The hook (find the most exciting opening for every video)
+
+Viewers decide in the first 1–2 seconds whether they keep watching. For every video, before generating the voice:
+1. Write **3–4 hook variants** from different patterns and pick the strongest; tell the user which one and why in one line.
+   - **Warning**: „Halt deinen Kaffee **niemals** in einen Vulkan, nur weil er kalt ist.“
+   - **Superlative / judgement**: „Das ist die **dümmste Art**, in dein Haus zu kommen, wenn du den Schlüssel vergessen hast.“
+   - **Short question + command**: „**Hunger auf Pizza?** Fahr bloß nicht bis nach Italien!“
+   - **Flat statement that is already the punchline**: „Eine Fliege im Zimmer ist **kein Grund**, die Armee zu rufen.“
+   - **Wusstest du**: „Wusstest du, dass du nicht das ganze Kraftwerk abschalten musst, wenn du schlafen willst?“
+   - **Direct address / POV**: „Du machst es falsch, wenn du …“, „POV: …“
+2. Pick the hook that wins this check:
+   - the absurd picture is on screen from frame 0 and the first spoken word lands at 0.2 s (no intro, no logo, no title card);
+   - the first sentence makes sense without the video and is under ~2.5 s spoken;
+   - it opens a loop (the viewer wants to see how absurd it gets or how it ends);
+   - the strongest word (niemals, dümmste, kein Grund, Hunger) is in the first three words and is a red caption word;
+   - it is not the same pattern as the previous video, unless that pattern is clearly the best.
+3. Keep viewers to the end: a cut every ~1.5–2.5 s, the biggest visual (explosion, flood, city going dark) in shot 4, a calm satisfying payoff or a twist in shot 5, total length 8–11 s so the loop restarts quickly.
+4. Log which hook pattern each video used in `references/learnings.md` (and anything the user says about how it performed).
 
 ## Work loop
 
@@ -37,11 +53,11 @@ Before starting, read `references/learnings.md` and `references/graphics-roadmap
 
 1. **Idea**: give the user 5–6 ideas (line + one sentence of what is seen), recommend two; the user picks. Never start a video on an idea they have not picked.
 2. **Project + voice + captions in one command** (once per machine first: `$SK/scripts/setup_voice_env.sh <venv>`):
-   `VENV=<venv> $SK/scripts/new_video.sh <project> "<Wusstest du, dass …? … . Denn …, … hingegen …>"`
-   It copies the template, speaks the sentence in the cloned voice (one take), aligns the words, drafts `hud_cfg.json`, applies the captions and prints `window.__kShots`.
+   `VENV=<venv> $SK/scripts/new_video.sh <project> "<hook …. … einfach … . Denn …, … hingegen …>" [first words of shots 2–5, e.g. "wenn,Stell,Denn,in"]`
+   It copies the template, speaks the sentence in the cloned voice (one take), aligns the words, drafts `hud_cfg.json`, applies the captions and prints `window.__kShots`. Without the cuts argument it finds the shots for the „Wusstest du“ pattern or falls back to the spoken pauses; pass the cuts for any other hook.
    Read the printed alignment: every `|` (pause) must sit after a comma or period; if a word is misheard, rephrase that word and run again.
 3. **Timing**: paste the printed `window.__kShots` into `compositions/world.html`. Add one big SFX (impact, glitch) on the stressed word of shot 1 and shot 4 in `hud_cfg.json`, then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
-4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90) from the prop library first (`lib/props.part.js`: `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`, set dressing: `propPlant`, `propFrame`, `propClock`, `propRug`, `propShelf`, `propFloorLamp`, `propNightstand`), then build:
+4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90; a set's ground and floors must stay within ±14 m of its offset, wide outdoor grounds go to x ≥ 120, or overlapping floors flicker) from the prop library first (`lib/props.part.js`: `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`, set dressing: `propPlant`, `propFrame`, `propClock`, `propRug`, `propShelf`, `propFloorLamp`, `propNightstand`), then build:
    `cat lib/base.part.js lib/props.part.js lib/sets.part.js > lib/build.js`
    Write the five shots in `compositions/world.html`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
    - `examples/akku`: phone in hand, kneeling, sparks, electrocution, charring

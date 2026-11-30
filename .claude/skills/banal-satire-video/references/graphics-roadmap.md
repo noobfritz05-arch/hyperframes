@@ -13,17 +13,18 @@ Check each upgrade on snapshots of the new video before rendering; if an upgrade
 
 ## Next (ranked: biggest visible gain for the least render time first)
 
-1. **Softer, warmer lighting:** a second fill light from the camera side + a faint coloured rim per set (warm indoors, cool outdoors); slightly stronger contact shadows under furniture.
+1. **Softer, warmer lighting (rest):** a faint coloured rim per set (warm indoors, cool outdoors); slightly stronger contact shadows under furniture. (The camera-side fill light is done.)
 2. **Character polish:** eyebrows that move with every expression, a small blink, a slightly rounder head silhouette (more faces on the skull ico), hands as small boxes with a thumb.
 3. **Camera life:** every shot gets a gentle push-in or arc (0.3–0.6 m over the shot) instead of a static frame; cuts land on the stressed word.
 4. **Caption style:** a short pop-in (scale 0.85 → 1, 0.08 s) and the red key word slightly bigger; keep the timing rules unchanged.
 5. **Shot transitions:** a quick whip (motion blur streak) or white flash only on the cut into the overkill shot and into the consequence shot.
-6. **Material detail:** subtle procedural textures (wood grain on floors, noise on walls, asphalt speckle) via small canvas textures instead of flat colours.
-7. **Particles with purpose:** water, dust, sparks and confetti use 2–3 sizes and fade out instead of popping.
-8. **Depth:** light atmospheric fog on outdoor sets so far buildings fade a little.
-9. **Ending card:** last 0.3 s holds on the ✅ shot with a tiny zoom; no extra text.
+6. **Particles with purpose:** water, dust, sparks and confetti use 2–3 sizes and fade out instead of popping.
+7. **Depth:** light atmospheric fog on outdoor sets so far buildings fade a little.
+8. **Ending card:** last 0.3 s holds on the ✅ shot with a tiny zoom; no extra text.
 
 ## Done
+
+- (Kraftwerk v2) Material detail: `propWoodMat` (grain, knots) and `propSpeckleMat` (plaster, concrete, asphalt); camera-side fill light `camFill` (0.28, dimmed to 0.06 in night scenes).
 
 - (Kraftwerk) Set dressing: `propPlant`, `propFrame` (3 painted motifs), `propClock` (settable hands), `propRug`, `propShelf` (random books), `propFloorLamp` (glows), `propNightstand`. Rule: every interior gets 5–8 of them, every exterior trees/signs/poles.
 

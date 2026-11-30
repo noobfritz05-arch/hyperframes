@@ -12,7 +12,7 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - Exaggerate the visual payoff (the whole wall explodes, not a small hole).
 - One consistent narrator: the cloned voice, spoken as one take. Never generate line by line (sounds like different people).
 - Keep it short and to the point; German text, word-by-word captions.
-- Every video starts with the hook „Wusstest du, dass du nicht … musst, wenn …?“, then the normal fix as a short imperative („Räum einfach auf.“), then „Denn …, … hingegen nicht.“ Shot 1 shows the absurd overkill so the hook lands visually.
+- The opening line is chosen per video for the strongest TikTok hook (warning, superlative, question, statement, Wusstest du …; see SKILL.md "The hook"). Earlier rule: every video starts with „Wusstest du, dass du nicht … musst, wenn …?“, then the normal fix as a short imperative („Räum einfach auf.“), then „Denn …, … hingegen nicht.“ Shot 1 shows the absurd overkill so the hook lands visually.
 - When asked for ideas: give 5–6 with the line + one sentence of what is seen, recommend the best two, wait for the pick.
 
 ## Captions
@@ -60,3 +60,10 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - Narrow portrait: aim the camera at the figure first, the background (towers, building) only has to peek in.
 - `box(..., parent)` always needs its parent argument; without it the build throws and every frame renders blank.
 - Darkness: drop hemi to ~0.07 and key to ~0.18 with a blue moon colour; emissive windows then glow nicely.
+
+## Flickering floors (user report on Kraftwerk)
+- The power plant ground (80 m wide at x = 0) and the city ground (120 m wide at x = 60) reached into the bedroom at x = 30 at the same height as its floor → z-fighting, the floor "glitched". Rule: every set's ground stays within ±14 m of its x offset; wide outdoor grounds go to their own far offset (x ≥ 120). Check a still of every interior for flicker/patches before rendering.
+- Graphics upgrade shipped with the fix: `propWoodMat` (wood grain planks) and `propSpeckleMat` (plaster/concrete/asphalt noise) and a soft camera-side fill light (`camFill`).
+
+## Hook log
+- Kraftwerk: „Wusstest du …“ · Vulkan: warning „niemals“ · Kran-Haus: superlative „dümmste Art“ · Pizza: question „Hunger auf Pizza?“ · Fliege: statement „kein Grund“ + twist ending.
