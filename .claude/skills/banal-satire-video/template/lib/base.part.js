@@ -416,7 +416,9 @@
         partPts.push(capPt(new THREE.Vector3(nx, ny, nz), 0.05));
       }
       add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(partPts), 20, 0.006, 5, false), smooth(0xc99272, 0.7), 0, 0, 0, head);
-      const strandGeo = new THREE.CapsuleGeometry(0.026, 0.15, 4, 12); // long, narrow strands
+      // spiky strands: flat cones with the base on the scalp and the tip pointing along the comb direction
+      const strandGeo = new THREE.ConeGeometry(0.04, 0.15, 6);
+      strandGeo.translate(0, 0.065, 0);
       P.hair = [];
       let n = 0;
       for (let ring = 0; ring < 8; ring++) {
@@ -429,15 +431,17 @@
           if (Math.abs(nrm.x - PART) < 0.1 && nrm.y > 0.25 && nrm.z > -0.4) continue; // keep the part clear
           const big = nrm.x > PART; // the side that is combed across
           const front = Math.max(0, nrm.z) * Math.max(0, nrm.y);
-          const comb = big ? new THREE.Vector3(0.85, 0.35 + 0.6 * front, 0.45).normalize() : new THREE.Vector3(-0.9, -0.5, 0.2).normalize();
+          const back = Math.max(0, -nrm.z);
+          const comb = (big ? new THREE.Vector3(0.85, 0.35 + 0.6 * front, 0.45) : new THREE.Vector3(-0.9, -0.5, 0.2)).lerp(new THREE.Vector3(0, -1, -0.3), back * 0.8).normalize(); // back: combed down
           const tan = comb.clone().sub(nrm.clone().multiplyScalar(comb.dot(nrm))).normalize();
           const side = new THREE.Vector3().crossVectors(tan, nrm).normalize();
           const st = new THREE.Mesh(strandGeo, hairM);
           st.castShadow = true;
-          st.position.copy(capPt(nrm, 0.06 + (big ? 0.05 * front : 0)));
+          st.position.copy(capPt(nrm, 0.035 + (big ? 0.03 * front : 0)));
           st.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, tan, nrm));
-          if (big && front > 0.2) st.rotateX(0.35 * front); // tips lift off the scalp at the front: swept diagonally upward
-          st.scale.set(1.2 + hash(n) * 0.25, (big ? 0.85 + 0.45 * front : 0.6) + hash(n + 3) * 0.25, 0.42);
+          const top = Math.max(0, nrm.y);
+          st.rotateX(0.08 + 0.12 * top + (big ? 0.42 * front : 0) + hash(n + 9) * 0.06); // tips lie close at sides/back, stand up at the front
+          st.scale.set(1.0 + hash(n) * 0.3, (big ? 0.8 + 0.7 * front : 0.6) * (1 - 0.3 * back) + hash(n + 3) * 0.25, 0.5);
           head.add(st);
           P.hair.push(st);
           n++;
