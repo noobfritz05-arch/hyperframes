@@ -65,5 +65,17 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - The power plant ground (80 m wide at x = 0) and the city ground (120 m wide at x = 60) reached into the bedroom at x = 30 at the same height as its floor → z-fighting, the floor "glitched". Rule: every set's ground stays within ±14 m of its x offset; wide outdoor grounds go to their own far offset (x ≥ 120). Check a still of every interior for flicker/patches before rendering.
 - Graphics upgrade shipped with the fix: `propWoodMat` (wood grain planks) and `propSpeckleMat` (plaster/concrete/asphalt noise) and a soft camera-side fill light (`camFill`).
 
+## Fernbedienung (first long-format video, ~20 s)
+- User wants to stand apart from the earlier „Wusstest du" videos: escalation in three levels, a narrator who comments in youth slang instead of lecturing, a twist ending; no swearing („Scheiß-") — slang and funny words instead (Digga, Bro, Sheesh, Wallah, ehrenlos, komplett lost, du Lauch).
+- 44 words in one take = 19.3 s of voice; for a true 30 s video write ~65–70 words.
+- Whisper writes „Sheesh" as „Schisch", „Wallah" as „Walla" and drops a leading „Digga."; `align.py` still matched them (difflib on the neighbours), check the printed alignment anyway.
+- Fresh clone: SFX were Git LFS pointers (`make_hud.py` failed on ffprobe) → `git lfs pull` for the skill folder first.
+- Overlapping SFX on the same Studio lane gave lint warnings → `make_hud.py` now puts each clip on the first free lane.
+- A crane hook placed at the collar (+0.5 m) sat on the head: put the hook tip behind the back (local z -0.42, y 1.6) so the block hides behind the body.
+- A small prop flying in a wide room shot (drone) is unreadable: scale it ~1.8× and frame it at 2–3 m.
+- A falling object for the punchline must stay in frame: a leek that bounces off leaves the shot; let it land and lie on the head, wobbling out, with the leaves (the readable part) inside the frame.
+- Close-ups of the face: keep the whole beanie in frame (camera ≥ 1.6 m from the head).
+- Seated on a sofa: poseSit, torso.rotation.x = -0.2 (slouch), y = SEAT_Y + 0.07 - 0.92, hide the contact shadow; the feet then just touch the floor at seat height 0.45.
+
 ## Hook log
-- Kraftwerk: „Wusstest du …“ · Vulkan: warning „niemals“ · Kran-Haus: superlative „dümmste Art“ · Pizza: question „Hunger auf Pizza?“ · Fliege: statement „kein Grund“ + twist ending.
+- Kraftwerk: „Wusstest du …“ · Vulkan: warning „niemals“ · Kran-Haus: superlative „dümmste Art“ · Pizza: question „Hunger auf Pizza?“ · Fliege: statement „kein Grund“ + twist ending. · Fernbedienung (long format): slang address + refusal „Digga. Die Fernbedienung liegt zwei Meter weg. Aufstehen? Niemals, Bro.“

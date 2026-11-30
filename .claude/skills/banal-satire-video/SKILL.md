@@ -27,6 +27,18 @@ Five shots, one per clause; the absurd image comes first, so the first second al
 4. „Denn [Folge]“: the absurd consequence
 5. „[normale Lösung] hingegen nicht“: back to the normal fix ✅ (or a twist ending, e.g. the fly survives)
 
+## Long format: escalation with slang (~20–30 s)
+
+When the user wants a longer video or the youth-slang tone („Digga", „Bro", „Sheesh", „Wallah", „ehrenlos", „komplett lost", „du Lauch"), use this instead of the 5-shot sentence:
+
+> [Hook: problem + refusal of the normal fix] · Level eins: [overkill 1]. [what breaks]? [Ausruf]. · Level zwei: … · Level drei: … · [Twist question]? [Twist answer]. [Slang punchline].
+
+- The narrator talks like a mate who comments, not a teacher; slang words sit at the end of a beat (one per beat at most) and are coloured yellow (`"slang"` in `hud_cfg.json`), the things that break are red.
+- Each level is bigger than the last (furniture → room → house); a „LEVEL n VON 3 · NAME" badge (`"badges"` in `hud_cfg.json`) sits top left during its level.
+- The twist undoes the whole effort (the remote was under his butt) and the last word gets a visual pun (a leek drops on his head at „Lauch").
+- Plan: `plan_shots.py <align> <cfg> "Aufstehen,Level,Level,Level,Und,Lag"` (any number of cut words) prints `s2..sN`; put beats inside shots (the hit, the rip) into `window.__kBeats` in `world.html` by hand from `align.json`.
+- Reference: `examples/fernbedienung` (sofa, telescopic grabber, vase crash, drone shredding a curtain, tower crane lifting a roof, crane hook lifting the hero, leek).
+
 ## The hook (find the most exciting opening for every video)
 
 Viewers decide in the first 1–2 seconds whether they keep watching. For every video, before generating the voice:
@@ -50,6 +62,7 @@ Viewers decide in the first 1–2 seconds whether they keep watching. For every 
 
 `SK=.claude/skills/banal-satire-video` (paths below are relative to it). The CLI is `npx hyperframes` (or a global `hyperframes`).
 Before starting, read `references/learnings.md` and `references/graphics-roadmap.md`.
+On a fresh clone the SFX and voice reference are Git LFS pointers: run `git lfs pull --include=".claude/skills/banal-satire-video/**"` first (a 130-byte `.mp3` means it was not pulled).
 
 1. **Idea**: give the user 5–6 ideas (line + one sentence of what is seen), recommend two; the user picks. Never start a video on an idea they have not picked.
 2. **Project + voice + captions in one command** (once per machine first: `$SK/scripts/setup_voice_env.sh <venv>`):
@@ -57,7 +70,7 @@ Before starting, read `references/learnings.md` and `references/graphics-roadmap
    It copies the template, speaks the sentence in the cloned voice (one take), aligns the words, drafts `hud_cfg.json`, applies the captions and prints `window.__kShots`. Without the cuts argument it finds the shots for the „Wusstest du“ pattern or falls back to the spoken pauses; pass the cuts for any other hook.
    Read the printed alignment: every `|` (pause) must sit after a comma or period; if a word is misheard, rephrase that word and run again.
 3. **Timing**: paste the printed `window.__kShots` into `compositions/world.html`. Add one big SFX (impact, glitch) on the stressed word of shot 1 and shot 4 in `hud_cfg.json`, then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
-4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90; a set's ground and floors must stay within ±14 m of its offset, wide outdoor grounds go to x ≥ 120, or overlapping floors flicker) from the prop library first (`lib/props.part.js`: `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`, set dressing: `propPlant`, `propFrame`, `propClock`, `propRug`, `propShelf`, `propFloorLamp`, `propNightstand`), then build:
+4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90; a set's ground and floors must stay within ±14 m of its offset, wide outdoor grounds go to x ≥ 120, or overlapping floors flicker) from the prop library first (`lib/props.part.js`: `propSofa`, `propRemote`, `propHook`, `propDrone`, `propLeek`, `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`, set dressing: `propPlant`, `propFrame`, `propClock`, `propRug`, `propShelf`, `propFloorLamp`, `propNightstand`), then build:
    `cat lib/base.part.js lib/props.part.js lib/sets.part.js > lib/build.js`
    Write the five shots in `compositions/world.html`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
    - `examples/akku`: phone in hand, kneeling, sparks, electrocution, charring
@@ -67,6 +80,7 @@ Before starting, read `references/learnings.md` and `references/graphics-roadmap
    - `examples/hauswand`: front wall tipping out, window opened by its handle, sweating, crowd with phones, character in underwear
    - `examples/flug`: airport departure board, boarding pass + suitcase held, tall building with camera tilt, walking up stairs, beach with a passing plane
    - `examples/kraftwerk`: two-handed lever, power plant with cooling towers and steam, lying in bed, light switch press, room going dark, night city whose lights go out in a wave, Zzz
+   - `examples/fernbedienung` (long format): seated on a sofa, telescopic grabber from the hand, vase tipping off a sideboard and shattering, drone through a window, curtain strips torn off, tower crane lifting a roof (ropes via `link()`), hero hanging from a crane hook by the collar, leek landing on a head
    (Older examples define their own helpers; new sets use the `prop*` library.)
 5. **Graphics upgrade**: take the top item of "Next" in `references/graphics-roadmap.md`, build it into the shared code (template base/props/compositions) and use it in this video. Every video must look at least a little better than the last.
 6. **Check**: `npx hyperframes lint`, then `npx hyperframes snapshot --at <one time per shot, plus mid-action moments> --no-end` and look at every still: full figure and face in frame, nothing inside anything, key prop readable. Fix, re-snapshot.

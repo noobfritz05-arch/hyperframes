@@ -1,0 +1,28 @@
+{
+  "red": [8, 14, 20, 27, 41],
+  "slang": [0, 9, 15, 21, 22, 30, 31, 43],
+  "icons": {},
+  "badges": [
+    [4.66, 8.25, "LEVEL 1 VON 3", "GREIFARM"],
+    [8.25, 10.98, "LEVEL 2 VON 3", "DROHNE"],
+    [10.98, 15.22, "LEVEL 3 VON 3", "BAUKRAN"]
+  ],
+  "black": 20.35,
+  "dur": 20.6,
+  "sfx": [
+    ["pop", 0.05, 0.3],
+    ["whoosh-short", 2.82, 0.3],
+    ["whoosh-cinematic", 4.6, 0.35],
+    ["glitch-1", 6.62, 0.4],
+    ["impact-bass-1", 6.95, 0.5],
+    ["whoosh-cinematic", 8.2, 0.35],
+    ["glitch-1", 9.3, 0.45],
+    ["whoosh-cinematic", 10.93, 0.35],
+    ["impact-bass-2", 12.9, 0.55],
+    ["whoosh-short", 15.19, 0.3],
+    ["ping", 15.75, 0.45],
+    ["whoosh-short", 16.06, 0.3],
+    ["pop", 19.3, 0.6],
+    ["impact-bass-1", 19.32, 0.35]
+  ]
+}

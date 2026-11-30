@@ -1,7 +1,8 @@
 """Draft shot cuts and hud_cfg.json from align.json.
 
 Usage: python3 plan_shots.py <align.json> [<project>/hud_cfg.json] [cuts]
-cuts = first words of shots 2-5, comma separated (e.g. "nur,Stell,Denn,in"); without it the
+cuts = first words of shots 2-5, comma separated (e.g. "nur,Stell,Denn,in"); any other number of cuts
+is the long format (s2..sN, hud_cfg without icons). Without it the
 "Wusstest du" pattern is used, else the spoken pauses with "Denn" as shot 4.
 Prints window.__kShots and the word list with indices; with a second argument it also
 writes a hud_cfg.json draft (icons, black, dur, default SFX on every cut, red = the overkill words).
@@ -23,6 +24,18 @@ if cuts:  # explicit first words of shots 2-5, matched in order
         cc = re.sub(r'[^a-zäöüß]', '', c.lower())
         at = first(lambda i, cc=cc: low[i] == cc, at)
         idx.append(at); at += 1
+    if len(idx) != 4:  # long format: any number of shots, plain s2..sN, no 5-shot hud draft
+        t = lambda i: round(W[i][1] + OFF, 2)
+        dur = round(W[-1][2] + OFF + 0.8, 1)
+        print("window.__kShots = { " + ", ".join(f"s{k + 2}: {t(i)}" for k, i in enumerate(idx)) + f" }};  // dur {dur}")
+        print('  '.join(f'{i}:{w}' for i, w in enumerate(words)))
+        if len(sys.argv) > 2 and sys.argv[2]:
+            cuts_t = [t(i) for i in idx]
+            cfg = {"red": [], "icons": {}, "black": round(dur - 0.25, 2), "dur": dur,
+                   "sfx": [["pop", 0.05, 0.3]] + [["whoosh-short", round(x - 0.03, 2), 0.3] for x in cuts_t]}
+            json.dump(cfg, open(sys.argv[2], 'w'))
+            print('wrote', sys.argv[2], '(long format: set red words, big SFX and level badges by hand)')
+        raise SystemExit(0)
     i2, i3, i4, i5 = idx
 else:
     try:  # "Wusstest du, dass … musst, wenn …? … . Denn …, … hingegen …"

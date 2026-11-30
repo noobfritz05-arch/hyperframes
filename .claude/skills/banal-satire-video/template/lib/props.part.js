@@ -337,6 +337,78 @@
     return { g, top: 0.53 };
   }
 
+
+  // ---------------- living room (Fernbedienung) ----------------
+  // TV remote lying flat; origin at its underside centre, long side along z
+  function propRemote() {
+    const g = new THREE.Group();
+    box(0.07, 0.025, 0.22, 0x1f1f1f, 0, 0.0125, 0, g);
+    box(0.03, 0.012, 0.03, 0xe0352b, 0, 0.03, -0.075, g);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) box(0.014, 0.008, 0.014, 0x9aa3ad, (c - 1) * 0.02, 0.028, -0.025 + r * 0.025, g);
+    cyl(0.018, 0.018, 0.008, 10, 0x555555, 0, 0.028, -0.045, g);
+    return g;
+  }
+  // sofa with its back against a wall (back to -z); origin on the floor at the front-centre of the seat.
+  // returns {g, seatY}. A seated hero: poseSit, torso.rotation.x = -0.2, y = seatY + 0.07 - 0.92
+  function propSofa(parent, x, z, col, col2, w) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    (parent || scene).add(g);
+    w = w || 2.0;
+    const m1 = mat(col || 0x4f6d8a), m2 = mat(col2 || 0x5d7c9b);
+    const seatY = 0.45;
+    box(w, 0.32, 0.95, m1, 0, 0.2, -0.47, g);
+    for (const fx of [-0.45, 0.45]) for (const fz of [-0.05, -0.88]) box(0.07, 0.06, 0.07, 0x3a2a1e, fx * w, 0.03, fz, g);
+    for (const sx of [-1, 1]) box(w / 2 - 0.04, 0.1, 0.8, m2, (sx * w) / 4, seatY - 0.05, -0.4, g);
+    box(w, 0.6, 0.22, m1, 0, 0.66, -0.86, g);
+    for (const sx of [-1, 1]) box(w / 2 - 0.06, 0.42, 0.14, m2, (sx * w) / 4, 0.72, -0.7, g, -0.12, 0, 0);
+    for (const sx of [-1, 1]) box(0.22, 0.6, 0.98, m1, sx * (w / 2 + 0.1), 0.36, -0.47, g);
+    return { g, seatY };
+  }
+  // quadcopter drone; drone.userData.rotors spin with r.rotation.y = t * 60
+  function propDrone() {
+    const d = new THREE.Group();
+    scene.add(d);
+    box(0.26, 0.08, 0.26, 0x2b2b2b, 0, 0, 0, d);
+    box(0.18, 0.04, 0.18, 0xe05a4f, 0, 0.05, 0, d);
+    ico(0.035, 1, mat(0x111111, { roughness: 0.2 }), 0, -0.05, 0.12, d);
+    const rotors = [];
+    for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      box(0.26, 0.025, 0.025, 0x2b2b2b, ax * 0.13, 0.02, az * 0.13, d, 0, ax * az > 0 ? -Math.PI / 4 : Math.PI / 4, 0);
+      cyl(0.025, 0.025, 0.06, 6, 0x555555, ax * 0.21, 0.04, az * 0.21, d);
+      const r = new THREE.Group();
+      r.position.set(ax * 0.21, 0.08, az * 0.21);
+      d.add(r);
+      box(0.24, 0.006, 0.03, 0xdddddd, 0, 0, 0, r);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false }));
+      disc.rotation.x = -Math.PI / 2;
+      r.add(disc);
+      rotors.push(r);
+    }
+    d.userData.rotors = rotors;
+    return d;
+  }
+  // a leek (der Lauch): white shaft along +y, green leaves on top; origin at the middle of the shaft
+  function propLeek() {
+    const g = new THREE.Group();
+    scene.add(g);
+    cyl(0.05, 0.055, 0.5, 8, 0xf4f1ea, 0, 0, 0, g);
+    cyl(0.055, 0.05, 0.12, 8, 0xd8e6b0, 0, 0.3, 0, g);
+    for (let i = 0; i < 4; i++) box(0.05, 0.42, 0.02, i % 2 ? 0x3f9a45 : 0x5aa84e, (i - 1.5) * 0.025, 0.55, 0, g, 0, i * 0.8, (i - 1.5) * 0.25);
+    for (let i = 0; i < 5; i++) box(0.006, 0.06, 0.006, 0xe8dcc0, (i - 2) * 0.015, -0.28, 0, g);
+    return g;
+  }
+  // crane hook block; origin at the top where the cable attaches, hook opening at y ≈ -0.55
+  function propHook() {
+    const g = new THREE.Group();
+    box(0.34, 0.26, 0.16, 0xf2b705, 0, -0.15, 0, g);
+    box(0.36, 0.04, 0.18, 0x1a1a1a, 0, -0.06, 0, g);
+    cyl(0.03, 0.03, 0.14, 6, 0x666666, 0, -0.34, 0, g);
+    const h = add(new THREE.TorusGeometry(0.09, 0.025, 6, 12, Math.PI * 1.4), mat(0x777777, { metalness: 0.4, roughness: 0.4 }), 0.0, -0.5, 0, g, 0, 0, Math.PI * 0.8);
+    h.userData.hook = true;
+    return g;
+  }
+
   // ---------------- material detail (graphics roadmap): procedural canvas textures ----------------
   // wooden plank material with grain lines; use instead of flat colours for floors and furniture
   function propWoodMat(col, seed) {
