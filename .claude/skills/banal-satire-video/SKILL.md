@@ -52,4 +52,12 @@ Word by word, centred, Outfit 800, white with dark stroke; red for the "wrong" k
 
 ## Improvement requests
 
-The user's prompt sheet (`video-prompts.md`) lists the usual asks: caption timing, collisions, grip, exaggeration, camera, voice emphasis, length, SFX. Apply the request, snapshot the affected moments, re-render.
+The user's prompt sheet `references/video-prompts.md` lists the usual asks: caption timing, collisions, grip, exaggeration, camera, voice emphasis, length, SFX. Apply the request, snapshot the affected moments, re-render.
+
+## Keep improving this skill (always)
+
+The user wants this skill to get better with every video. Before starting, read `references/learnings.md`. After a video is delivered (and after every correction the user asks for):
+1. Add what was learned to `references/learnings.md`: the problem, and the rule or fix that solved it. New user preferences go under "User preferences".
+2. If a fix is reusable, put it into the code too: a helper in `template/compositions/world.html` or `template/lib/base.part.js`, a script in `scripts/`, or a new worked example under `examples/<name>/` (its build file, `world.html`, `hud_cfg.json`).
+3. Update this SKILL.md when the work loop or a rule changed.
+4. Commit only the skill folder (`.claude/skills/banal-satire-video/`) with a `docs:`/`feat:` message and push it to the session's development branch; say in one line what was improved. Never push to `main` directly; a pull request carries it there.
