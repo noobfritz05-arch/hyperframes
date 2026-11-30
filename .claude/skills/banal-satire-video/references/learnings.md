@@ -81,3 +81,9 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - Things that leave through a door/window must be narrower than the opening (swap a sofa for an armchair, scale shelves/tables to 0.85), and appear well outside the wall (exit point ≥ 1 m in front of it).
 - Vehicle labels: `propTruck` puts the label on +z and -x; when the van drives towards -x (rotation π), the camera has to look from the -z/-x side to read it.
 - A camera that must show the figure and something far behind it: put the camera beside the building, aim along a diagonal, and put the figure on that line at 4–5 m.
+
+## Smooth character (user request: "less angular, more realistic: face, hair, clothes, hands")
+- `makeChar` now uses smooth-shaded materials and round geometry with the same joints and sizes (poses, reachArm, handOf keep working; the hand group must stay the last child of the elbow).
+- Head: ONE deformed sphere (lower half narrows into cheeks and a soft chin, front pushed forward so the mouth sits on the surface). Separate chin/cheek spheres made visible lumps – don't.
+- Eyes moved to z 0.236 (they sank into the rounder face), with a small highlight. Brows: rotate the geometry, not the mesh – `setExpr` overwrites `rotation.z` of the brows every frame.
+- Hair: icosahedron detail 2 curls (smooth) plus small curls; nose/ears round; shirt with placket, collar, cuffs; belt; hands = palm + curled fingers + thumb; sneakers with a sole.
