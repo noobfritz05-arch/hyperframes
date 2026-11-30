@@ -410,6 +410,39 @@
         d.rotation.set(hash(i) * 3, hash(i + 4) * 3, 0);
         return d;
       });
+      // a faceted hair base under the tufts (no scalp shows through), cut along the hairline
+      {
+        const hl = (nz) => (nz > 0 ? 0.22 + 0.48 * nz : 0.22 + 0.6 * nz);
+        const sg = new THREE.IcosahedronGeometry(1, 2).toNonIndexed();
+        const sp = sg.attributes.position, keep = [], v = new THREE.Vector3();
+        for (let i = 0; i < sp.count; i += 3) {
+          let cy = 0, cz = 0;
+          for (let k = 0; k < 3; k++) { v.fromBufferAttribute(sp, i + k).normalize(); cy += v.y / 3; cz += v.z / 3; }
+          if (cy <= hl(cz)) continue;
+          for (let k = 0; k < 3; k++) {
+            v.fromBufferAttribute(sp, i + k).normalize();
+            const q = HEAD(v.x, v.y, v.z).multiplyScalar(1.06);
+            keep.push(q.x, q.y, q.z);
+          }
+        }
+        const bg = new THREE.BufferGeometry();
+        bg.setAttribute("position", new THREE.Float32BufferAttribute(keep, 3));
+        bg.computeVertexNormals();
+        add(bg, hairFlat, 0, 0.12, 0, head);
+      }
+      // extra, slightly smaller blocks that fill the gaps between the big tufts
+      const fill = [
+        [0.6, 0.55, 0.35], [-0.6, 0.55, 0.35], [0.85, 0.35, -0.2], [-0.85, 0.35, -0.2],
+        [0.5, 0.75, -0.45], [-0.5, 0.75, -0.45], [0.0, 0.85, 0.35], [0.35, 0.9, 0.0],
+        [-0.35, 0.9, 0.0], [0.55, 0.2, -0.7], [-0.55, 0.2, -0.7], [0.0, 0.45, -0.88],
+      ];
+      fill.forEach(([nx, ny, nz], i) => {
+        const dir = new THREE.Vector3(nx, ny, nz).normalize();
+        const p = HEAD(dir.x, dir.y, dir.z).multiplyScalar(1.08);
+        const d = dode(0.085 + hash(i + 20) * 0.03, hairFlat, p.x, p.y + 0.12, p.z, head);
+        d.rotation.set(hash(i + 30) * 3, hash(i + 31) * 3, 0);
+        P.hair.push(d);
+      });
     }
     if (jacketMode) {
       // beanie
