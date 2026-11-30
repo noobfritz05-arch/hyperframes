@@ -197,20 +197,126 @@
       P.eyes.push(e);
     }
     P.brows = [-1, 1].map((s) => box(0.1, 0.025, 0.03, hairM, s * 0.095, 0.23, 0.23, head));
-    // mouths
-    const mouthM = mat(0x7a2e2a);
-    P.mNeutral = box(0.1, 0.022, 0.02, mouthM, 0, -0.02, 0.24, head);
-    P.mSmile = new THREE.Group();
-    head.add(P.mSmile);
-    box(0.08, 0.022, 0.02, mouthM, 0, -0.035, 0.24, P.mSmile);
-    box(0.045, 0.022, 0.02, mouthM, -0.055, -0.022, 0.235, P.mSmile, 0, 0, -0.6);
-    box(0.045, 0.022, 0.02, mouthM, 0.055, -0.022, 0.235, P.mSmile, 0, 0, 0.6);
-    P.mO = add(new THREE.TorusGeometry(0.035, 0.012, 5, 10), mouthM, 0, -0.03, 0.24, head);
-    P.mTeeth = new THREE.Group();
-    head.add(P.mTeeth);
-    box(0.12, 0.05, 0.02, mouthM, 0, -0.03, 0.238, P.mTeeth);
-    box(0.1, 0.018, 0.02, mat(0xffffff), 0, -0.015, 0.245, P.mTeeth);
-    box(0.1, 0.018, 0.02, mat(0xffffff), 0, -0.045, 0.245, P.mTeeth);
+    // mouths: soft curved lips instead of boxes/rings (natural look, see learnings "Mouth")
+    const lipM = new THREE.MeshStandardMaterial({ color: 0xa85f58, roughness: 0.5 });
+    const innerM = new THREE.MeshStandardMaterial({ color: 0x3a1416, roughness: 0.9 });
+    const tongueM = new THREE.MeshStandardMaterial({ color: 0xd06a6c, roughness: 0.7 });
+    const teethM = new THREE.MeshStandardMaterial({ color: 0xfbfaf4, roughness: 0.35 });
+    const MOUTH = new THREE.Vector3(0, -0.032, 0.236);
+    const partM = new THREE.MeshStandardMaterial({ color: 0x5e2422, roughness: 0.8 });
+    const lipSoft = new THREE.MeshStandardMaterial({ color: 0xbd736a, roughness: 0.45 });
+    // the parting line of closed lips: corners (cl, cr) and middle (mid), x from -w/2 to w/2
+    const partY = (x, w, cl, cr, mid) => {
+      const u = x / (w / 2); // -1..1
+      const c = u < 0 ? cl : cr;
+      return mid + (c - mid) * u * u;
+    };
+    // closed lips: thinner upper lip with a cupid's bow, fuller lower lip, dark parting line, soft volume
+    const lipLine = (w, cl, cr, mid, r) => {
+      const g = new THREE.Group();
+      const N = 24, up = [], lo = [];
+      for (let i = 0; i <= N; i++) {
+        const x = -w / 2 + (w * i) / N, u = x / (w / 2);
+        const y = partY(x, w, cl, cr, mid), taper = Math.sqrt(Math.max(0, 1 - u * u));
+        const bow = 0.0035 * Math.exp(-Math.pow((Math.abs(u) - 0.22) / 0.14, 2)) - 0.002 * Math.exp(-Math.pow(u / 0.08, 2));
+        up.push([x, y + (0.0095 + r * 0.2) * taper + bow * taper]);
+        lo.push([x, y - (0.0135 + r * 0.25) * taper]);
+      }
+      const shape = (edge) => {
+        const sh = new THREE.Shape();
+        sh.moveTo(-w / 2, partY(-w / 2, w, cl, cr, mid));
+        edge.forEach(([x, y]) => sh.lineTo(x, y));
+        for (let i = N; i >= 0; i--) {
+          const x = -w / 2 + (w * i) / N;
+          sh.lineTo(x, partY(x, w, cl, cr, mid));
+        }
+        return sh;
+      };
+      const ex = { depth: 0.002, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.0022, bevelSegments: 3, curveSegments: 6 };
+      g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape(up), ex), lipM));
+      g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape(lo), ex), lipSoft));
+      const pts = [];
+      for (let i = 0; i <= 16; i++) {
+        const x = -w / 2 + (w * i) / 16;
+        pts.push(new THREE.Vector3(x, partY(x, w, cl, cr, mid), 0.0055));
+      }
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.0022, 5, false), partM));
+      g.scale.z = 0.8;
+      return g;
+    };
+    const mouthGroup = () => {
+      const g = new THREE.Group();
+      g.position.copy(MOUTH);
+      head.add(g);
+      return g;
+    };
+    // lips around an open mouth: upper lip thin, lower lip fuller, soft bevel
+    const lipRing = (w, h) => {
+      const g = new THREE.Group();
+      const ex = { depth: 0.002, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.002, bevelSegments: 3, curveSegments: 24 };
+      for (const [top, m] of [[true, lipM], [false, lipSoft]]) {
+        const sh = new THREE.Shape();
+        const t = top ? 0.008 : 0.012;
+        sh.absellipse(0, 0, w / 2 + t * 0.7, h / 2 + t, top ? 0 : Math.PI, top ? Math.PI : Math.PI * 2, false, 0);
+        sh.absellipse(0, 0, w / 2, h / 2, top ? Math.PI : Math.PI * 2, top ? 0 : Math.PI, true, 0);
+        g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, ex), m));
+      }
+      g.scale.z = 0.8;
+      return g;
+    };
+    // an open mouth: dark inside, tongue, lips around
+    const openMouth = (w, h, tongue) => {
+      const g = mouthGroup();
+      const shape = new THREE.Shape();
+      shape.absellipse(0, 0, w / 2, h / 2, 0, Math.PI * 2, false, 0);
+      const inside = new THREE.Mesh(new THREE.ShapeGeometry(shape, 20), innerM);
+      g.add(inside);
+      if (tongue) {
+        const ts = new THREE.Shape();
+        ts.absellipse(0, -h * 0.28, w * 0.3, h * 0.2, 0, Math.PI * 2, false, 0);
+        const tm = new THREE.Mesh(new THREE.ShapeGeometry(ts, 16), tongueM);
+        tm.position.z = 0.001;
+        g.add(tm);
+      }
+      g.add(lipRing(w, h));
+      return g;
+    };
+    P.mNeutral = mouthGroup();
+    P.mNeutral.add(lipLine(0.085, -0.003, -0.003, 0.001, 0.0085)); // calm, corners a touch down
+    P.mSmile = mouthGroup();
+    P.mSmile.add(lipLine(0.1, 0.02, 0.02, -0.01, 0.009));
+        P.mSmug = mouthGroup();
+    P.mSmug.add(lipLine(0.09, -0.002, 0.024, -0.004, 0.009)); // one corner up: a smirk
+    P.mO = openMouth(0.06, 0.042, true); // surprised: slightly open, not a ring
+    P.mO.position.y -= 0.006;
+    P.mTeeth = mouthGroup();
+    {
+      const shape = new THREE.Shape();
+      const w = 0.1, h = 0.044, r = 0.018;
+      shape.moveTo(-w / 2 + r, -h / 2);
+      shape.lineTo(w / 2 - r, -h / 2);
+      shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+      shape.lineTo(w / 2, h / 2 - r);
+      shape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+      shape.lineTo(-w / 2 + r, h / 2);
+      shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+      shape.lineTo(-w / 2, -h / 2 + r);
+      shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+      P.mTeeth.add(new THREE.Mesh(new THREE.ShapeGeometry(shape, 8), innerM));
+      for (const [y, hh] of [[0.011, 0.016], [-0.011, 0.014]]) {
+        const tb = new THREE.Mesh(new THREE.BoxGeometry(0.084, hh, 0.004), teethM);
+        tb.position.set(0, y, 0.003);
+        P.mTeeth.add(tb);
+        for (let i = 1; i < 6; i++) {
+          const gap = new THREE.Mesh(new THREE.BoxGeometry(0.0018, hh, 0.005), innerM);
+          gap.position.set(-0.042 + i * 0.014, y, 0.003);
+          P.mTeeth.add(gap);
+        }
+      }
+      const ring = lipRing(0.1, 0.044);
+      ring.position.z = 0.002;
+      P.mTeeth.add(ring);
+    }
     // hair: chunky low-poly tufts like the reference
     const tufts = [
       [0, 0.33, -0.02, 0.2],
@@ -286,7 +392,8 @@
   function setExpr(c, name, t) {
     const P = c.userData;
     P.mNeutral.visible = name === "neutral";
-    P.mSmile.visible = name === "happy" || name === "smug";
+    P.mSmile.visible = name === "happy";
+    P.mSmug.visible = name === "smug";
     P.mO.visible = name === "frozen";
     P.mTeeth.visible = name === "chatter";
     if (name === "chatter") P.mTeeth.scale.set(1, 0.7 + Math.abs(Math.sin(t * 40)) * 0.5, 1);

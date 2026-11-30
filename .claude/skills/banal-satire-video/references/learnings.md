@@ -67,3 +67,10 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 
 ## Hook log
 - Kraftwerk: „Wusstest du …“ · Vulkan: warning „niemals“ · Kran-Haus: superlative „dümmste Art“ · Pizza: question „Hunger auf Pizza?“ · Fliege: statement „kein Grund“ + twist ending.
+
+## Mouth (user request: "less like an open circle, more natural")
+- Old: boxes for neutral/smile and a torus ring for surprise → looked like an open circle. New in `template/lib/base.part.js`: closed lips built from two extruded, bevelled shapes (thinner upper lip with a cupid's bow, fuller lower lip in a lighter rose) and a dark parting line; `happy` corners up, new `smug` mouth (one corner up), `frozen` = slightly open oval with dark inside, tongue and lip rim (upper thin, lower full), `chatter` = teeth rows with gaps inside the lip rim. Colours close to the skin (0xa85f58 / 0xbd736a). `setExpr(c, "smug")` now shows the smirk instead of the smile.
+- Old examples keep their own copy of the base; new projects get the new mouth from the template.
+
+## Automatic frame check (`scripts/check_frames.mjs`)
+- First run found real misses that looking at stills had not: shoes cut by the frame edge in the bed shots and a cut shoulder at the light switch (Kraftwerk), cut legs in the kitchen medium shots (Vulkan). Use exact vertex bounds, not Box3 of rotated parts (those are too big and give false alarms).
