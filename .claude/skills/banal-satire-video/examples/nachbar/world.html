@@ -1,0 +1,224 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e8e0d0;
+    }
+    #k-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1080" data-height="1920">
+    <canvas id="k-canvas" width="1620" height="2880"></canvas>
+  </div>
+  <script src="lib/three.min.js"></script>
+  <script src="lib/nb-build.js"></script>
+  <script>
+    (function () {
+      const W = window.__kWorld;
+      const { S, sm, hash, renderer, scene, camera, hemi, key, fill, hero, nb, robeN, hammer, bricks, plaster, frames, dust, notes, drops, steamS, hdoor, bell, HX, WZ, setExpr, poseIdle } = W;
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      hero.add(hammer);
+      const G = -9.81;
+
+      function coverEars(c) {
+        const P = c.userData;
+        P.armL.sh.rotation.set(-0.15, 0, -1.75);
+        P.armR.sh.rotation.set(-0.15, 0, 1.75);
+        P.armL.el.rotation.set(0, 0, 3.9);
+        P.armR.el.rotation.set(0, 0, -3.9);
+      }
+      function swingAngle(t) {
+        const up = sm((t - (S.s3 + 0.1)) / 0.4);
+        const hit = Math.pow(Math.min(1, Math.max(0, (t - (S.imp - 0.28)) / 0.28)), 2);
+        return 0.25 + up * (2.54 - 0.25) + hit * (4.45 - 2.54);
+      }
+      const tv = new THREE.Vector3();
+      const tv2 = new THREE.Vector3();
+      const handOf = (arm) => arm.el.children[arm.el.children.length - 1];
+      function placeHammer(theta) {
+        const P = hero.userData;
+        hammer.visible = true;
+        // arms swing together; the hands meet in front of the chest
+        P.armL.sh.rotation.set(theta, 0, 0.5);
+        P.armR.sh.rotation.set(theta, 0, -0.5);
+        P.armL.el.rotation.set(0, 0, 0);
+        P.armR.el.rotation.set(0, 0, 0);
+        hero.updateMatrixWorld(true);
+        handOf(P.armL).getWorldPosition(tv);
+        handOf(P.armR).getWorldPosition(tv2);
+        tv.add(tv2).multiplyScalar(0.5);
+        hero.worldToLocal(tv);
+        // the handle runs through both hands, its end just past the grip
+        const dir = new THREE.Vector3(0, -Math.cos(theta), -Math.sin(theta));
+        hammer.position.copy(tv).addScaledVector(dir, -0.1);
+        hammer.rotation.set(theta, 0, 0);
+      }
+      // aim one straight arm at a world point (quaternion in the torso frame)
+      const restQ = new THREE.Quaternion();
+      const aimQ = new THREE.Quaternion();
+      function aimArm(arm, target, k) {
+        const P = hero.userData;
+        hero.updateMatrixWorld(true);
+        arm.sh.getWorldPosition(tv);
+        tv2.copy(target).sub(tv).normalize();
+        const inv = new THREE.Quaternion();
+        P.torso.getWorldQuaternion(inv);
+        inv.invert();
+        tv2.applyQuaternion(inv);
+        aimQ.setFromUnitVectors(new THREE.Vector3(0, -1, 0), tv2);
+        restQ.setFromEuler(new THREE.Euler(0, 0, 0.08));
+        arm.sh.quaternion.copy(restQ).slerp(aimQ, k);
+        arm.el.rotation.set(0, 0, 0);
+      }
+      function brickAt(b, dt) {
+        if (!b.flies || dt <= 0) {
+          b.m.position.copy(b.p0);
+          b.m.rotation.set(0, 0, 0);
+          return;
+        }
+        // landing time on the floor (y = 0.12)
+        const a = 0.5 * G, bq = b.v.y, cq = b.p0.y - 0.12;
+        const tl = (-bq - Math.sqrt(bq * bq - 4 * a * cq)) / (2 * a);
+        const u = Math.min(dt, tl);
+        b.m.position.set(b.p0.x + b.v.x * u, b.p0.y + b.v.y * u + 0.5 * G * u * u, b.p0.z + b.v.z * u);
+        b.m.rotation.set(b.spin.x * u, b.spin.y * u, b.spin.z * u);
+      }
+
+      function shotCam(t) {
+        if (t < S.s2) {
+          const k = t / S.s2;
+          return [V(0.45, 1.68, 1.55 - k * 0.25), V(0, 1.55, -1.5)];
+        }
+        if (t < S.s3) {
+          const k = (t - S.s2) / (S.s3 - S.s2);
+          return [V(HX + 2.9, 1.75, 1.9 - k * 0.2), V(HX + 0.7, 1.35, -1.0)];
+        }
+        if (t < S.s4) {
+          const k = (t - S.s3) / (S.s4 - S.s3);
+          const shake = t > S.imp && t < S.imp + 0.5 ? Math.sin(t * 80) * 0.05 * (1 - (t - S.imp) / 0.5) : 0;
+          return [V(2.7 - k * 0.3 + shake, 2.0 + shake, 1.8 - k * 0.3), V(-0.1, 1.35, -2.3)];
+        }
+        if (t < S.s5) {
+          const k = (t - S.s4) / (S.s5 - S.s4);
+          return [V(0.15, 1.75, -0.9 - k * 0.5), V(0, 1.85, -4.3)];
+        }
+        const k = (t - S.s5) / 1.8;
+        return [V(HX + 0.6, 1.62, 2.5 - k * 0.2), V(HX, 1.45, -1.0)];
+      }
+
+      function renderAt(t) {
+        hero.visible = true;
+        nb.visible = false;
+        robeN.visible = false;
+        hammer.visible = false;
+        poseIdle(hero, t);
+        poseIdle(nb, t);
+        poseIdle(robeN, t);
+        hero.rotation.set(0, 0, 0);
+        hdoor.rotation.y = 0;
+        bell.position.z = -1.04;
+        notes.forEach((n) => (n.visible = false));
+        drops.forEach((d) => (d.visible = false));
+        steamS.forEach((s) => (s.visible = false));
+        dust.forEach((d) => (d.m.visible = false));
+        frames.forEach((f) => (f.rotation.z = 0));
+        const dt = t - S.imp;
+        plaster.visible = dt < 0;
+        frames.forEach((f) => (f.visible = dt < 0));
+        bricks.forEach((b) => brickAt(b, dt));
+
+        if (t < S.s2) {
+          // 1: the neighbour's music shakes the wall
+          hero.position.set(0, 0, -1.1);
+          coverEars(hero);
+          setExpr(hero, "chatter", t);
+          frames.forEach((f, i) => (f.rotation.z = Math.sin(t * 34 + i * 2) * 0.07));
+          hero.position.x = Math.sin(t * 40) * 0.01;
+          notes.forEach((n, i) => {
+            n.visible = true;
+            const p = (t * 0.9 + i / 6) % 1;
+            n.position.set(-1.6 + hash(i) * 3.2, 1.6 + hash(i + 1) * 1.0 + Math.sin(p * 6) * 0.08, WZ + 0.3 + p * 2.2);
+            n.rotation.z = Math.sin(t * 6 + i) * 0.4;
+          });
+        } else if (t < S.s3) {
+          // 2: ringing the doorbell: the fingertip lands on the button
+          hero.rotation.y = Math.PI;
+          const bellFront = new THREE.Vector3(HX + 0.85, 1.27, -1.02);
+          hero.position.set(bellFront.x - 0.33, 0, bellFront.z + 0.66);
+          const press = sm((t - (S.s2 + 0.45)) / 0.3) - sm((t - (S.s2 + 1.05)) / 0.2);
+          aimArm(hero.userData.armL, bellFront, press);
+          bell.position.z = -1.04 + 0.012 * press;
+          setExpr(hero, "neutral", t);
+        } else if (t < S.s4) {
+          // 3: the sledgehammer
+          hero.position.set(0.1, 0, -1.55);
+          hero.rotation.y = Math.PI;
+          placeHammer(swingAngle(t));
+          setExpr(hero, "smug", t);
+          dust.forEach((d) => {
+            if (dt < 0) return;
+            d.m.visible = true;
+            const r = d.sp * Math.sqrt(dt) * 1.2;
+            d.m.position.set(0.1 + d.dir.x * r, 1.45 + d.dir.y * r - dt * 0.15, WZ + d.dir.z * r);
+            d.m.scale.setScalar(1 + dt * 2.5);
+            d.m.material.opacity = 0.45 * Math.max(0, 1 - dt / 2.6);
+          });
+        } else if (t < S.s5) {
+          // 4: ... and there he is, under the shower
+          hero.visible = false;
+          nb.visible = true;
+          nb.position.set(0, 0, -4.3);
+          nb.rotation.y = 0;
+          nb.userData.hug(1);
+          setExpr(nb, "frozen", t);
+          drops.forEach((d, i) => {
+            d.visible = true;
+            const p = (t * 2.2 + hash(i)) % 1;
+            d.position.set((hash(i + 3) - 0.5) * 0.5, 2.5 - p * 1.4, -4.15 + (hash(i + 6) - 0.5) * 0.4);
+          });
+          steamS.forEach((s, i) => {
+            s.visible = true;
+            const p = (t * 0.25 + hash(i)) % 1;
+            s.position.set((hash(i + 1) - 0.5) * 1.4, 1.6 + p * 1.2, -4.0 + (hash(i + 2) - 0.5) * 0.6);
+            s.scale.setScalar(0.8 + p * 1.5);
+            s.material.opacity = 0.4 * (1 - p);
+          });
+          dust.forEach((d) => {
+            d.m.visible = dt < 3.2;
+            const r = d.sp * Math.sqrt(dt) * 1.2;
+            d.m.position.set(0.1 + d.dir.x * r, 1.45 + d.dir.y * r - dt * 0.15, WZ + d.dir.z * r);
+            d.m.scale.setScalar(1 + dt * 2.5);
+            d.m.material.opacity = 0.55 * Math.max(0, 1 - dt / 2.6);
+          });
+        } else {
+          // 5: at the door, in his bathrobe, all friendly
+          hero.visible = false;
+          robeN.visible = true;
+          robeN.position.set(HX + 0.05, 0, -0.85);
+          hdoor.rotation.y = -1.45;
+          const P = robeN.userData;
+          P.armR.sh.rotation.set(0, 0, 2.5);
+          P.armR.el.rotation.set(0, 0, 0.3 + Math.sin(t * 12) * 0.35);
+          setExpr(robeN, "happy", t);
+        }
+        const [p, q] = shotCam(t);
+        camera.position.copy(p);
+        camera.lookAt(q);
+        key.position.set(p.x + 4, 7, 6);
+        key.target.position.set(q.x, 0, q.z);
+        renderer.render(scene, camera);
+      }
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.world = Promise.resolve();
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      renderAt(0);
+      window.__timelines["world"] = gsap.timeline({ paused: true });
+    })();
+  </script>
+</template>
