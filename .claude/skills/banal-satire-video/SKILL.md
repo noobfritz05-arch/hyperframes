@@ -66,6 +66,8 @@ Before starting, read `references/learnings.md` and `references/graphics-roadmap
    - `examples/feuerwehr`: watering can pour, phone at the ear (`reachArm`), fire truck with water cannon, growing water jet, flood, things washing away
    - `examples/hauswand`: front wall tipping out, window opened by its handle, sweating, crowd with phones, character in underwear
    - `examples/flug`: airport departure board, boarding pass + suitcase held, tall building with camera tilt, walking up stairs, beach with a passing plane
+   - `examples/vulkan`: long pole held with both hands over lava, mug melting in drips, microwave with turntable and button press, steam, mug at the mouth
+   - `examples/kran-haus`: tower crane with cables to the roof, whole house lifted and tilted, furniture tumbling out of the door onto the street, pocket patting, locksmith van with readable label, second character holding up a key; uses `__kFocus`
    - `examples/kraftwerk`: two-handed lever, power plant with cooling towers and steam, lying in bed, light switch press, room going dark, night city whose lights go out in a wave, Zzz
    (Older examples define their own helpers; new sets use the `prop*` library.)
 5. **Graphics upgrade**: take the top item of "Next" in `references/graphics-roadmap.md`, build it into the shared code (template base/props/compositions) and use it in this video. Every video must look at least a little better than the last.

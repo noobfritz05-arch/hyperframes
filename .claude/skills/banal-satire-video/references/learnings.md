@@ -74,3 +74,9 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 
 ## Automatic frame check (`scripts/check_frames.mjs`)
 - First run found real misses that looking at stills had not: shoes cut by the frame edge in the bed shots and a cut shoulder at the light switch (Kraftwerk), cut legs in the kitchen medium shots (Vulkan). Use exact vertex bounds, not Box3 of rotated parts (those are too big and give false alarms).
+
+## Kran-Haus (first video built with the frame check)
+- The check caught 5 real problems before any render: mailbox right in front of the camera, figure outside the frame while phoning, sofa wider than the door it had to come out of, van parked in front of the final scene, and a camera standing inside a tree crown (HIDDEN).
+- Things that leave through a door/window must be narrower than the opening (swap a sofa for an armchair, scale shelves/tables to 0.85), and appear well outside the wall (exit point ≥ 1 m in front of it).
+- Vehicle labels: `propTruck` puts the label on +z and -x; when the van drives towards -x (rotation π), the camera has to look from the -z/-x side to read it.
+- A camera that must show the figure and something far behind it: put the camera beside the building, aim along a diagonal, and put the figure on that line at 4–5 m.
