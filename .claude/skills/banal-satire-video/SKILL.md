@@ -1,6 +1,6 @@
 ---
 name: banal-satire-video
-description: Make a short German low-poly 3D satire video (hook line with an absurd overkill, everyday problem, „… einfach …“, „Denn …, … hingegen nicht.“), with the most gripping TikTok hook per video, (banal problem, normal fix, absurdly exaggerated alternative), with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
+description: Make a short German low-poly 3D satire video (gripping TikTok hook with an absurd overkill, everyday problem, „… einfach …“, „Denn …“ and a concrete payoff ending) with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
 metadata:
   internal: true
 ---
@@ -60,7 +60,7 @@ Before starting, read `references/learnings.md` and `references/graphics-roadmap
 
 1. **Idea**: give the user 5–6 ideas (line + one sentence of what is seen), recommend two; the user picks. Never start a video on an idea they have not picked.
 2. **Project + voice + captions in one command** (once per machine first: `$SK/scripts/setup_voice_env.sh <venv>`):
-   `VENV=<venv> $SK/scripts/new_video.sh <project> "<hook …. … einfach … . Denn …, … hingegen …>" [first words of shots 2–5, e.g. "wenn,Stell,Denn,in"]`
+   `VENV=<venv> $SK/scripts/new_video.sh <project> "<hook … . … einfach … . Denn … – [payoff].>" [first words of shots 2–5, e.g. "wenn,Stell,Denn,der"]`
    It copies the template, speaks the sentence in the cloned voice (one take), aligns the words, drafts `hud_cfg.json`, applies the captions and prints `window.__kShots`. Without the cuts argument it finds the shots for the „Wusstest du“ pattern or falls back to the spoken pauses; pass the cuts for any other hook.
    Read the printed alignment: every `|` (pause) must sit after a comma or period; if a word is misheard, rephrase that word and run again.
 3. **Timing**: paste the printed `window.__kShots` into `compositions/world.html`. Add one big SFX (impact, glitch) on the stressed word of shot 1 and shot 4 in `hud_cfg.json`, then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
