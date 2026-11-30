@@ -77,5 +77,9 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - Close-ups of the face: keep the whole beanie in frame (camera ≥ 1.6 m from the head).
 - Seated on a sofa: poseSit, torso.rotation.x = -0.2 (slouch), y = SEAT_Y + 0.07 - 0.92, hide the contact shadow; the feet then just touch the floor at seat height 0.45.
 
+## Skill update: writing, ideas, sound, impact
+- User wants better graphics, always the best sentences, better word choice and creative ideas in every video → `references/writing.md` (3 versions, scoring, slang lexicon, sentence shapes) + `scripts/text_check.py` (length estimate, swearing, sentence length, filler, hook word, slang density, last word) and `references/ideation.md` (problem × overkill matrix, techniques, 5-gate scoring, idea bank, done list).
+- The template's 8 SFX were too generic (whoosh on everything) → `make_sfx.py` synthesizes 14 action-specific sounds; the user listens to `alle-soundeffekte` style reels to judge them (synthetic: cartoon sounds are good, shatter/splash/rip are the weakest).
+
 ## Hook log
 - Kraftwerk: „Wusstest du …“ · Vulkan: warning „niemals“ · Kran-Haus: superlative „dümmste Art“ · Pizza: question „Hunger auf Pizza?“ · Fliege: statement „kein Grund“ + twist ending. · Fernbedienung (long format): slang address + refusal „Digga. Die Fernbedienung liegt zwei Meter weg. Aufstehen? Niemals, Bro.“

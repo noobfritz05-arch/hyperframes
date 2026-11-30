@@ -22,6 +22,9 @@ h = re.sub(r'    badge\("#bd\d+"[^\n]*\n', '', h)
 bds = cfg.get('badges', [])
 h = h.replace('    <!-- badges -->\n', '    <!-- badges -->\n' + ''.join(f'    <div class="bd" id="bd{i}"><div class="k">{k}</div><div class="t">{t}</div></div>\n' for i, (a, b, k, t) in enumerate(bds)))
 h = h.replace('    // badges\n', '    // badges\n' + ''.join(f'    badge("#bd{i}", {a}, {b});\n' for i, (a, b, k, t) in enumerate(bds)))
+# impact flashes (white frame that fades in 0.14 s) on the big hits: "flashes": [6.62, 12.9]
+h = re.sub(r'    flash\([0-9.]+\);\n', '', h)
+h = h.replace('    // flashes\n', '    // flashes\n' + ''.join(f'    flash({a});\n' for a in cfg.get('flashes', [])))
 for k in ('ic1', 'ic2', 'ic3'):  # icons missing from the config are removed (long format)
     if k not in cfg['icons']:
         h = re.sub(rf'    <svg class="ic" id="{k}"[^\n]*\n', '', h)

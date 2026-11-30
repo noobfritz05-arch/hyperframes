@@ -9,6 +9,7 @@ P="$1"; TEXT="$2"; CUTS="${3:-}"; HERE="$(cd "$(dirname "$0")" && pwd)"; SK="$(d
 VENV="${VENV:-./vbenv}"
 [ -e "$P" ] && { echo "$P exists"; exit 1; }
 cp -r "$SK/template" "$P"
+python3 -I "$HERE/make_sfx.py" "$P/assets/audio" >/dev/null  # comedy SFX kit (boing, shatter, rip, …)
 mkdir -p "$P/voice"
 "$VENV/bin/python" "$HERE/clone_voice.py" "$P/voice/all.wav" "$TEXT"
 "$HERE/prep_voice.sh" "$P/voice" "$TEXT"

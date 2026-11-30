@@ -21,6 +21,7 @@
     // s2 = "wenn…", s3 = the imperative ("…einfach…"), s4 = "Denn…", s5 = the last clause.
     window.__kShots = { s2: 2.85, s3: 4.66, s4: 8.25, s5: 10.98, s6: 15.22, s7: 16.09 };
     // beats inside shots: vase hit ("Die Vase"), curtain ("Der Vorhang"), roof rips ("Das Dach"), leek ("Du" → "Lauch")
+    window.__kHits = [6.95, 9.3, 12.95, 19.3];
     window.__kBeats = { vase: 6.43, curtain: 9.25, roof: 12.91, du: 19.12, lauch: 19.3 };
   </script>
   <script src="lib/three.min.js"></script>
@@ -120,7 +121,7 @@
 
       // ================= FERNBEDIENUNG shots =================
       const B = window.__kBeats;
-      const { fill, poseSit, strips, rod, CUR_TOP, SEAT_Y, remoteA, remoteB, REMOTE_A, ring, meter, VASE, vase, shards, flowersDown, SB_TOP, SBZ, hook, cable, HX, roof, ROOF_LIFT, slew, trolley, TOWER_H, CR, ropes, dust, tiles, leek, grab, grabSeg, claw, drone, rotors, pad, WX } = W;
+      const { fill, setMood, poseSit, strips, rod, CUR_TOP, SEAT_Y, remoteA, remoteB, REMOTE_A, ring, meter, VASE, vase, shards, flowersDown, SB_TOP, SBZ, hook, cable, HX, roof, ROOF_LIFT, slew, trolley, TOWER_H, CR, ropes, dust, tiles, leek, grab, grabSeg, claw, drone, rotors, pad, WX } = W;
       const lerpV = (a, b, k) => a.clone().lerp(b, k);
       // camera life (graphics roadmap #3): every shot drifts from one framing to another
       const drift = (t, a, b, p0, p1, q0, q1) => {
@@ -318,6 +319,19 @@
         dust.update(rip, t, V(HX, 3.3, -3), 4.2);
       }
 
+      const _shake = new THREE.Vector3();
+      function shake(t, hits, amp) {
+        _shake.set(0, 0, 0);
+        for (const h of hits || []) {
+          const d = t - h;
+          if (d < 0 || d > 0.4) continue;
+          const k = Math.exp(-d * 11) * (amp || 0.06);
+          _shake.x += Math.sin(d * 63) * k;
+          _shake.y += Math.cos(d * 51) * k * 0.7;
+        }
+        return _shake;
+      }
+
       function shotCam(t) {
         if (t < S.s2) return drift(t, 0, S.s2, V(1.6, 2.3, 7.4), V(1.3, 2.0, 6.4), V(0.25, 0.85, -1.9), V(0.25, 0.85, -1.9));
         if (t < S.s3) return drift(t, S.s2, S.s3, V(-0.75, 1.55, 0.1), V(-0.85, 1.5, -0.25), V(-1.15, 1.3, -1.9), V(-1.15, 1.3, -1.9));
@@ -349,6 +363,7 @@
         P.head.rotation.set(0, 0, 0);
         hideAll();
         let ex = "smug";
+        setMood(t >= S.s5 && t < S.s6 ? "outdoor" : "indoor");
 
         if (t < S.s2) {
           // 1: slumped on the sofa, the remote glows two metres away
@@ -447,8 +462,9 @@
         setExpr(hero, ex, t);
         if (ex === "frozen" && t > B.lauch && t < B.lauch + 0.5) P.eyes.forEach((y) => y.scale.set(1.2, 0.15, 1));
         const [p, q] = shotCam(t);
-        camera.position.copy(p);
-        camera.lookAt(q);
+        const sh = shake(t, window.__kHits);
+        camera.position.copy(p).add(sh);
+        camera.lookAt(q.clone().add(sh));
         key.position.set(p.x + 4, p.y + 6, p.z + 2);
         key.target.position.set(q.x, 0, q.z);
         renderer.render(scene, camera);

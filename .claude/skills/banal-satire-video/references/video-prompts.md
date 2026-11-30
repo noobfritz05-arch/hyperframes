@@ -73,3 +73,21 @@ Einfach den passenden Satz schicken, gern mehrere auf einmal.
 ## Hinweis
 
 Diese Sammlung liegt im Skill `banal-satire-video` (`references/video-prompts.md`). Sie wird zusammen mit dem Skill verbessert.
+
+---
+
+## 4. Langes Eskalations-Video (20–30 s)
+
+> Mach ein langes banales Video im Eskalations-Format: [Alltagsproblem], drei Level immer krasser übertrieben, Erzähler redet wie ein Kumpel mit Jugendsprache (Digga, Bro, Sheesh, Wallah, ehrenlos, du Lauch), am Ende ein Twist. Ca. [20/30] Sekunden.
+
+## 5. Bessere Texte und Ideen
+
+- „Gib mir 6 neue Ideen aus der Ideen-Maschine, gemischt kurz und lang.“
+- „Schreib mir 3 Versionen vom Text und nimm die beste.“
+- „Mehr Slang / weniger Slang.“
+- „Die Pointe soll stärker sein, mach das letzte Wort lustiger.“
+
+## 6. Sound
+
+- „Nimm bei [Moment] den Sound [shatter/bonk/boing/rip/buzz/…].“
+- „Mehr Wumms beim [Treffer]: Flash, Wackeln und Sound.“

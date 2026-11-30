@@ -64,15 +64,16 @@ Viewers decide in the first 1–2 seconds whether they keep watching. For every 
 Before starting, read `references/learnings.md` and `references/graphics-roadmap.md`.
 On a fresh clone the SFX and voice reference are Git LFS pointers: run `git lfs pull --include=".claude/skills/banal-satire-video/**"` first (a 130-byte `.mp3` means it was not pulled).
 
-1. **Idea**: give the user 5–6 ideas (line + one sentence of what is seen), recommend two; the user picks. Never start a video on an idea they have not picked.
+1. **Idea**: follow `references/ideation.md` (problem × overkill family, at least two techniques, score the 5 gates, skip "Done"). Give the user 5–6 ideas (title, hook line, one sentence of what is seen, format), recommend two; the user picks. Never start a video on an idea they have not picked.
+1b. **Text**: follow `references/writing.md`: write 3 versions with different hooks, run `python3 -I $SK/scripts/text_check.py "<text>" --target <s>` on each, fix every ✗, pick the best and say why in one line. Never voice a first draft.
 2. **Project + voice + captions in one command** (once per machine first: `$SK/scripts/setup_voice_env.sh <venv>`):
    `VENV=<venv> $SK/scripts/new_video.sh <project> "<hook …. … einfach … . Denn …, … hingegen …>" [first words of shots 2–5, e.g. "wenn,Stell,Denn,in"]`
    It copies the template, speaks the sentence in the cloned voice (one take), aligns the words, drafts `hud_cfg.json`, applies the captions and prints `window.__kShots`. Without the cuts argument it finds the shots for the „Wusstest du“ pattern or falls back to the spoken pauses; pass the cuts for any other hook.
    Read the printed alignment: every `|` (pause) must sit after a comma or period; if a word is misheard, rephrase that word and run again.
-3. **Timing**: paste the printed `window.__kShots` into `compositions/world.html`. Add one big SFX (impact, glitch) on the stressed word of shot 1 and shot 4 in `hud_cfg.json`, then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
+3. **Timing and sound**: paste the printed `window.__kShots` into `compositions/world.html`. Every big hit gets three things at the same time: the right SFX from the kit (table below), a `"flashes"` entry in `hud_cfg.json` and the time in `window.__kHits` (camera shake). Then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
 4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90; a set's ground and floors must stay within ±14 m of its offset, wide outdoor grounds go to x ≥ 120, or overlapping floors flicker) from the prop library first (`lib/props.part.js`: `propSofa`, `propRemote`, `propHook`, `propDrone`, `propLeek`, `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`, set dressing: `propPlant`, `propFrame`, `propClock`, `propRug`, `propShelf`, `propFloorLamp`, `propNightstand`), then build:
    `cat lib/base.part.js lib/props.part.js lib/sets.part.js > lib/build.js`
-   Write the five shots in `compositions/world.html`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
+   Write the shots in `compositions/world.html`; call `setMood("indoor" | "outdoor" | "night")` at the top of each shot (warm/cool rim light, light fog outdoors) and let every shot move with `drift(...)`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
    - `examples/akku`: phone in hand, kneeling, sparks, electrocution, charring
    - `examples/nachbar`: sledgehammer held with both hands, exploding brick wall, doorbell press, shower, door
    - `examples/umzug`: carrying a box on a sidewalk, moving truck, items flying into a basket, unrolling invoice, broom; `remap()` for hook order
@@ -86,6 +87,24 @@ On a fresh clone the SFX and voice reference are Git LFS pointers: run `git lfs 
 6. **Check**: `npx hyperframes lint`, then `npx hyperframes snapshot --at <one time per shot, plus mid-action moments> --no-end` and look at every still: full figure and face in frame, nothing inside anything, key prop readable. Fix, re-snapshot.
 7. **Render** in the background, one render at a time (software GL, ≈10–14 min): `npx hyperframes render -o <out>.mp4`. Look at a contact sheet of the result before sending it.
    When the user asks how far a video is, answer with the bar from `python3 $SK/scripts/progress.py <render.log> <out.mp4>` (redirect the render output to a log file for this).
+
+## Sound effects
+
+`new_video.sh` synthesizes a comedy kit into `assets/audio/` (`scripts/make_sfx.py`, deterministic, no downloads), next to the template's whoosh/impact/glitch/ping/chime/pop. Pick the sound that matches the action, never a generic whoosh for everything:
+
+| SFX | Use for | Volume |
+| --- | --- | --- |
+| shatter | glass, vase, plate breaks | 0.45 |
+| bonk / boing | hit on the head, something lands or bounces (visual pun) | 0.5 / 0.4 |
+| rip | curtain, paper, clothes tear | 0.45 |
+| buzz / drill | drone, fly / drill, saw, power tools | 0.2 |
+| rumble / creak | crane, truck, earthquake / roof, door, ladder | 0.45 / 0.4 |
+| slide-up / slide-down | something lifts / falls, fail moment | 0.2 |
+| scratch | freeze before the twist („Und die Fernbedienung?") | 0.35 |
+| swish | fast camera move, throw | 0.3 |
+| ding | level badge pops in | 0.3 |
+| splash | water, flood, drink | 0.4 |
+| impact-bass-1/2, glitch-1 | under the biggest hit (layer with the specific sound) | 0.4–0.55 |
 
 ## Voice (locked)
 

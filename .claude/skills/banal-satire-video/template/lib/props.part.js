@@ -212,7 +212,8 @@
   // dust / smoke puffs: call puffs.update(t0, t, centre, spread)
   function propPuffs(n, col) {
     const list = [];
-    for (let i = 0; i < n; i++) list.push(ico(0.12 + hash(i + 300) * 0.12, 0, mat(col || 0xd8cfc0, { transparent: true, opacity: 0.8 }), 0, 0, 0, scene));
+    // own material per puff so each can fade out (roadmap: particles fade instead of popping)
+    for (let i = 0; i < n; i++) list.push(ico(0.12 + hash(i + 300) * 0.12, 0, new THREE.MeshStandardMaterial({ color: col || 0xd8cfc0, roughness: 0.9, flatShading: true, transparent: true, opacity: 0.8, depthWrite: false }), 0, 0, 0, scene));
     list.update = (t0, t, c, spread) => {
       const d = t - t0;
       list.forEach((p, i) => {
@@ -220,7 +221,8 @@
         if (!p.visible) return;
         const a = (i / n) * Math.PI * 2;
         p.position.set(c.x + Math.cos(a) * spread * Math.min(1, d * 1.5), c.y + d * 0.5 * hash(i), c.z + Math.sin(a) * spread * 0.5 * Math.min(1, d * 1.5));
-        p.scale.setScalar(0.6 + d * 1.2);
+        p.scale.setScalar((0.6 + d * 1.2) * (0.7 + hash(i + 310) * 0.6));
+        p.material.opacity = 0.8 * Math.min(1, (1.4 - d) / 0.6);
       });
     };
     return list;

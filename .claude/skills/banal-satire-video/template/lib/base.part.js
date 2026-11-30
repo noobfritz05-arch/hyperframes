@@ -67,6 +67,24 @@
   rim.position.set(-2, 5, -6);
   scene.add(rim);
 
+  // mood per shot (graphics roadmap #1 + #7): warm rim indoors, cool rim + light fog outdoors, night
+  const fogCol = new THREE.Color(0xd8ecf8);
+  function setMood(kind) {
+    if (kind === "outdoor") {
+      rim.color.set(0xcfe6ff);
+      rim.intensity = 0.6;
+      scene.fog = new THREE.Fog(fogCol.copy(scene.background), 28, 110);
+    } else if (kind === "night") {
+      rim.color.set(0x8fa8ff);
+      rim.intensity = 0.35;
+      scene.fog = null;
+    } else {
+      rim.color.set(0xffd9a8);
+      rim.intensity = 0.55;
+      scene.fog = null;
+    }
+  }
+
   const M = {};
   const mat = (c, o) => {
     const keyName = c + JSON.stringify(o || {});

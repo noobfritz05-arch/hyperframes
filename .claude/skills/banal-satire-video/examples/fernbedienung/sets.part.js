@@ -337,5 +337,5 @@
   const hero = makeChar(0xf2c14e, 0x3b4c6e, true, 0x3a2414); // hoodie + beanie
   scene.add(hero);
 
-  window.__kWorld = { S, sm, hash, renderer, scene, camera, hemi, key, fill, hero, skyDay, WALL_Z, WX, WW, strips, rod, CUR_TOP, CUR_H, SX, SEAT_Y, remoteA, remoteB, REMOTE_A, ring, meter, VASE, vase, shards, flowersDown, SB_TOP, SBZ, hook, cable, HX, out, roof, ROOF_LIFT, slew, trolley, TOWER_H, CR, JIB, ropes, dust, tiles, leek, grab, grabSeg, claw, drone, rotors, pad, setExpr, poseWalk, poseIdle, poseSit, poseSquat, holdBelly, tintTo };
+  window.__kWorld = { S, sm, hash, renderer, scene, camera, hemi, key, fill, rim, setMood, hero, skyDay, WALL_Z, WX, WW, strips, rod, CUR_TOP, CUR_H, SX, SEAT_Y, remoteA, remoteB, REMOTE_A, ring, meter, VASE, vase, shards, flowersDown, SB_TOP, SBZ, hook, cable, HX, out, roof, ROOF_LIFT, slew, trolley, TOWER_H, CR, JIB, ropes, dust, tiles, leek, grab, grabSeg, claw, drone, rotors, pad, setExpr, poseWalk, poseIdle, poseSit, poseSquat, holdBelly, tintTo };
 })();

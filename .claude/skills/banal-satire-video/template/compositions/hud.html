@@ -60,6 +60,13 @@
       height: 190px;
       opacity: 0;
     }
+    /* impact flash on the big hits (hud_cfg "flashes") */
+    #h-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+    }
     #h-black {
       position: absolute;
       inset: 0;
@@ -68,6 +75,8 @@
     }
   </style>
   <div id="root" data-composition-id="hud" data-width="1080" data-height="1920">
+    <!-- the flash sits under the captions and badges so the text stays crisp -->
+    <div id="h-flash"></div>
     <svg class="ic" id="ic1" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#22c55e" stroke="#fff" stroke-width="6" /><path d="M28 52 L44 67 L73 36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /></svg>
     <svg class="ic" id="ic2" viewBox="0 0 100 100"><path d="M50 4 L96 50 L50 96 L4 50 Z" fill="#fff" stroke="#e11d1d" stroke-width="8" stroke-linejoin="round" /><rect x="45" y="26" width="10" height="34" rx="4" fill="#111" /><circle cx="50" cy="71" r="6" fill="#111" /></svg>
     <svg class="ic" id="ic3" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#22c55e" stroke="#fff" stroke-width="6" /><path d="M28 52 L44 67 L73 36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -104,9 +113,15 @@
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
+    // red words land bigger, slang words tilt in; plain words pop
     const word = (sel, a, d) => {
       const inD = Math.min(0.08, d * 0.5);
-      tl.fromTo(sel, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: inD, ease: "back.out(3)" }, a);
+      const el = document.querySelector(sel);
+      const red = el && el.classList.contains("red");
+      const slang = el && el.classList.contains("slang");
+      const to = red ? 1.14 : slang ? 1.06 : 1;
+      const rot = slang ? (parseInt(sel.slice(2), 10) % 2 ? 4 : -4) : 0;
+      tl.fromTo(sel, { opacity: 0, scale: red ? 1.6 : 0.7, rotation: rot * 3 }, { opacity: 1, scale: to, rotation: rot, duration: red ? Math.min(0.12, d * 0.6) : inD, ease: red ? "power3.out" : "back.out(3)" }, a);
       tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.01, ease: "none", immediateRender: false }, a + d - 0.01);
     };
     word("#w0", 0.16, 0.19);
@@ -148,6 +163,10 @@
       tl.fromTo(sel, { opacity: 0, scale: 0.6, x: -80 }, { opacity: 1, scale: 1, x: 0, duration: 0.22, ease: "back.out(2.2)" }, a);
       tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.08, ease: "none", immediateRender: false }, b - 0.08);
     };
+    const flash = (a) => {
+      tl.fromTo("#h-flash", { opacity: 0.85 }, { opacity: 0, duration: 0.14, ease: "power2.out", immediateRender: false }, a);
+    };
+    // flashes
     // badges
     tl.fromTo("#h-black", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "none" }, 9.35);
     window.__timelines["hud"] = tl;

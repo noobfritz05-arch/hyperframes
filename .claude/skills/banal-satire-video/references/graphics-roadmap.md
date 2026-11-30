@@ -13,16 +13,18 @@ Check each upgrade on snapshots of the new video before rendering; if an upgrade
 
 ## Next (ranked: biggest visible gain for the least render time first)
 
-1. **Softer, warmer lighting (rest):** a faint coloured rim per set (warm indoors, cool outdoors); slightly stronger contact shadows under furniture. (The camera-side fill light is done.)
+1. **Contact shadows under furniture:** a soft blob under sofa, tables and shelves (like the hero's) so furniture sits on the floor.
 2. **Character polish:** eyebrows that move with every expression, a small blink, a slightly rounder head silhouette (more faces on the skull ico), hands as small boxes with a thumb.
-3. **Cracks and impact frames:** on the big hit (vase, roof) one frame of white flash plus a short camera shake (2–3 frames).
-4. **Caption style:** a short pop-in (scale 0.85 → 1, 0.08 s) and the red key word slightly bigger; keep the timing rules unchanged.
+3. **Squash and stretch:** objects that land (leek, vase, hero) squash 10 % on impact for 2 frames.
+4. **Speed lines:** short white streaks behind fast props (drone, thrown objects).
 5. **Shot transitions:** a quick whip (motion blur streak) or white flash only on the cut into the overkill shot and into the consequence shot.
-6. **Particles with purpose:** water, dust, sparks and confetti use 2–3 sizes and fade out instead of popping.
-7. **Depth:** light atmospheric fog on outdoor sets so far buildings fade a little.
+6. **Hero outfits:** a few swappable looks (hoodie, pyjama, suit, apron) as `makeChar` options so each video's hero fits the story.
+7. **Sky:** gradient sky dome with 3–4 low-poly clouds for outdoor sets instead of a flat colour.
 8. **Ending card:** last 0.3 s holds on the ✅ shot with a tiny zoom; no extra text.
 
 ## Done
+
+- (Skill update after Fernbedienung) Impact package: white `"flashes"` in the HUD + `shake(t, window.__kHits)` camera jolt in the template + a matching SFX from the new synthesized kit (`make_sfx.py`). Captions: red words punch in from 1.6× to 1.14×, slang words tilt in. `setMood()` gives each set a warm (indoor), cool (outdoor, with light fog) or night rim. `propPuffs` fade out with varied sizes.
 
 - (Fernbedienung) Camera life: `drift(t, a, b, camFrom, camTo, lookFrom, lookTo)` in the template world.html; every shot moves, the grabber shot follows the pole from the hand to the vase. Also `link()` for ropes/cables, yellow slang captions and the level badge in the HUD.
 
