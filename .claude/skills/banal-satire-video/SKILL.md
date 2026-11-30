@@ -68,7 +68,7 @@ Viewers decide in the first 1–2 seconds whether they keep watching. For every 
 ## Work loop
 
 `SK=.claude/skills/banal-satire-video` (paths below are relative to it). The CLI is `npx hyperframes` (or a global `hyperframes`).
-Before starting, read `references/learnings.md` and `references/graphics-roadmap.md`.
+**First, always:** `$SK/scripts/sync_skill.sh pull` – merges the newest version of this skill from `main` (other sessions improve it too). Then read `references/learnings.md` and `references/graphics-roadmap.md`.
 On a fresh clone the SFX and voice reference are Git LFS pointers: run `git lfs pull --include=".claude/skills/banal-satire-video/**"` first (a 130-byte `.mp3` means it was not pulled).
 
 1. **Idea**: follow `references/ideation.md` (problem × overkill family, at least two techniques, score the 5 gates, skip "Done"). Give the user 5–6 ideas (title, hook line, one sentence of what is seen, format), recommend two; the user picks. Never start a video on an idea they have not picked.
@@ -144,4 +144,4 @@ The user wants this skill to get better with every video: graphics a bit nicer e
 2. If a fix is reusable, put it into the code too: a helper in `template/compositions/world.html` or `template/lib/base.part.js`, a script in `scripts/`, or a new worked example under `examples/<name>/` (its build file, `world.html`, `hud_cfg.json`).
 3. Move the graphics upgrade you shipped to "Done" in `references/graphics-roadmap.md`; add new upgrade ideas to "Next". Props you modelled for this video that could appear again go into `template/lib/props.part.js` as a `prop*` factory.
 4. Update this SKILL.md when the work loop or a rule changed.
-5. Commit only the skill folder (`.claude/skills/banal-satire-video/`) with a `docs:`/`feat:` message and push it to the session's development branch; say in one line what was improved. Never push to `main` directly; a pull request carries it there.
+5. Commit only the skill folder (`.claude/skills/banal-satire-video/`) with a `docs:`/`feat:` message, then run `$SK/scripts/sync_skill.sh publish`: it merges `main` (keeps other sessions' progress), pushes the session branch and puts the skill folder onto `main`. **The user allowed pushing this folder – and only this folder – directly to `main`, so every session always has the newest skill; no pull request needed.** On a merge conflict keep both sides' improvements (never drop another session's work), commit, publish again. If the push to `main` is refused, tell the user. Say in one line what was improved.
