@@ -55,7 +55,7 @@ a **Pfeife** whistling for „du Pfeife". Build the prop (`propLeek`, …) and d
 - **Refusal hook:** „[Problem]. [Normal fix]? Niemals, Bro." → the viewer knows it will escalate.
 - **Level beat:** „Level [n]: [Overkill]. Die/Der [Opfer]? [Ausruf]."
 - **Twist question:** „Und [das Ding]?" + one short answer sentence + one slang punchline.
-- **Short-format sentence:** „[Hook]. [Normal fix] einfach. Denn [absurde Folge], [normale Lösung] hingegen nicht."
+- **Short-format sentence:** „[Hook]. [Normal fix] einfach. Denn [absurde Folge]." + a concrete payoff (see SKILL.md "The ending line"; „… hingegen nicht" is worn out, never use it).
 - **Superlative hook:** „Das ist die dümmste Art, [Ziel]."
 - **POV hook:** „POV: Du willst nur [Kleinigkeit]." (works best with an escalation)
 

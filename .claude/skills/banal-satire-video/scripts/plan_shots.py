@@ -42,7 +42,7 @@ else:
         i2 = first(lambda i: low[i] == 'wenn', 1)
         i3 = first(lambda i: words[i - 1].endswith('?'), i2 + 1)
         i4 = first(lambda i: low[i] == 'denn', i3)
-        i5 = first(lambda i: W[i - 1][3] and words[i - 1].endswith(','), i4 + 1)
+        i5 = first(lambda i: W[i - 1][3] and re.search(r'[,–-]$', words[i - 1]) is not None or words[i - 1] in ('–', '-'), i4 + 1)
     except SystemExit:  # any other hook: use the spoken pauses, "Denn" as shot 4
         starts = [i for i in range(1, len(words)) if W[i - 1][3]]
         i4 = first(lambda i: low[i] == 'denn', 1)

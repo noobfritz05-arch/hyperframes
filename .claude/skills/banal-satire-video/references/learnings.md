@@ -5,6 +5,8 @@ add to it after every video (see "Keep improving this skill" in SKILL.md).
 Newest entries at the bottom. Each entry: what went wrong or what the user asked for → the rule or fix.
 
 ## User preferences
+- Hair style (FINAL, user): the original faceted low-poly tufts, but FINER – every big tuft split into 3–4 smaller flat-shaded dodecahedrons, plus the faceted base layer and small fill tufts. Angular, not smooth, not spiky, not a quiff.
+- No more „…, [X] hingegen nicht.“ endings (worn out). End with a concrete payoff, twist or callback, different from the previous video.
 - The voice is final: keep the cloned narrator exactly as it is. Improve captions, graphics, detail and visual storytelling instead, a bit with every video (see graphics-roadmap.md).
 - The user picks the idea from the 5–6 suggestions; the skill should make the generation faster and the result higher quality.
 - Always answer the user in German: chat messages, status updates, questions and summaries.
@@ -83,3 +85,31 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 
 ## Hook log
 - Kraftwerk: „Wusstest du …“ · Vulkan: warning „niemals“ · Kran-Haus: superlative „dümmste Art“ · Pizza: question „Hunger auf Pizza?“ · Fliege: statement „kein Grund“ + twist ending. · Fernbedienung (long format): slang address + refusal „Digga. Die Fernbedienung liegt zwei Meter weg. Aufstehen? Niemals, Bro.“
+
+## Mouth (user request: "less like an open circle, more natural")
+- Old: boxes for neutral/smile and a torus ring for surprise → looked like an open circle. New in `template/lib/base.part.js`: closed lips built from two extruded, bevelled shapes (thinner upper lip with a cupid's bow, fuller lower lip in a lighter rose) and a dark parting line; `happy` corners up, new `smug` mouth (one corner up), `frozen` = slightly open oval with dark inside, tongue and lip rim (upper thin, lower full), `chatter` = teeth rows with gaps inside the lip rim. Colours close to the skin (0xa85f58 / 0xbd736a). `setExpr(c, "smug")` now shows the smirk instead of the smile.
+- Old examples keep their own copy of the base; new projects get the new mouth from the template.
+
+## Automatic frame check (`scripts/check_frames.mjs`)
+- First run found real misses that looking at stills had not: shoes cut by the frame edge in the bed shots and a cut shoulder at the light switch (Kraftwerk), cut legs in the kitchen medium shots (Vulkan). Use exact vertex bounds, not Box3 of rotated parts (those are too big and give false alarms).
+
+## Kran-Haus (first video built with the frame check)
+- The check caught 5 real problems before any render: mailbox right in front of the camera, figure outside the frame while phoning, sofa wider than the door it had to come out of, van parked in front of the final scene, and a camera standing inside a tree crown (HIDDEN).
+- Things that leave through a door/window must be narrower than the opening (swap a sofa for an armchair, scale shelves/tables to 0.85), and appear well outside the wall (exit point ≥ 1 m in front of it).
+- Vehicle labels: `propTruck` puts the label on +z and -x; when the van drives towards -x (rotation π), the camera has to look from the -z/-x side to read it.
+- A camera that must show the figure and something far behind it: put the camera beside the building, aim along a diagonal, and put the figure on that line at 4–5 m.
+
+## Smooth character (user request: "less angular, more realistic: face, hair, clothes, hands")
+- `makeChar` now uses smooth-shaded materials and round geometry with the same joints and sizes (poses, reachArm, handOf keep working; the hand group must stay the last child of the elbow).
+- Head: ONE deformed sphere (lower half narrows into cheeks and a soft chin, front pushed forward so the mouth sits on the surface). Separate chin/cheek spheres made visible lumps – don't.
+- Eyes moved to z 0.236 (they sank into the rounder face), with a small highlight. Brows: rotate the geometry, not the mesh – `setExpr` overwrites `rotation.z` of the brows every frame.
+- Hair: icosahedron detail 2 curls (smooth) plus small curls; nose/ears round; shirt with placket, collar, cuffs; belt; hands = palm + curled fingers + thumb; sneakers with a sole.
+
+## Realistic head + side part (user: "Kopfform wie bei einem echten Menschen", "Jawline", "Seitenscheitel schräg nach oben", "Haare nicht so hoch, mehr Struktur, etwas Volumen")
+- `HEAD(nx, ny, nz)` in makeChar maps a unit direction to the head surface: oval (x 0.8, y 1.12), back of the skull, forehead sloping back, temples, cheekbones, jaw angle at ny ≈ -0.5, defined chin. Exposed as `P.headSurface`; the hair cap is built from the same function, so hair always fits the head.
+- Features moved onto the narrower face: eyes ±0.083 at z 0.218 (smaller), ears ±0.2, brows ±0.085.
+- Hair: cap = sphere triangles above a hairline (`0.1 + 0.52·nz` in front, `0.68·nz` at the back down to the nape) pushed 4.5 % outside the head; long narrow capsule strands laid along the scalp with a basis (side, comb, normal); side part at nx = -0.32 kept clear and drawn as a thin skin line; the big side combed across and up (tips lift at the front). Big blobs and tilted caps looked like a helmet or left the back bald.
+- Hair, FINAL: "zackig" meant the ORIGINAL faceted low-poly tufts (flat-shaded dodecahedrons) from the first videos – the user disliked both the smooth strands and the spiky cones ("sieht scheiße aus"). Keep the original tufts (x × 0.85 for the narrower head, front tufts slightly higher, 3 extra tufts fill the back). Rejected attempt: flat 6-sided cones with the base on the scalp, tips along the comb direction; tips stand up only at the front of the big side (swept diagonally up), lie close at the sides and are combed down at the back. Fully standing spikes everywhere looked like a hedgehog.
+- Hair fill (user: "ein paar mehr Blöcke, die Lücken füllen"): a faceted base layer (icosahedron detail 2, pushed 6 % outside HEAD, cut along the hairline) under the tufts, plus 12 smaller fill tufts placed on HEAD directions. No scalp shows through from any angle.
+- Quiff build (reference image): smooth cap for sides/back along the hairline + LatheGeometry teardrop clumps (round base, pointed tip; scale x wide, y long, z thin). Front row of 5 across the forehead (`S2` normalises the direction before `HEAD`), each with a tip clump flicking back and to the side; three rows behind, the back row pointing DOWN along the skull. Tube/ribbon clumps with Frenet frames twisted and looked crumpled – don't.
+- Final hair: user showed a screenshot of the first faceted hair and asked "wie da, aber ein bisschen feiner, dennoch eckig" → split tufts into 3–4 smaller dodecahedrons (r × 0.6–0.72) around each original spot. The quiff attempt (smooth teardrops) was dropped.

@@ -1,6 +1,6 @@
 ---
 name: banal-satire-video
-description: Make a short German low-poly 3D satire video (hook line with an absurd overkill, everyday problem, „… einfach …“, „Denn …, … hingegen nicht.“), with the most gripping TikTok hook per video, (banal problem, normal fix, absurdly exaggerated alternative), with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
+description: Make a short German low-poly 3D satire video (gripping TikTok hook with an absurd overkill, everyday problem, „… einfach …“, „Denn …“ and a concrete payoff ending) with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
 metadata:
   internal: true
 ---
@@ -14,7 +14,14 @@ the same low-poly character, the same narrator voice, word-by-word captions, ✅
 
 ## The format
 
-> [Hook: the overkill in one punchy line] [the everyday problem] · [normal fix as a short imperative with „einfach“] · „Denn [absurde Folge], [normale Lösung] hingegen nicht.“
+> [Hook: the overkill in one punchy line] [the everyday problem] · [normal fix as a short imperative with „einfach“] · „Denn [absurde Folge] – [Schluss-Pointe].“
+
+**The ending line (user rule: „… hingegen nicht“ is worn out, don't use it any more).** End with a concrete, visual payoff instead, and vary the pattern from video to video:
+- **Concrete promise**: „… – der Lieferdienst klingelt in dreißig Minuten.“
+- **Twist**: „… – und die Fliege ist immer noch da.“
+- **Callback to the hook**: „… Und das Kraftwerk? Läuft einfach weiter.“
+- **Short contrast without „hingegen“**: „Die Mikrowelle braucht dreißig Sekunden.“
+The last shot shows exactly that payoff (the doorbell + pizza box, the fly still sitting there).
 
 The structure stays (overkill → problem → normal fix → absurd consequence → normal fix), but the **first sentence is chosen per video** (see "The hook" below). „Wusstest du, dass du nicht … musst, wenn …?“ is one option, not a must.
 
@@ -25,7 +32,7 @@ Five shots, one per clause; the absurd image comes first, so the first second al
 2. the problem
 3. the normal fix ✅
 4. „Denn [Folge]“: the absurd consequence
-5. „[normale Lösung] hingegen nicht“: back to the normal fix ✅ (or a twist ending, e.g. the fly survives)
+5. the ending line: the payoff of the normal fix ✅ (or a twist ending, e.g. the fly survives)
 
 ## Long format: escalation with slang (~20–30 s)
 
@@ -67,7 +74,7 @@ On a fresh clone the SFX and voice reference are Git LFS pointers: run `git lfs 
 1. **Idea**: follow `references/ideation.md` (problem × overkill family, at least two techniques, score the 5 gates, skip "Done"). Give the user 5–6 ideas (title, hook line, one sentence of what is seen, format), recommend two; the user picks. Never start a video on an idea they have not picked.
 1b. **Text**: follow `references/writing.md`: write 3 versions with different hooks, run `python3 -I $SK/scripts/text_check.py "<text>" --target <s>` on each, fix every ✗, pick the best and say why in one line. Never voice a first draft.
 2. **Project + voice + captions in one command** (once per machine first: `$SK/scripts/setup_voice_env.sh <venv>`):
-   `VENV=<venv> $SK/scripts/new_video.sh <project> "<hook …. … einfach … . Denn …, … hingegen …>" [first words of shots 2–5, e.g. "wenn,Stell,Denn,in"]`
+   `VENV=<venv> $SK/scripts/new_video.sh <project> "<hook … . … einfach … . Denn … – [payoff].>" [first words of shots 2–5, e.g. "wenn,Stell,Denn,der"]`
    It copies the template, speaks the sentence in the cloned voice (one take), aligns the words, drafts `hud_cfg.json`, applies the captions and prints `window.__kShots`. Without the cuts argument it finds the shots for the „Wusstest du“ pattern or falls back to the spoken pauses; pass the cuts for any other hook.
    Read the printed alignment: every `|` (pause) must sit after a comma or period; if a word is misheard, rephrase that word and run again.
 3. **Timing and sound**: paste the printed `window.__kShots` into `compositions/world.html`. Every big hit gets three things at the same time: the right SFX from the kit (table below), a `"flashes"` entry in `hud_cfg.json` and the time in `window.__kHits` (camera shake). Then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
@@ -80,11 +87,13 @@ On a fresh clone the SFX and voice reference are Git LFS pointers: run `git lfs 
    - `examples/feuerwehr`: watering can pour, phone at the ear (`reachArm`), fire truck with water cannon, growing water jet, flood, things washing away
    - `examples/hauswand`: front wall tipping out, window opened by its handle, sweating, crowd with phones, character in underwear
    - `examples/flug`: airport departure board, boarding pass + suitcase held, tall building with camera tilt, walking up stairs, beach with a passing plane
+   - `examples/vulkan`: long pole held with both hands over lava, mug melting in drips, microwave with turntable and button press, steam, mug at the mouth
+   - `examples/kran-haus`: tower crane with cables to the roof, whole house lifted and tilted, furniture tumbling out of the door onto the street, pocket patting, locksmith van with readable label, second character holding up a key; uses `__kFocus`
    - `examples/kraftwerk`: two-handed lever, power plant with cooling towers and steam, lying in bed, light switch press, room going dark, night city whose lights go out in a wave, Zzz
    - `examples/fernbedienung` (long format): seated on a sofa, telescopic grabber from the hand, vase tipping off a sideboard and shattering, drone through a window, curtain strips torn off, tower crane lifting a roof (ropes via `link()`), hero hanging from a crane hook by the collar, leek landing on a head
    (Older examples define their own helpers; new sets use the `prop*` library.)
 5. **Graphics upgrade**: take the top item of "Next" in `references/graphics-roadmap.md`, build it into the shared code (template base/props/compositions) and use it in this video. Every video must look at least a little better than the last.
-6. **Check**: `npx hyperframes lint`, then `npx hyperframes snapshot --at <one time per shot, plus mid-action moments> --no-end` and look at every still: full figure and face in frame, nothing inside anything, key prop readable. Fix, re-snapshot.
+6. **Check**: `npx hyperframes lint`, then the automatic frame check `node $SK/scripts/check_frames.mjs <project>` (needs `NODE_PATH=$(npm root -g)`; ~1 min, no rendering). It lists every moment where the figure or a focus prop is cut off (CUT), only the feet are cut (FEET), the face is hidden behind something (HIDDEN), the ✅/⚠️ badge or the caption sits on the face (ICON, CAPTION), the figure is tiny (SMALL), and floors that overlap in one plane and will flicker (FLICKER). Register props that must stay in frame with `window.__kFocus = (t) => [obj, …]` in `world.html`. Fix until it prints OK (a FEET line is fine for a deliberate medium shot), then `npx hyperframes snapshot --at <one time per shot, plus mid-action moments> --no-end` and look at every still: nothing inside anything, key prop readable, it reads at a glance.
 7. **Render** in the background, one render at a time (software GL, ≈10–14 min): `npx hyperframes render -o <out>.mp4`. Look at a contact sheet of the result before sending it.
    When the user asks how far a video is, answer with the bar from `python3 $SK/scripts/progress.py <render.log> <out.mp4>` (redirect the render output to a log file for this).
 

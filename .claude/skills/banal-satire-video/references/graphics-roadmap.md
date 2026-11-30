@@ -14,7 +14,7 @@ Check each upgrade on snapshots of the new video before rendering; if an upgrade
 ## Next (ranked: biggest visible gain for the least render time first)
 
 1. **Contact shadows under furniture:** a soft blob under sofa, tables and shelves (like the hero's) so furniture sits on the floor.
-2. **Character polish:** eyebrows that move with every expression, a small blink, a slightly rounder head silhouette (more faces on the skull ico), hands as small boxes with a thumb.
+2. **Character polish (rest):** eyebrows that move more with each expression, slight cloth folds at the elbows/hips, a cleaner shirt-to-trousers seam.
 3. **Squash and stretch:** objects that land (leek, vase, hero) squash 10 % on impact for 2 frames.
 4. **Speed lines:** short white streaks behind fast props (drone, thrown objects).
 5. **Shot transitions:** a quick whip (motion blur streak) or white flash only on the cut into the overkill shot and into the consequence shot.
@@ -27,6 +27,13 @@ Check each upgrade on snapshots of the new video before rendering; if an upgrade
 - (Skill update after Fernbedienung) Impact package: white `"flashes"` in the HUD + `shake(t, window.__kHits)` camera jolt in the template + a matching SFX from the new synthesized kit (`make_sfx.py`). Captions: red words punch in from 1.6× to 1.14×, slang words tilt in. `setMood()` gives each set a warm (indoor), cool (outdoor, with light fog) or night rim. `propPuffs` fade out with varied sizes.
 
 - (Fernbedienung) Camera life: `drift(t, a, b, camFrom, camTo, lookFrom, lookTo)` in the template world.html; every shot moves, the grabber shot follows the pole from the hand to the vase. Also `link()` for ropes/cables, yellow slang captions and the level badge in the HUD.
+
+- (Realistic head) Human head shape with jawline and chin, side-part hair with structure and moderate volume, smaller eyes on the narrower face.
+
+- (Smooth character) Round one-piece head with cheeks and chin, round nose/ears, eye highlights, smooth curls, collar/placket/cuffs/belt, hands with thumb, rounded sneakers; all smooth shading.
+
+- (Mouth) Natural lips: upper lip with cupid's bow, fuller lower lip, parting line, soft bevel; open mouths with dark inside, tongue, teeth; new smirk for `smug`.
+- (Frame check) `scripts/check_frames.mjs`: automatic CUT / FEET / HIDDEN / ICON / CAPTION / SMALL / FLICKER report before rendering.
 
 - (Kraftwerk v2) Material detail: `propWoodMat` (grain, knots) and `propSpeckleMat` (plaster, concrete, asphalt); camera-side fill light `camFill` (0.28, dimmed to 0.06 in night scenes).
 
