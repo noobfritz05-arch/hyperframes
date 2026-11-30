@@ -14,7 +14,14 @@ the same low-poly character, the same narrator voice, word-by-word captions, ✅
 
 ## The format
 
-> [Hook: the overkill in one punchy line] [the everyday problem] · [normal fix as a short imperative with „einfach“] · „Denn [absurde Folge], [normale Lösung] hingegen nicht.“
+> [Hook: the overkill in one punchy line] [the everyday problem] · [normal fix as a short imperative with „einfach“] · „Denn [absurde Folge] – [Schluss-Pointe].“
+
+**The ending line (user rule: „… hingegen nicht“ is worn out, don't use it any more).** End with a concrete, visual payoff instead, and vary the pattern from video to video:
+- **Concrete promise**: „… – der Lieferdienst klingelt in dreißig Minuten.“
+- **Twist**: „… – und die Fliege ist immer noch da.“
+- **Callback to the hook**: „… Und das Kraftwerk? Läuft einfach weiter.“
+- **Short contrast without „hingegen“**: „Die Mikrowelle braucht dreißig Sekunden.“
+The last shot shows exactly that payoff (the doorbell + pizza box, the fly still sitting there).
 
 The structure stays (overkill → problem → normal fix → absurd consequence → normal fix), but the **first sentence is chosen per video** (see "The hook" below). „Wusstest du, dass du nicht … musst, wenn …?“ is one option, not a must.
 
@@ -25,7 +32,7 @@ Five shots, one per clause; the absurd image comes first, so the first second al
 2. the problem
 3. the normal fix ✅
 4. „Denn [Folge]“: the absurd consequence
-5. „[normale Lösung] hingegen nicht“: back to the normal fix ✅ (or a twist ending, e.g. the fly survives)
+5. the ending line: the payoff of the normal fix ✅ (or a twist ending, e.g. the fly survives)
 
 ## The hook (find the most exciting opening for every video)
 
