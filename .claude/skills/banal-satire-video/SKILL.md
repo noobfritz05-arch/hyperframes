@@ -41,7 +41,7 @@ Before starting, read `references/learnings.md` and `references/graphics-roadmap
    It copies the template, speaks the sentence in the cloned voice (one take), aligns the words, drafts `hud_cfg.json`, applies the captions and prints `window.__kShots`.
    Read the printed alignment: every `|` (pause) must sit after a comma or period; if a word is misheard, rephrase that word and run again.
 3. **Timing**: paste the printed `window.__kShots` into `compositions/world.html`. Add one big SFX (impact, glitch) on the stressed word of shot 1 and shot 4 in `hud_cfg.json`, then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
-4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90) from the prop library first (`lib/props.part.js`: `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`), then build:
+4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90) from the prop library first (`lib/props.part.js`: `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`, set dressing: `propPlant`, `propFrame`, `propClock`, `propRug`, `propShelf`, `propFloorLamp`, `propNightstand`), then build:
    `cat lib/base.part.js lib/props.part.js lib/sets.part.js > lib/build.js`
    Write the five shots in `compositions/world.html`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
    - `examples/akku`: phone in hand, kneeling, sparks, electrocution, charring
@@ -50,6 +50,7 @@ Before starting, read `references/learnings.md` and `references/graphics-roadmap
    - `examples/feuerwehr`: watering can pour, phone at the ear (`reachArm`), fire truck with water cannon, growing water jet, flood, things washing away
    - `examples/hauswand`: front wall tipping out, window opened by its handle, sweating, crowd with phones, character in underwear
    - `examples/flug`: airport departure board, boarding pass + suitcase held, tall building with camera tilt, walking up stairs, beach with a passing plane
+   - `examples/kraftwerk`: two-handed lever, power plant with cooling towers and steam, lying in bed, light switch press, room going dark, night city whose lights go out in a wave, Zzz
    (Older examples define their own helpers; new sets use the `prop*` library.)
 5. **Graphics upgrade**: take the top item of "Next" in `references/graphics-roadmap.md`, build it into the shared code (template base/props/compositions) and use it in this video. Every video must look at least a little better than the last.
 6. **Check**: `npx hyperframes lint`, then `npx hyperframes snapshot --at <one time per shot, plus mid-action moments> --no-end` and look at every still: full figure and face in frame, nothing inside anything, key prop readable. Fix, re-snapshot.

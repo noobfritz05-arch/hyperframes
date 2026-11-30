@@ -53,3 +53,10 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - Removing a wall: pivot it on its outer bottom edge and tip it away from the figure (onto the lawn), dust at landing.
 - Canvas text signs with a round badge need `transparent: true` or the corners show black.
 - Narrow portrait frame: a camera can tilt from the figure up to a far target (5th floor) within one shot instead of framing both.
+
+## Kraftwerk
+- Lying in bed: rotate the figure `-PI/2 + 0.06` around x (feet at the origin, head towards the headboard, face up; the small tilt lifts the head onto the pillow) and set y explicitly (`BED_TOP + 0.2` with a 5 cm duvet and 7 cm pillow). Hide the contact shadow. A tall box "blanket" over the body reads as a block: let him lie on the duvet instead.
+- Two-handed lever: hands via `reachArm` to both ends of the handle every frame; keep the lever travel short enough that the handle stays in front of the chest (otherwise the hands vanish behind the body); turn the figure ~55° towards the camera so the face shows.
+- Narrow portrait: aim the camera at the figure first, the background (towers, building) only has to peek in.
+- `box(..., parent)` always needs its parent argument; without it the build throws and every frame renders blank.
+- Darkness: drop hemi to ~0.07 and key to ~0.18 with a blue moon colour; emissive windows then glow nicely.

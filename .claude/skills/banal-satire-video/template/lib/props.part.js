@@ -225,3 +225,114 @@
     };
     return list;
   }
+
+  // ---------------- set dressing (graphics roadmap #1): small details so no wall or floor is empty ----------------
+  // potted plant on the floor
+  function propPlant(parent, x, z, s) {
+    const g = new THREE.Group();
+    g.position.set(x || 0, 0, z || 0);
+    g.scale.setScalar(s || 1);
+    (parent || scene).add(g);
+    cyl(0.2, 0.15, 0.36, 8, 0xa45a3a, 0, 0.18, 0, g);
+    cyl(0.19, 0.19, 0.02, 8, 0x5a3a24, 0, 0.35, 0, g);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      const leaf = box(0.09, 0.55, 0.03, i % 2 ? 0x3f9a45 : 0x5aa84e, Math.cos(a) * 0.1, 0.6, Math.sin(a) * 0.1, g);
+      leaf.rotation.set(Math.sin(a) * 0.5, -a, Math.cos(a) * -0.5);
+    }
+    return g;
+  }
+  // framed picture hanging on a wall (wall face at z, picture faces +z). kind: 0 landscape, 1 sun, 2 abstract
+  function propFrame(parent, x, y, z, w, h, kind, ry) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.y = ry || 0;
+    (parent || scene).add(g);
+    box(w + 0.08, h + 0.08, 0.04, 0x3a2a1e, 0, 0, 0.02, g);
+    const tex = propTextTex(256, 256 * (h / w), (c) => {
+      const H = 256 * (h / w);
+      c.fillStyle = ["#bfe4fb", "#ffe9b0", "#f4efe6"][kind % 3];
+      c.fillRect(0, 0, 256, H);
+      if (kind % 3 === 0) {
+        c.fillStyle = "#6fae5a";
+        c.beginPath(); c.moveTo(0, H); c.lineTo(80, H * 0.45); c.lineTo(150, H * 0.7); c.lineTo(210, H * 0.35); c.lineTo(256, H * 0.6); c.lineTo(256, H); c.fill();
+      } else if (kind % 3 === 1) {
+        c.fillStyle = "#f7934c"; c.beginPath(); c.arc(128, H * 0.45, 60, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#2a9d8f"; c.fillRect(0, H * 0.75, 256, H * 0.25);
+      } else {
+        c.fillStyle = "#e05a4f"; c.fillRect(30, 30, 90, 90);
+        c.fillStyle = "#2b5fb8"; c.beginPath(); c.arc(170, H - 70, 50, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#f2c14e"; c.fillRect(140, 40, 70, 30);
+      }
+    });
+    propSign(w, h, tex, 0, 0, 0.045, g);
+    return g;
+  }
+  // wall clock (faces +z), hands at a fixed time or animated with clock.userData.set(h, m)
+  function propClock(parent, x, y, z, r) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    (parent || scene).add(g);
+    r = r || 0.22;
+    cyl(r, r, 0.05, 20, 0x333333, 0, 0, 0.025, g, Math.PI / 2, 0, 0);
+    cyl(r * 0.9, r * 0.9, 0.01, 20, 0xfdfbf5, 0, 0, 0.055, g, Math.PI / 2, 0, 0);
+    const hh = box(0.02, r * 0.5, 0.01, 0x222222, 0, 0, 0.065, g);
+    const mm = box(0.014, r * 0.75, 0.01, 0x222222, 0, 0, 0.07, g);
+    g.userData.set = (h, m) => {
+      const ah = -((h % 12) + m / 60) / 12 * Math.PI * 2, am = -(m / 60) * Math.PI * 2;
+      hh.rotation.z = ah; hh.position.set(-Math.sin(ah) * r * 0.25, Math.cos(ah) * r * 0.25, 0.065);
+      mm.rotation.z = am; mm.position.set(-Math.sin(am) * r * 0.37, Math.cos(am) * r * 0.37, 0.07);
+    };
+    g.userData.set(10, 10);
+    return g;
+  }
+  // rug on the floor
+  function propRug(parent, x, z, w, d, col, border) {
+    box(w, 0.015, d, col || 0xc96f5a, x, 0.008, z, parent);
+    box(w - 0.2, 0.017, d - 0.2, border || 0xe8c9a0, x, 0.009, z, parent);
+    return box(w - 0.35, 0.019, d - 0.35, col || 0xc96f5a, x, 0.01, z, parent);
+  }
+  // bookshelf against a wall (back to -z), books in random colours
+  function propShelf(parent, x, z, ry) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = ry || 0;
+    (parent || scene).add(g);
+    const wood = mat(0x9a6b45);
+    box(1.0, 1.6, 0.04, wood, 0, 0.8, -0.16, g);
+    for (const sx of [-0.48, 0.48]) box(0.04, 1.6, 0.34, wood, sx, 0.8, 0, g);
+    for (let r = 0; r < 4; r++) box(1.0, 0.04, 0.34, wood, 0, 0.02 + r * 0.52, 0, g);
+    const bcols = [0xe05a4f, 0x2b5fb8, 0xf2c14e, 0x4caf50, 0x8a5fb0, 0xf4f1ea, 0x2a9d8f];
+    for (let r = 0; r < 3; r++) {
+      let bx = -0.42;
+      for (let i = 0; bx < 0.38; i++) {
+        const bw = 0.05 + hash(r * 20 + i) * 0.05, bh = 0.3 + hash(r * 20 + i + 7) * 0.14;
+        box(bw, bh, 0.24, bcols[(r * 3 + i) % 7], bx + bw / 2, 0.04 + r * 0.52 + bh / 2, 0, g);
+        bx += bw + 0.008;
+      }
+    }
+    return g;
+  }
+  // floor lamp; lamp.userData.on(k) makes the shade glow
+  function propFloorLamp(parent, x, z) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    (parent || scene).add(g);
+    cyl(0.18, 0.2, 0.03, 12, 0x333333, 0, 0.015, 0, g);
+    cyl(0.02, 0.02, 1.5, 6, 0x333333, 0, 0.77, 0, g);
+    const shadeM = new THREE.MeshStandardMaterial({ color: 0xfff0cc, emissive: 0xffd08a, emissiveIntensity: 0, side: THREE.DoubleSide, flatShading: true });
+    add(new THREE.CylinderGeometry(0.14, 0.24, 0.3, 12, 1, true), shadeM, 0, 1.6, 0, g);
+    g.userData.on = (k) => (shadeM.emissiveIntensity = k);
+    return g;
+  }
+  // nightstand; returns {g, top} (top = y of the surface)
+  function propNightstand(parent, x, z) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    (parent || scene).add(g);
+    box(0.5, 0.5, 0.4, 0xb08458, 0, 0.25, 0, g);
+    box(0.44, 0.18, 0.02, 0xa0764c, 0, 0.32, 0.205, g);
+    box(0.08, 0.02, 0.03, 0xd9b26a, 0, 0.32, 0.22, g);
+    box(0.52, 0.03, 0.42, 0x9a6b45, 0, 0.515, 0, g);
+    return { g, top: 0.53 };
+  }

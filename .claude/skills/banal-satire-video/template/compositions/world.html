@@ -17,7 +17,8 @@
   </div>
   <script>
     // Shot boundaries in seconds (voice starts at 0.2). Take them from align.json:
-    // s2 = first word of "solltest…", s3 = "und nicht…", s4 = "Denn…", s5 = the last clause.
+    // paste the line printed by new_video.sh / plan_shots.py:
+    // s2 = "wenn…", s3 = the imperative ("…einfach…"), s4 = "Denn…", s5 = the last clause.
     window.__kShots = { s2: 1.4, s3: 3.0, s4: 4.6, s5: 7.2 };
   </script>
   <script src="lib/three.min.js"></script>
@@ -131,11 +132,11 @@
         hero.position.set(0, 0, -1.0);
 
         if (t < S.s2) {
-          setExpr(hero, "chatter", t); // 1: the problem
+          setExpr(hero, "smug", t); // 1: the absurd overkill  ⚠️ ("Wusstest du …")
         } else if (t < S.s3) {
-          setExpr(hero, "neutral", t); // 2: the normal fix  ✅
+          setExpr(hero, "chatter", t); // 2: the problem ("wenn …?")
         } else if (t < S.s4) {
-          setExpr(hero, "smug", t); // 3: the absurd overkill  ⚠️
+          setExpr(hero, "neutral", t); // 3: the normal fix  ✅
         } else if (t < S.s5) {
           setExpr(hero, "frozen", t); // 4: the consequence
         } else {
