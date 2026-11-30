@@ -385,75 +385,76 @@
       ring.position.z = 0.002;
       P.mTeeth.add(ring);
     }
-    // hair (user reference image): short sides and back, a full quiff on top made of big tapered clumps that
-    // sweep up from the forehead and over to the side, side part on the character's right.
+    // hair (user, final): the original faceted low-poly style but FINER – more, smaller angular blocks, flat shaded,
+    // fitted to the narrower head and a bit lower than before
     {
-      const hairCol2 = hairCol || 0x6e3a1e;
-      const hM = new THREE.MeshStandardMaterial({ color: hairCol2, roughness: 0.55, envMapIntensity: 0.4 });
-      P.hairM = hM;
-      P.hairBase = new THREE.Color(hairCol2);
+      const hairFlat = mat(hairCol || 0x5a3420);
+      P.hairM = hairFlat;
+      const tufts = [
+        [0, 0.33, -0.02, 0.2],
+        [-0.12, 0.3, 0.06, 0.13],
+        [0.12, 0.31, 0.05, 0.14],
+        [0.04, 0.28, 0.15, 0.12],
+        [-0.08, 0.27, 0.16, 0.11],
+        [-0.2, 0.2, -0.04, 0.12],
+        [0.2, 0.2, -0.04, 0.12],
+        [0, 0.22, -0.18, 0.17],
+        [-0.14, 0.12, -0.15, 0.12],
+        [0.14, 0.12, -0.15, 0.12],
+        [0, 0.08, -0.2, 0.13], // fills the back of the skull
+        [-0.09, 0.2, -0.2, 0.12],
+        [0.09, 0.2, -0.2, 0.12],
+      ];
+      // finer but still angular: every big tuft becomes 3–4 smaller faceted blocks around the same spot
       P.hair = [];
-      const C = new THREE.Vector3(0, 0.12, 0);
-      // short sides and back: a smooth cap along the hairline (above the ears, down to the nape)
-      const hl = (nz) => (nz > 0 ? 0.2 + 0.5 * nz : 0.2 + 0.72 * nz);
-      const sg = new THREE.SphereGeometry(1, 128, 96).toNonIndexed();
-      const sp = sg.attributes.position, keep = [], v = new THREE.Vector3();
-      for (let i = 0; i < sp.count; i += 3) {
-        let cy = 0, cz = 0;
-        for (let k = 0; k < 3; k++) { cy += sp.getY(i + k) / 3; cz += sp.getZ(i + k) / 3; }
-        if (cy <= hl(cz)) continue;
-        for (let k = 0; k < 3; k++) {
-          v.set(sp.getX(i + k), sp.getY(i + k), sp.getZ(i + k));
-          const q = HEAD(v.x, v.y, v.z).multiplyScalar(1.05);
-          keep.push(q.x, q.y, q.z);
+      tufts.forEach(([x, y, z, r], i) => {
+        const cx = x * 0.85, cy = y - 0.02 + (z > 0.1 ? 0.035 : 0), cz = z;
+        const parts = r > 0.14 ? 4 : 3;
+        for (let k = 0; k < parts; k++) {
+          const a = (k / parts) * Math.PI * 2 + hash(i * 7 + k) * 0.8;
+          const off = r * 0.42;
+          const out = new THREE.Vector3(cx, cy - 0.12, cz).normalize(); // push slightly outwards from the head centre
+          const d = dode(r * (0.6 + hash(i * 5 + k) * 0.12), hairFlat,
+            cx + Math.cos(a) * off * 0.9 + out.x * 0.02,
+            cy + Math.sin(a) * off * 0.55 + out.y * 0.02,
+            cz + Math.sin(a + 1.3) * off * 0.6 + out.z * 0.02, head);
+          d.rotation.set(hash(i * 3 + k) * 3, hash(i * 3 + k + 4) * 3, hash(k + i) * 2);
+          P.hair.push(d);
         }
-      }
-      const capGeo = new THREE.BufferGeometry();
-      capGeo.setAttribute("position", new THREE.Float32BufferAttribute(keep, 3));
-      capGeo.computeVertexNormals();
-      P.hair.push(add(capGeo, hM, C.x, C.y, C.z, head));
-      // one hair clump: a smooth teardrop (round base, pointed tip) along local +y, wide in x, thin in z
-      const drop = (() => {
-        const prof = [];
-        for (let i = 0; i <= 16; i++) {
-          const t = i / 16;
-          prof.push(new THREE.Vector2(Math.max(0.0005, Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.6) * 0.5), 0.7) * Math.pow(1 - t, 0.9)), t));
-        }
-        return new THREE.LatheGeometry(prof, 16);
-      })();
-      const clump = (base, dir, len, wide, thick, roll) => {
-        const m = new THREE.Mesh(drop, hM);
-        m.castShadow = true;
-        m.position.copy(base);
-        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-        m.rotateY(roll || 0);
-        m.scale.set(wide, len, thick);
-        head.add(m);
-        P.hair.push(m);
-        return m;
-      };
-      const S = (nx, ny, nz, lift) => HEAD(nx, ny, nz).multiplyScalar(1 + (lift || 0.0)).add(C);
-      const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-      const S2 = (nx, ny, nz, lift) => { const d = V3(nx, ny, nz).normalize(); return HEAD(d.x, d.y, d.z).multiplyScalar(1 + (lift || 0)).add(C); };
-      // the quiff: across the whole forehead, higher on the side away from the part, swept over to that side
-      [[-0.62, 0.15, 0.12], [-0.25, 0.21, 0.145], [0.12, 0.25, 0.155], [0.48, 0.24, 0.145], [0.8, 0.18, 0.12]].forEach(([nx, len, w]) => {
-        const b0 = S2(nx, 0.75, 0.85, -0.03);
-        const d = V3(0.25 + nx * 0.15, 1, -0.6);
-        clump(b0, d, len, w, w * 0.55, 0);
-        const tip = b0.clone().add(d.clone().normalize().multiplyScalar(len * 0.75));
-        clump(tip, V3(0.55, 0.3, -0.9), len * 0.6, w * 0.8, w * 0.42, 0);
       });
-      // crown and back: wide clumps lying back and to the side over the head
-      for (const [ny, nz, len, w, dir] of [[0.85, 0.35, 0.22, 0.14, V3(0.35, 0.3, -1)], [0.95, -0.15, 0.2, 0.14, V3(0.3, -0.15, -1)], [0.6, -0.75, 0.16, 0.13, V3(0.2, -1, -0.45)]]) {
-        for (const nx of [-0.55, -0.15, 0.25, 0.65]) {
-          const b0 = S2(nx, ny, nz, -0.03);
-          clump(b0, dir.clone().add(V3(nx * 0.2, 0, 0)), len, w, w * 0.45, 0); // back rows lie down along the skull
+      // a faceted hair base under the tufts (no scalp shows through), cut along the hairline
+      {
+        const hl = (nz) => (nz > 0 ? 0.22 + 0.48 * nz : 0.22 + 0.6 * nz);
+        const sg = new THREE.IcosahedronGeometry(1, 2).toNonIndexed();
+        const sp = sg.attributes.position, keep = [], v = new THREE.Vector3();
+        for (let i = 0; i < sp.count; i += 3) {
+          let cy = 0, cz = 0;
+          for (let k = 0; k < 3; k++) { v.fromBufferAttribute(sp, i + k).normalize(); cy += v.y / 3; cz += v.z / 3; }
+          if (cy <= hl(cz)) continue;
+          for (let k = 0; k < 3; k++) {
+            v.fromBufferAttribute(sp, i + k).normalize();
+            const q = HEAD(v.x, v.y, v.z).multiplyScalar(1.06);
+            keep.push(q.x, q.y, q.z);
+          }
         }
+        const bg = new THREE.BufferGeometry();
+        bg.setAttribute("position", new THREE.Float32BufferAttribute(keep, 3));
+        bg.computeVertexNormals();
+        add(bg, hairFlat, 0, 0.12, 0, head);
       }
-      // side part: a short line of skin on the character's right
-      const partPts = [];
-      for (let i = 0; i <= 8; i++) partPts.push(S2(-0.62, 0.8 - i * 0.02, 0.55 - i * 0.12, 0.05));
-      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(partPts), 16, 0.005, 5, false), smooth(0xc99272, 0.7), 0, 0, 0, head);
+      // extra, slightly smaller blocks that fill the gaps between the big tufts
+      const fill = [
+        [0.6, 0.55, 0.35], [-0.6, 0.55, 0.35], [0.85, 0.35, -0.2], [-0.85, 0.35, -0.2],
+        [0.5, 0.75, -0.45], [-0.5, 0.75, -0.45], [0.0, 0.85, 0.35], [0.35, 0.9, 0.0],
+        [-0.35, 0.9, 0.0], [0.55, 0.2, -0.7], [-0.55, 0.2, -0.7], [0.0, 0.45, -0.88],
+      ];
+      fill.forEach(([nx, ny, nz], i) => {
+        const dir = new THREE.Vector3(nx, ny, nz).normalize();
+        const p = HEAD(dir.x, dir.y, dir.z).multiplyScalar(1.08);
+        const d = dode(0.06 + hash(i + 20) * 0.025, hairFlat, p.x, p.y + 0.12, p.z, head);
+        d.rotation.set(hash(i + 30) * 3, hash(i + 31) * 3, 0);
+        P.hair.push(d);
+      });
     }
     if (jacketMode) {
       // beanie
