@@ -5,6 +5,7 @@ add to it after every video (see "Keep improving this skill" in SKILL.md).
 Newest entries at the bottom. Each entry: what went wrong or what the user asked for → the rule or fix.
 
 ## User preferences
+- Hair style: the original chunky, faceted low-poly tufts. Do not replace them with smooth or spiky strands.
 - No more „…, [X] hingegen nicht.“ endings (worn out). End with a concrete payoff, twist or callback, different from the previous video.
 - The voice is final: keep the cloned narrator exactly as it is. Improve captions, graphics, detail and visual storytelling instead, a bit with every video (see graphics-roadmap.md).
 - The user picks the idea from the 5–6 suggestions; the skill should make the generation faster and the result higher quality.
@@ -92,4 +93,4 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - `HEAD(nx, ny, nz)` in makeChar maps a unit direction to the head surface: oval (x 0.8, y 1.12), back of the skull, forehead sloping back, temples, cheekbones, jaw angle at ny ≈ -0.5, defined chin. Exposed as `P.headSurface`; the hair cap is built from the same function, so hair always fits the head.
 - Features moved onto the narrower face: eyes ±0.083 at z 0.218 (smaller), ears ±0.2, brows ±0.085.
 - Hair: cap = sphere triangles above a hairline (`0.1 + 0.52·nz` in front, `0.68·nz` at the back down to the nape) pushed 4.5 % outside the head; long narrow capsule strands laid along the scalp with a basis (side, comb, normal); side part at nx = -0.32 kept clear and drawn as a thin skin line; the big side combed across and up (tips lift at the front). Big blobs and tilted caps looked like a helmet or left the back bald.
-- Hair update: the user prefers JAGGED hair ("zackig, das wäre cooler"): flat 6-sided cones with the base on the scalp, tips along the comb direction; tips stand up only at the front of the big side (swept diagonally up), lie close at the sides and are combed down at the back. Fully standing spikes everywhere looked like a hedgehog.
+- Hair, FINAL: "zackig" meant the ORIGINAL faceted low-poly tufts (flat-shaded dodecahedrons) from the first videos – the user disliked both the smooth strands and the spiky cones ("sieht scheiße aus"). Keep the original tufts (x × 0.85 for the narrower head, front tufts slightly higher, 3 extra tufts fill the back). Rejected attempt: flat 6-sided cones with the base on the scalp, tips along the comb direction; tips stand up only at the front of the big side (swept diagonally up), lie close at the sides and are combed down at the back. Fully standing spikes everywhere looked like a hedgehog.

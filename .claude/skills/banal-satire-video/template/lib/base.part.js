@@ -385,68 +385,31 @@
       ring.position.z = 0.002;
       P.mTeeth.add(ring);
     }
-    // hair: close cap along a real hairline + flat strand clumps. Side part on the left; the big side is
-    // combed across and diagonally UP at the front (a soft side-swept quiff); the small side lies down.
+    // hair: the ORIGINAL chunky, faceted low-poly tufts (user: "zackig wie ganz am Anfang"), flat shaded,
+    // fitted to the narrower head and a bit lower than before
     {
-      const C = new THREE.Vector3(0, 0.12, 0);
-      const hairline = (nz) => (nz > 0 ? 0.1 + 0.52 * nz : 0.1 + 0.68 * nz); // down to the nape at the back
-      const PART = -0.32; // part line at nx = PART (character's left)
-      const capPt = (n, lift) => HEAD(n.x, n.y, n.z).multiplyScalar(1 + (lift || 0)).add(C);
-      const sg = new THREE.SphereGeometry(1, 96, 64).toNonIndexed();
-      const sp = sg.attributes.position, keep = [], v = new THREE.Vector3();
-      for (let i = 0; i < sp.count; i += 3) {
-        let cy = 0, cz = 0;
-        for (let k = 0; k < 3; k++) { cy += sp.getY(i + k) / 3; cz += sp.getZ(i + k) / 3; }
-        if (cy <= hairline(cz)) continue;
-        for (let k = 0; k < 3; k++) {
-          v.set(sp.getX(i + k), sp.getY(i + k), sp.getZ(i + k));
-          const q = HEAD(v.x, v.y, v.z).multiplyScalar(1.045);
-          keep.push(q.x, q.y, q.z);
-        }
-      }
-      const capGeo = new THREE.BufferGeometry();
-      capGeo.setAttribute("position", new THREE.Float32BufferAttribute(keep, 3));
-      capGeo.computeVertexNormals();
-      add(capGeo, hairM, C.x, C.y, C.z, head);
-      // the part: a thin skin line from the hairline back to the crown
-      const partPts = [];
-      for (let i = 0; i <= 10; i++) {
-        const nz = 0.75 - i * 0.12, nx = PART * (1 - i * 0.05);
-        const ny = Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
-        partPts.push(capPt(new THREE.Vector3(nx, ny, nz), 0.05));
-      }
-      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(partPts), 20, 0.006, 5, false), smooth(0xc99272, 0.7), 0, 0, 0, head);
-      // spiky strands: flat cones with the base on the scalp and the tip pointing along the comb direction
-      const strandGeo = new THREE.ConeGeometry(0.04, 0.15, 6);
-      strandGeo.translate(0, 0.065, 0);
-      P.hair = [];
-      let n = 0;
-      for (let ring = 0; ring < 8; ring++) {
-        const lat = 0.08 + ring * 0.24;
-        const count = 8 + ring * 4;
-        for (let j = 0; j < count; j++) {
-          const lon = (j / count) * Math.PI * 2 + ring * 0.45;
-          const nrm = new THREE.Vector3(Math.sin(lon) * Math.sin(lat), Math.cos(lat), Math.cos(lon) * Math.sin(lat));
-          if (nrm.y < hairline(nrm.z) + 0.1) continue;
-          if (Math.abs(nrm.x - PART) < 0.1 && nrm.y > 0.25 && nrm.z > -0.4) continue; // keep the part clear
-          const big = nrm.x > PART; // the side that is combed across
-          const front = Math.max(0, nrm.z) * Math.max(0, nrm.y);
-          const back = Math.max(0, -nrm.z);
-          const comb = (big ? new THREE.Vector3(0.85, 0.35 + 0.6 * front, 0.45) : new THREE.Vector3(-0.9, -0.5, 0.2)).lerp(new THREE.Vector3(0, -1, -0.3), back * 0.8).normalize(); // back: combed down
-          const tan = comb.clone().sub(nrm.clone().multiplyScalar(comb.dot(nrm))).normalize();
-          const side = new THREE.Vector3().crossVectors(tan, nrm).normalize();
-          const st = new THREE.Mesh(strandGeo, hairM);
-          st.castShadow = true;
-          st.position.copy(capPt(nrm, 0.035 + (big ? 0.03 * front : 0)));
-          st.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, tan, nrm));
-          const top = Math.max(0, nrm.y);
-          st.rotateX(0.08 + 0.12 * top + (big ? 0.42 * front : 0) + hash(n + 9) * 0.06); // tips lie close at sides/back, stand up at the front
-          st.scale.set(1.0 + hash(n) * 0.3, (big ? 0.8 + 0.7 * front : 0.6) * (1 - 0.3 * back) + hash(n + 3) * 0.25, 0.5);
-          head.add(st);
-          P.hair.push(st);
-          n++;
-        }
-      }
+      const hairFlat = mat(hairCol || 0x5a3420);
+      P.hairM = hairFlat;
+      const tufts = [
+        [0, 0.33, -0.02, 0.2],
+        [-0.12, 0.3, 0.06, 0.13],
+        [0.12, 0.31, 0.05, 0.14],
+        [0.04, 0.28, 0.15, 0.12],
+        [-0.08, 0.27, 0.16, 0.11],
+        [-0.2, 0.2, -0.04, 0.12],
+        [0.2, 0.2, -0.04, 0.12],
+        [0, 0.22, -0.18, 0.17],
+        [-0.14, 0.12, -0.15, 0.12],
+        [0.14, 0.12, -0.15, 0.12],
+        [0, 0.08, -0.2, 0.13], // fills the back of the skull
+        [-0.09, 0.2, -0.2, 0.12],
+        [0.09, 0.2, -0.2, 0.12],
+      ];
+      P.hair = tufts.map(([x, y, z, r], i) => {
+        const d = dode(r, hairFlat, x * 0.85, y - 0.02 + (z > 0.1 ? 0.035 : 0), z, head); // front tufts a bit higher: brows stay visible
+        d.rotation.set(hash(i) * 3, hash(i + 4) * 3, 0);
+        return d;
+      });
     }
     if (jacketMode) {
       // beanie
