@@ -5,6 +5,8 @@ add to it after every video (see "Keep improving this skill" in SKILL.md).
 Newest entries at the bottom. Each entry: what went wrong or what the user asked for → the rule or fix.
 
 ## User preferences
+- The voice is final: keep the cloned narrator exactly as it is. Improve captions, graphics, detail and visual storytelling instead, a bit with every video (see graphics-roadmap.md).
+- The user picks the idea from the 5–6 suggestions; the skill should make the generation faster and the result higher quality.
 - Always answer the user in German: chat messages, status updates, questions and summaries.
 - Ideas: banal everyday problem + a completely over-the-top, unrealistic fix (tear the wall down instead of ringing, book a flight to reach the 5th floor). Not clever life advice, not random nonsense; it should feel "krass übertrieben, aber cool".
 - Exaggerate the visual payoff (the whole wall explodes, not a small hole).

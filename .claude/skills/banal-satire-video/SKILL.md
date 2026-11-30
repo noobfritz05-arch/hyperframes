@@ -33,26 +33,31 @@ Five shots, one per clause. The hook shows the absurd image first, so the first 
 ## Work loop
 
 `SK=.claude/skills/banal-satire-video` (paths below are relative to it). The CLI is `npx hyperframes` (or a global `hyperframes`).
+Before starting, read `references/learnings.md` and `references/graphics-roadmap.md`.
 
-1. **Project**: `cp -r $SK/template <project>`; write your own rooms and props into `<project>/lib/sets.part.js`.
-2. **Voice, one take** (never line by line, or it sounds like different speakers):
-   - once per machine: `$SK/scripts/setup_voice_env.sh <venv>` (CPU torch + qwen-tts; Voicebox repo at `/home/user/voicebox`, override with `VOICEBOX_DIR`)
-   - `<venv>/bin/python $SK/scripts/clone_voice.py <dir>/all.wav "<sentence>"` (≈1 min per line on CPU)
-   - `$SK/scripts/prep_voice.sh <dir> "<sentence>"` → `all_t.wav`, `align.json` (word start/end, `|` = pause)
-   - read the transcript back; if a word is misheard, rephrase that word and regenerate the whole take
-   - copy `all_t.wav` to `<project>/assets/audio/voice.wav`
-3. **Timing**: voice starts at 0.2 s. Shot cuts (`window.__kShots` in `compositions/world.html`) sit on the first word of each clause + 0.2 (s2 = „wenn“, s3 = the imperative, s4 = „Denn“, s5 = the last clause). Put a big beat (impact, flash) on the stressed word.
-4. **Scenes**: write `lib/sets.part.js` (rooms and props, each set at its own x offset: 0, 30, 60 …), then
-   `cat lib/base.part.js lib/sets.part.js > lib/build.js`, and the five shots in `compositions/world.html`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
+1. **Idea**: give the user 5–6 ideas (line + one sentence of what is seen), recommend two; the user picks. Never start a video on an idea they have not picked.
+2. **Project + voice + captions in one command** (once per machine first: `$SK/scripts/setup_voice_env.sh <venv>`):
+   `VENV=<venv> $SK/scripts/new_video.sh <project> "<Wusstest du, dass …? … . Denn …, … hingegen …>"`
+   It copies the template, speaks the sentence in the cloned voice (one take), aligns the words, drafts `hud_cfg.json`, applies the captions and prints `window.__kShots`.
+   Read the printed alignment: every `|` (pause) must sit after a comma or period; if a word is misheard, rephrase that word and run again.
+3. **Timing**: paste the printed `window.__kShots` into `compositions/world.html`. Add one big SFX (impact, glitch) on the stressed word of shot 1 and shot 4 in `hud_cfg.json`, then `python3 $SK/scripts/make_hud.py <project> <project>/voice/align.json <project>/hud_cfg.json`.
+4. **Scenes**: write `lib/sets.part.js` (each set at its own x offset: 0, 30, 60, 90) from the prop library first (`lib/props.part.js`: `propPlane`, `propTruck`, `propPalm`, `propTree`, `propSash`, `propStairs`, `propCrowd`, `propPhone`, `propSuitcase`, `propWateringCan`, `propCarton`, `propFlower`, `propPuffs`, `propSign`/`propLabel`/`propTextTex`), then build:
+   `cat lib/base.part.js lib/props.part.js lib/sets.part.js > lib/build.js`
+   Write the five shots in `compositions/world.html`. Copy patterns from the worked examples (each has `sets.part.js`, `world.html`, `hud_cfg.json`, `text.txt`):
    - `examples/akku`: phone in hand, kneeling, sparks, electrocution, charring
    - `examples/nachbar`: sledgehammer held with both hands, exploding brick wall, doorbell press, shower, door
    - `examples/umzug`: carrying a box on a sidewalk, moving truck, items flying into a basket, unrolling invoice, broom; `remap()` for hook order
    - `examples/feuerwehr`: watering can pour, phone at the ear (`reachArm`), fire truck with water cannon, growing water jet, flood, things washing away
    - `examples/hauswand`: front wall tipping out, window opened by its handle, sweating, crowd with phones, character in underwear
    - `examples/flug`: airport departure board, boarding pass + suitcase held, tall building with camera tilt, walking up stairs, beach with a passing plane
-5. **Captions + sound**: edit `<project>/hud_cfg.json` (`red`: indices of the "wrong" key words in `align.json`; icon windows; `dur`; `black` = dur − 0.25; SFX `[name, start, volume]` from `assets/audio/`), then `python3 $SK/scripts/make_hud.py <project> <dir>/align.json <project>/hud_cfg.json`.
-6. **Check**: `npx hyperframes lint`, then `npx hyperframes snapshot --at <one time per shot> --no-end` and look at every still. Fix, re-snapshot.
-7. **Render** in the background (software GL, ≈7–14 min): `npx hyperframes render -o <out>.mp4`. Look at a contact sheet of the result before sending it.
+   (Older examples define their own helpers; new sets use the `prop*` library.)
+5. **Graphics upgrade**: take the top item of "Next" in `references/graphics-roadmap.md`, build it into the shared code (template base/props/compositions) and use it in this video. Every video must look at least a little better than the last.
+6. **Check**: `npx hyperframes lint`, then `npx hyperframes snapshot --at <one time per shot, plus mid-action moments> --no-end` and look at every still: full figure and face in frame, nothing inside anything, key prop readable. Fix, re-snapshot.
+7. **Render** in the background, one render at a time (software GL, ≈10–14 min): `npx hyperframes render -o <out>.mp4`. Look at a contact sheet of the result before sending it.
+
+## Voice (locked)
+
+The narrator voice is finished: always the cloned voice from `assets/voice/` via `clone_voice.py` (Qwen3-TTS 1.7B, seed 7), one take per video. Do not change the reference, model, seed or speaking style, and do not try other voices, unless the user asks. Improve the captions around the voice instead (timing via `align.py`, look via the roadmap).
 
 ## Physical correctness (the user checks this)
 
@@ -73,8 +78,9 @@ The user's prompt sheet `references/video-prompts.md` lists the usual asks: capt
 
 ## Keep improving this skill (always)
 
-The user wants this skill to get better with every video. Before starting, read `references/learnings.md`. After a video is delivered (and after every correction the user asks for):
+The user wants this skill to get better with every video: graphics a bit nicer each time (more detail, richer sets, clearer visual storytelling) and the making faster. Before starting, read `references/learnings.md` and `references/graphics-roadmap.md`. After a video is delivered (and after every correction the user asks for):
 1. Add what was learned to `references/learnings.md`: the problem, and the rule or fix that solved it. New user preferences go under "User preferences".
 2. If a fix is reusable, put it into the code too: a helper in `template/compositions/world.html` or `template/lib/base.part.js`, a script in `scripts/`, or a new worked example under `examples/<name>/` (its build file, `world.html`, `hud_cfg.json`).
-3. Update this SKILL.md when the work loop or a rule changed.
-4. Commit only the skill folder (`.claude/skills/banal-satire-video/`) with a `docs:`/`feat:` message and push it to the session's development branch; say in one line what was improved. Never push to `main` directly; a pull request carries it there.
+3. Move the graphics upgrade you shipped to "Done" in `references/graphics-roadmap.md`; add new upgrade ideas to "Next". Props you modelled for this video that could appear again go into `template/lib/props.part.js` as a `prop*` factory.
+4. Update this SKILL.md when the work loop or a rule changed.
+5. Commit only the skill folder (`.claude/skills/banal-satire-video/`) with a `docs:`/`feat:` message and push it to the session's development branch; say in one line what was improved. Never push to `main` directly; a pull request carries it there.
