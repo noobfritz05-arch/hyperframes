@@ -40,7 +40,7 @@ case "${1:-}" in
     for attempt in 1 2 3 4; do
       retry git fetch -q origin main
       TMP="$(mktemp -d)"
-      git worktree add -q --detach "$TMP" origin/main
+      GIT_LFS_SKIP_SMUDGE=1 git worktree add -q --detach "$TMP" origin/main 2>/dev/null
       rm -rf "$TMP/$DIR"
       mkdir -p "$TMP/$(dirname "$DIR")"
       git archive HEAD "$DIR" | tar -x -C "$TMP"
