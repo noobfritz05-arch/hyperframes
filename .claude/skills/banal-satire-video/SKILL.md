@@ -1,6 +1,6 @@
 ---
 name: banal-satire-video
-description: Make a short German low-poly 3D satire video (gripping TikTok hook with an absurd overkill, everyday problem, „… einfach …“, „Denn …“ and a concrete payoff ending) with the cloned narrator voice (Voicebox), word-synced captions and physically clean 3D scenes (HyperFrames + Three.js). Use when the user asks for "so ein banales Video", a new idea in this format, or says "benutze den Satire-Skill" / "banal-satire-video". Also for ideas and fixes on these videos.
+description: ONLY when the user explicitly asks for this skill by name – e.g. "/banal-satire-video", "benutze den Satire-Skill", "mit dem Satire-Skill", "banal-satire-video". Then: make a short German low-poly 3D TikTok video (satire or story) with the cloned narrator voice, word-synced captions and the house character. Do NOT use it for any other video, animation or TikTok request, even similar ones; without an explicit mention, use the normal tools.
 metadata:
   internal: true
 ---

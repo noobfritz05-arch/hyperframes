@@ -5,6 +5,7 @@ add to it after every video (see "Keep improving this skill" in SKILL.md).
 Newest entries at the bottom. Each entry: what went wrong or what the user asked for → the rule or fix.
 
 ## User preferences
+- The skill is used ONLY when the user names it explicitly (/banal-satire-video, „Satire-Skill“). Its description says so; do not trigger it for other video requests.
 - No announced open loops: never „Warte aufs Ende“, „Bleib bis zum Ende“ or similar in the text. The tension comes from a question hook, a tracked thing, a cliffhanger cut and a late callback.
 - The skill must update itself everywhere and keep improving: `sync_skill.sh pull` before work, `sync_skill.sh publish` after every improvement. The user allowed pushing the skill folder (only it) straight to `main`.
 - Hair style (FINAL, user): the original faceted low-poly tufts, but FINER – every big tuft split into 3–4 smaller flat-shaded dodecahedrons, plus the faceted base layer and small fill tufts. Angular, not smooth, not spiky, not a quiff.
