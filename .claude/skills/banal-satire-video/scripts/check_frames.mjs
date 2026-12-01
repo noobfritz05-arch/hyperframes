@@ -3,7 +3,7 @@
 //
 // Loads compositions/world.html headless (Playwright + software WebGL), seeks through the video
 // and reports, per moment:
-//   CUT      the figure (sides or head) or a focus object is cut off by the frame edge
+//   CUT      the figure (sides or head; in a close-up only the head) or a focus object is cut off by the frame edge
 //   FEET     only the feet are cut off and it is not a deliberate close-up
 //   HIDDEN   something stands between the camera and the face
 //   ICON     the ✅/⚠️ badge (top right) sits on the face
@@ -101,8 +101,12 @@ for (let t = 0.05; t < dur; t += step) {
     const cut = (b, m) => b.behind || b.x0 < -1 + m || b.x1 > 1 - m || b.y0 < -1 + m || b.y1 > 1 - m;
     if (hero && hero.visible) {
       const b = project(hero);
-      if (b && (b.behind || b.x0 < -1 || b.x1 > 1 || b.y1 > 1)) issues.push(["CUT", "figure cut off at the side or the top of the head"]);
-      else if (b && b.y0 < -1 && b.y1 - b.y0 < 2.2) issues.push(["FEET", "feet cut off (go wider, or closer for a real close-up)"]);
+      const closeUp = b && b.y1 - b.y0 >= 2.2; // a deliberate close-up: only the head has to be in frame
+      if (closeUp) {
+        const hb = project(hero.userData.head);
+        if (hb && (hb.behind || hb.x0 < -1 || hb.x1 > 1 || hb.y1 > 1 || hb.y0 < -1)) issues.push(["CUT", "close-up: the head is cut off"]);
+      } else if (b && (b.behind || b.x0 < -1 || b.x1 > 1 || b.y1 > 1)) issues.push(["CUT", "figure cut off at the side or the top of the head"]);
+      else if (b && b.y0 < -1) issues.push(["FEET", "feet cut off (go wider, or closer for a real close-up)"]);
       if (b && b.y1 - b.y0 < 0.36) issues.push(["SMALL", `figure only ${Math.round((b.y1 - b.y0) * 50)} % of the frame height`]);
       // face: head centre in screen space (0..1, y down)
       const head = new THREE.Vector3();
@@ -118,7 +122,8 @@ for (let t = 0.05; t < dur; t += step) {
       const rc = new THREE.Raycaster(cam.position.clone(), dir.normalize(), 0.05, dist - 0.3);
       const hits = rc.intersectObjects(W.scene.children, true).filter((h) => {
         let o = h.object; let mine = false;
-        while (o) { if (o === hero) mine = true; o = o.parent; }
+        const focusNow = window.__kFocus ? window.__kFocus(t) || [] : [];
+        while (o) { if (o === hero || focusNow.includes(o)) mine = true; o = o.parent; } // the tracked prop may pass the face
         return !mine && h.object.visible && !(h.object.material && h.object.material.transparent);
       });
       if (hits.length) issues.push(["HIDDEN", "face hidden behind an object"]);

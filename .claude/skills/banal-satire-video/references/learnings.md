@@ -123,3 +123,11 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - The frame check also catches syntax errors ("SCRIPT ERROR") before any render.
 - Hook log: Pizza = short question + warning („Hunger auf Pizza? Fahr niemals nach Italien!") with a concrete ending („Der Pizzabote? Dreißig Minuten.").
 - NEVER wave away a HIDDEN line from `check_frames.mjs`: in Pizza a one-sample HIDDEN at 5.55 s was a roadside tree scrolling right through the camera (a fully green frame in the render). Scrolling props must stay on the far side of the road / behind the camera; re-check with a finer step (`check_frames.mjs <project> 0.1`).
+
+## Fliege (first video with the open loop)
+- Open loop in practice: question hook („Eine Fliege?") + explicit promise („Warte aufs Ende.") + the fly in every shot + cliffhanger cut (turret aims, cut to the window) + callback ending („Und die Fliege? Sitzt auf deiner Nase."). text_check reports both loop lines ✓.
+- A walled room that must be flattened: put the back wall on a pivot at its outer bottom edge (`backPivot`) and tip it outwards onto the lawn; flatten furniture by scale.y; move the backdrop and trees out of the fallen wall's footprint.
+- A tracked small prop: cartoon-size it (×1.8) in wide shots, real-ish (×0.95) in the close-up; it goes in `__kFocus` so the check keeps it in frame and does not count it as HIDDEN.
+- check_frames now treats a figure taller than 2.2 frame heights as a deliberate close-up (only the head must be in frame) and ignores focus props passing the face.
+- Swatting: aim the hand where the fly was 0.35 s ago – it never looks like he holds it.
+- Furniture placement: check every standing spot of every shot (the armchair stood where he opens the window).
