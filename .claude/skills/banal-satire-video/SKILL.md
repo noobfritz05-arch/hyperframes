@@ -65,6 +65,16 @@ Viewers decide in the first 1–2 seconds whether they keep watching. For every 
 3. Keep viewers to the end: a cut every ~1.5–2.5 s, the biggest visual (explosion, flood, city going dark) in shot 4, a calm satisfying payoff or a twist in shot 5, total length 8–11 s so the loop restarts quickly.
 4. Log which hook pattern each video used in `references/learnings.md` (and anything the user says about how it performed).
 
+## The open loop (keep them watching to the very end)
+
+The hook stops the scroll; the open loop keeps people until the last second. Build it into every video, text and picture together:
+1. **Open a question in the first 2–3 s** that only the last shot answers: a question hook („Eine Fliege?"), an explicit promise („Warte aufs Ende."), or a thing on screen whose fate stays open (the fly, the remote, the pizza).
+2. **Keep one thing to follow through all shots**: the same prop, sound or character keeps appearing (the fly buzzes through every shot, the counter keeps rising, the van is on its way).
+3. **Cut away at the peak (cliffhanger)**: stop the overkill shot one beat BEFORE the result (the tank aims – cut), show the normal fix, and only then reveal the consequence.
+4. **Pay off as late as possible**: the answer is the last sentence and its funniest word is the last word; the last shot closes the loop with a callback to the hook (same word, same prop), ideally with a twist.
+5. **Never resolve early**: nothing in shots 2–4 may answer the hook's question. Every shot ends on a small new question (what will he do? – where is the fly?).
+6. `text_check.py` prints „Loop geöffnet" and „Loop schließt am Ende"; both must be ✓. In `world.html` the tracked thing gets its own line in `window.__kFocus` so the frame check keeps it in view.
+
 ## Work loop
 
 `SK=.claude/skills/banal-satire-video` (paths below are relative to it). The CLI is `npx hyperframes` (or a global `hyperframes`).
