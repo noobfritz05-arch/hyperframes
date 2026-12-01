@@ -83,11 +83,14 @@ def main():
     print(("✓" if nums else "·"), "konkrete Zahl(en): " + (", ".join(nums) if nums else "keine (eine exakte Zahl macht es oft lustiger)"))
     score += bool(nums)
     # open loop (SKILL.md "The open loop"): the start raises a question, the end answers it with a callback
-    LOOP = ("warte", "bis zum ende", "pass auf", "am ende", "rate mal", "was dann", "gleich", "schau", "bleib")
-    head = " ".join(sents[:2]).lower()
-    opened = "?" in " ".join(sents[:2]) or any(k in head for k in LOOP)
-    print(("✓" if opened else "✗"), "Loop geöffnet: " + ("Frage/Versprechen am Anfang" if opened else "der Anfang wirft keine Frage auf (Frage, „Warte aufs Ende“, ein Ding, dessen Schicksal offen ist)"))
-    score += opened
+    META = ("warte aufs ende", "warte bis zum ende", "bis zum ende", "bleib dran", "pass auf, was", "schau bis zum ende")
+    meta = [k for k in META if k in text.lower()]
+    if meta:
+        print("✗ angekündigter Loop („" + meta[0] + "“): verboten – die Spannung muss aus der Geschichte kommen")
+    head = " ".join(sents[:2])
+    opened = "?" in head
+    print(("✓" if opened else "✗"), "Loop geöffnet: " + ("Frage/Versprechen am Anfang" if opened else "der Anfang wirft keine Frage auf (Frage-Hook oder ein Ding, dessen Schicksal offen bleibt)"))
+    score += opened and not meta
     nouns = lambda ss: {re.sub(r"[^A-Za-zÄÖÜäöüß]", "", w) for t in ss for w in t.split()[1:] if w[:1].isupper() and len(re.sub(r"[^A-Za-zÄÖÜäöüß]", "", w)) > 3}
     back = sorted(nouns(sents[:2]) & {re.sub(r"[^A-Za-zÄÖÜäöüß]", "", w) for t in sents[-2:] for w in t.split()})
     print(("✓" if back else "✗"), "Loop schließt am Ende: " + (", ".join(back) if back else "das Ende greift nichts vom Anfang auf (Callback: dasselbe Ding/Wort in den letzten Sätzen)"))

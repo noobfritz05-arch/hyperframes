@@ -5,6 +5,7 @@ add to it after every video (see "Keep improving this skill" in SKILL.md).
 Newest entries at the bottom. Each entry: what went wrong or what the user asked for → the rule or fix.
 
 ## User preferences
+- No announced open loops: never „Warte aufs Ende“, „Bleib bis zum Ende“ or similar in the text. The tension comes from a question hook, a tracked thing, a cliffhanger cut and a late callback.
 - The skill must update itself everywhere and keep improving: `sync_skill.sh pull` before work, `sync_skill.sh publish` after every improvement. The user allowed pushing the skill folder (only it) straight to `main`.
 - Hair style (FINAL, user): the original faceted low-poly tufts, but FINER – every big tuft split into 3–4 smaller flat-shaded dodecahedrons, plus the faceted base layer and small fill tufts. Angular, not smooth, not spiky, not a quiff.
 - No more „…, [X] hingegen nicht.“ endings (worn out). End with a concrete payoff, twist or callback, different from the previous video.
@@ -125,7 +126,7 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - NEVER wave away a HIDDEN line from `check_frames.mjs`: in Pizza a one-sample HIDDEN at 5.55 s was a roadside tree scrolling right through the camera (a fully green frame in the render). Scrolling props must stay on the far side of the road / behind the camera; re-check with a finer step (`check_frames.mjs <project> 0.1`).
 
 ## Fliege (first video with the open loop)
-- Open loop in practice: question hook („Eine Fliege?") + explicit promise („Warte aufs Ende.") + the fly in every shot + cliffhanger cut (turret aims, cut to the window) + callback ending („Und die Fliege? Sitzt auf deiner Nase."). text_check reports both loop lines ✓.
+- Open loop in practice: question hook („Eine Fliege?") + (explicit promise „Warte aufs Ende." – the user does NOT want that any more) + the fly in every shot + cliffhanger cut (turret aims, cut to the window) + callback ending („Und die Fliege? Sitzt auf deiner Nase."). text_check reports both loop lines ✓.
 - A walled room that must be flattened: put the back wall on a pivot at its outer bottom edge (`backPivot`) and tip it outwards onto the lawn; flatten furniture by scale.y; move the backdrop and trees out of the fallen wall's footprint.
 - A tracked small prop: cartoon-size it (×1.8) in wide shots, real-ish (×0.95) in the close-up; it goes in `__kFocus` so the check keeps it in frame and does not count it as HIDDEN.
 - check_frames now treats a figure taller than 2.2 frame heights as a deliberate close-up (only the head must be in frame) and ignores focus props passing the face.
