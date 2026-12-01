@@ -82,6 +82,16 @@ def main():
     nums = re.findall(r"\b(\d+|zwei|drei|vier|fünf|zehn|hundert|tausend|million\w*|milliard\w*)\b", text, re.I)
     print(("✓" if nums else "·"), "konkrete Zahl(en): " + (", ".join(nums) if nums else "keine (eine exakte Zahl macht es oft lustiger)"))
     score += bool(nums)
+    # open loop (SKILL.md "The open loop"): the start raises a question, the end answers it with a callback
+    LOOP = ("warte", "bis zum ende", "pass auf", "am ende", "rate mal", "was dann", "gleich", "schau", "bleib")
+    head = " ".join(sents[:2]).lower()
+    opened = "?" in " ".join(sents[:2]) or any(k in head for k in LOOP)
+    print(("✓" if opened else "✗"), "Loop geöffnet: " + ("Frage/Versprechen am Anfang" if opened else "der Anfang wirft keine Frage auf (Frage, „Warte aufs Ende“, ein Ding, dessen Schicksal offen ist)"))
+    score += opened
+    nouns = lambda ss: {re.sub(r"[^A-Za-zÄÖÜäöüß]", "", w) for t in ss for w in t.split()[1:] if w[:1].isupper() and len(re.sub(r"[^A-Za-zÄÖÜäöüß]", "", w)) > 3}
+    back = sorted(nouns(sents[:2]) & {re.sub(r"[^A-Za-zÄÖÜäöüß]", "", w) for t in sents[-2:] for w in t.split()})
+    print(("✓" if back else "✗"), "Loop schließt am Ende: " + (", ".join(back) if back else "das Ende greift nichts vom Anfang auf (Callback: dasselbe Ding/Wort in den letzten Sätzen)"))
+    score += bool(back)
     print(f"Punkte: {score}")
     sys.exit(1 if hard else 0)
 
