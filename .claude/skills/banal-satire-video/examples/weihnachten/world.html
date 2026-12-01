@@ -1,0 +1,284 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #dfe7ef;
+    }
+    #k-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <div id="root" data-composition-id="world" data-width="1080" data-height="1920">
+    <canvas id="k-canvas" width="1620" height="2880"></canvas>
+  </div>
+  <script>
+    // Shot boundaries in seconds (voice starts at 0.2). Take them from align.json:
+    // paste the line printed by new_video.sh / plan_shots.py:
+    // s2 = "wenn…", s3 = the imperative ("…einfach…"), s4 = "Denn…", s5 = the last clause.
+    window.__kShots = { s2: 3.69, s3: 7.08, s4: 9.97, s5: 11.8, s6: 14.51, s7: 17.9, s8: 19.11 };
+    // big hits (camera shake; pair them with "flashes" + an impact SFX in hud_cfg.json)
+    window.__kHits = [14.55, 18.05, 21.9];
+  </script>
+  <script src="lib/three.min.js"></script>
+  <script src="lib/build.js"></script>
+  <script>
+    (function () {
+      const W = window.__kWorld;
+      const { S, sm, hash, renderer, scene, camera, hemi, key, fill, rim, setMood, hero, dad, mom, santa, TABLE_Y, SEAT_Y, duck, neck, dHead, beakLow, duckEyes, potato, potEyes, tree, baubles, lights, BX, bdoor, bclock, setExpr, poseIdle, poseSit, poseWalk } = W;
+      const P = hero.userData;
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      const tv = new THREE.Vector3();
+      const tv2 = new THREE.Vector3();
+      const box3 = new THREE.Box3();
+
+      // ---- physical-correctness helpers (use them in every shot) ----
+      const WALL_Z = -2.385; // front face of the back wall of the current set
+      // stand exactly on the floor and never inside the back wall
+      function keepOut(c, wallZ) {
+        const Q = c.userData;
+        c.updateMatrixWorld(true);
+        box3.makeEmpty();
+        for (const part of [Q.legL.hip, Q.legR.hip, Q.torso]) box3.expandByObject(part);
+        c.position.y -= box3.min.y;
+        if (wallZ !== undefined && box3.min.z < wallZ) c.position.z += wallZ - box3.min.z;
+        c.children[0].position.y = 0.012 - c.position.y; // contact shadow stays on the floor
+        c.updateMatrixWorld(true);
+      }
+      const handOf = (arm) => arm.el.children[arm.el.children.length - 1];
+      // aim one straight arm at a world point; k blends from rest (0) to touching (1)
+      const restQ = new THREE.Quaternion();
+      const aimQ = new THREE.Quaternion();
+      function aimArm(c, arm, target, k) {
+        c.updateMatrixWorld(true);
+        arm.sh.getWorldPosition(tv);
+        tv2.copy(target).sub(tv).normalize();
+        const inv = new THREE.Quaternion();
+        c.userData.torso.getWorldQuaternion(inv);
+        tv2.applyQuaternion(inv.invert());
+        aimQ.setFromUnitVectors(new THREE.Vector3(0, -1, 0), tv2);
+        restQ.setFromEuler(new THREE.Euler(0, 0, 0.08));
+        arm.sh.quaternion.copy(restQ).slerp(aimQ, k);
+        arm.el.rotation.set(0, 0, 0);
+      }
+      // put a held object at a hand (world position), e.g. a phone or a tool
+      function atHand(c, arm, obj, offset) {
+        c.updateMatrixWorld(true);
+        handOf(arm).getWorldPosition(tv);
+        obj.position.copy(tv).add(offset || V(0, 0, 0));
+      }
+
+      // stand on a raised ground (e.g. the sidewalk)
+      function stand(c, gy, wallZ) {
+        keepOut(c, wallZ);
+        c.position.y += gy;
+        c.children[0].position.y = gy + 0.012 - c.position.y; // shadow on the raised ground
+      }
+      function carryPose(c) {
+        const Q = c.userData;
+        Q.armL.sh.rotation.set(-1.15, 0, 0.32);
+        Q.armR.sh.rotation.set(-1.15, 0, -0.32);
+        Q.armL.el.rotation.set(-0.5, 0, 0);
+        Q.armR.el.rotation.set(-0.5, 0, 0);
+      }
+      function between(c, obj, up) {
+        c.updateMatrixWorld(true);
+        handOf(c.userData.armL).getWorldPosition(tv);
+        handOf(c.userData.armR).getWorldPosition(tv2);
+        obj.position.copy(tv).add(tv2).multiplyScalar(0.5);
+        obj.position.y += up;
+      }
+      // two-bone reach: shoulder + elbow bend so the hand lands exactly on a world point.
+      // pole = world direction the elbow should point to (e.g. down and outward)
+      const _q = new THREE.Quaternion();
+      function pointBone(bone, dir) {
+        bone.parent.getWorldQuaternion(_q);
+        bone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize()).premultiply(_q.invert());
+        bone.updateMatrixWorld(true);
+      }
+      function reachArm(c, arm, target, pole) {
+        arm.sh.rotation.set(0, 0, 0);
+        arm.el.rotation.set(0, 0, 0);
+        c.updateMatrixWorld(true);
+        const S0 = arm.sh.getWorldPosition(new THREE.Vector3());
+        const E0 = arm.el.getWorldPosition(new THREE.Vector3());
+        const H0 = handOf(arm).getWorldPosition(new THREE.Vector3());
+        const L1 = S0.distanceTo(E0), L2 = E0.distanceTo(H0);
+        const dv = target.clone().sub(S0);
+        const d = Math.min(L1 + L2 - 1e-3, Math.max(Math.abs(L1 - L2) + 1e-3, dv.length()));
+        const dir = dv.normalize();
+        const a1 = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+        const perp = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+        const E = S0.clone().add(dir.clone().multiplyScalar(Math.cos(a1) * L1)).add(perp.multiplyScalar(Math.sin(a1) * L1));
+        pointBone(arm.sh, E.clone().sub(S0));
+        const Hn = S0.clone().add(dir.multiplyScalar(d));
+        pointBone(arm.el, Hn.sub(arm.el.getWorldPosition(new THREE.Vector3())));
+      }
+
+      // camera life (graphics roadmap, done in Fernbedienung): every shot drifts from one framing to another
+      //   return drift(t, shotStart, shotEnd, camFrom, camTo, lookFrom, lookTo);
+      const drift = (t, a, b, p0, p1, q0, q1) => {
+        const k = sm((t - a) / (b - a));
+        return [p0.clone().lerp(p1, k), q0.clone().lerp(q1, k)];
+      };
+      // thin cylinder (height 1, along y) stretched between two world points: ropes, cables
+      const _UP = new THREE.Vector3(0, 1, 0);
+      function link(m, a, b) {
+        const d = b.clone().sub(a);
+        m.position.copy(a).add(b).multiplyScalar(0.5);
+        m.scale.set(1, d.length(), 1);
+        m.quaternion.setFromUnitVectors(_UP, d.normalize());
+      }
+
+      // impact shake: list the big hits in window.__kHits (seconds); the camera jolts and settles in ~0.35 s
+      const _shake = new THREE.Vector3();
+      function shake(t, hits, amp) {
+        _shake.set(0, 0, 0);
+        for (const h of hits || []) {
+          const d = t - h;
+          if (d < 0 || d > 0.4) continue;
+          const k = Math.exp(-d * 11) * (amp || 0.06);
+          _shake.x += Math.sin(d * 63) * k;
+          _shake.y += Math.cos(d * 51) * k * 0.7;
+        }
+        return _shake;
+      }
+
+      const camFill = new THREE.DirectionalLight(0xfff1e0, 0.3);
+      scene.add(camFill, camFill.target);
+      const END = 23.8;
+      const SIT_Y = SEAT_Y + 0.07 - 0.92;
+      function seat(c, x, z, ry) {
+        poseIdle(c, 0);
+        poseSit(c);
+        c.position.set(x, SIT_Y, z);
+        c.rotation.set(0, ry, 0);
+        c.children[0].visible = false;
+        c.updateMatrixWorld(true);
+      }
+      function shotCam(t) {
+        if (t < S.s2) return drift(t, 0, S.s2, V(0.7, 1.6, 2.7), V(0.4, 1.5, 2.1), V(0, 1.2, -1.0), V(0, 1.25, -1.0));
+        if (t < S.s3) return drift(t, S.s2, S.s3, V(0.55, 1.4, 1.0), V(0.35, 1.3, 0.65), V(0, 1.0, -0.5), V(0, 1.05, -0.5));
+        if (t < S.s4) return drift(t, S.s3, S.s4, V(1.45, 1.3, -0.6), V(1.3, 1.22, -0.7), V(0.1, 0.88, -1.0), V(0.2, 0.88, -1.0));
+        if (t < S.s5) return drift(t, S.s4, S.s5, V(-0.2, 1.95, -0.5), V(-0.5, 1.9, -0.8), V(-2.3, 1.5, -2.2), V(-2.3, 1.6, -2.2));
+        if (t < 12.7) return drift(t, S.s5, 12.7, V(0.3, 1.65, 0.6), V(0.25, 1.62, 0.3), V(0, 1.5, -1.55), V(0, 1.52, -1.55));
+        if (t < S.s6) return drift(t, 12.7, S.s6, V(0.0, 1.6, 0.4), V(0.2, 1.6, 0.2), V(1.65, 1.5, -0.6), V(1.65, 1.52, -0.6));
+        if (t < S.s7) return drift(t, S.s6, S.s7, V(0.6, 1.75, 1.7), V(0.4, 1.8, 1.2), V(0.1, 1.75, -1.9), V(0.1, 1.8, -1.9));
+        if (t < S.s8) return drift(t, S.s7, S.s8, V(BX + 1.3, 1.6, 2.3), V(BX + 1.1, 1.6, 2.1), V(BX - 1.4, 1.3, 0), V(BX - 1.4, 1.35, 0));
+        return drift(t, S.s8, END - 0.4, V(BX + 1.1, 1.7, 2.1), V(BX - 0.55, 1.9, 0.85), V(BX - 0.4, 1.5, -0.6), V(BX - 1.65, 1.92, 0));
+      }
+      const talk = (t, a, b) => (t > a && t < b ? Math.abs(Math.sin(t * 22)) : 0);
+
+      function renderAt(t) {
+        setMood(t < S.s7 ? "indoor" : "indoor");
+        hero.visible = dad.visible = mom.visible = true;
+        santa.visible = false;
+        // family at the table: hero in the middle facing the camera, mom left, dad right
+        seat(hero, 0, -1.55, 0);
+        seat(mom, -1.65, -0.6, Math.PI / 2);
+        seat(dad, 1.65, -0.6, -Math.PI / 2);
+        for (const [c, side] of [[hero, 0], [mom, 1], [dad, 1]]) {
+          const Q = c.userData;
+          reachArm(c, Q.armL, c.localToWorld(V(-0.22, TABLE_Y + 0.03 - SIT_Y, 0.55)), V(-0.6, -1, 0));
+          reachArm(c, Q.armR, c.localToWorld(V(0.22, TABLE_Y + 0.03 - SIT_Y, 0.55)), V(0.6, -1, 0));
+        }
+        setExpr(hero, "neutral", t); setExpr(mom, "happy", t); setExpr(dad, "neutral", t);
+        P.head.rotation.set(0, 0, 0);
+        // duck, potato, tree reset
+        duckEyes.scale.setScalar(0.001);
+        neck.scale.setScalar(0.001);
+        dHead.rotation.set(0, 0, 0);
+        beakLow.rotation.x = Math.PI / 2;
+        potato.position.set(0.0, TABLE_Y + 0.01, -0.98);
+        potato.rotation.set(0, 0, 0);
+        potEyes.scale.setScalar(0.001);
+        baubles.forEach((b) => b.userData.eyes.scale.setScalar(0.001));
+        lights.forEach((l, i) => {
+          const a = i * 0.75, y = 0.7 + i * 0.07, r = 0.95 - i * 0.03;
+          l.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
+        });
+        bdoor.rotation.y = 0;
+        bclock.userData.set(19, 2);
+
+        if (t >= S.s2) {
+          // the duck wakes up, turns its head to him, whispers
+          const k = t - S.s2;
+          neck.scale.setScalar(Math.max(0.001, sm(k / 0.4)));
+          duckEyes.scale.setScalar(Math.max(0.001, sm((k - 0.3) / 0.2)));
+          dHead.rotation.y = (1 - sm((k - 0.6) / 0.7)) * 1.5; // turns slowly and holds eye contact with YOU (the camera)
+          beakLow.rotation.x = Math.PI / 2 + 0.5 * talk(t, 5.55, 6.45);
+        }
+        if (t >= S.s3) {
+          // the potato rolls off his plate towards the table edge and hops while talking
+          const k = t - S.s3;
+          potEyes.scale.setScalar(Math.max(0.001, sm(k / 0.2)));
+          const roll = sm((k - 0.2) / 1.0);
+          potato.position.set(0.3 * roll, TABLE_Y + 0.01 + Math.abs(Math.sin(t * 9)) * 0.06 * (t > 8.6 && t < 9.5 ? 1 : 0), -0.98 - 0.05 * roll);
+          potato.rotation.set(0, Math.PI / 2 - 0.3, 0); // faces the side camera
+          potato.rotation.x = -roll * 0.0;
+        }
+        if (t >= S.s4) {
+          // baubles open their eyes one after another, the light chain wriggles like a snake
+          const k = t - S.s4;
+          baubles.forEach((b, i) => b.userData.eyes.scale.setScalar(Math.max(0.001, sm((k - i * 0.12) / 0.15))));
+          lights.forEach((l, i) => {
+            const a = i * 0.75 + Math.sin(t * 4 + i * 0.6) * 0.25 * sm(k / 0.5), y = 0.7 + i * 0.07 + Math.sin(t * 6 + i) * 0.03, r = 0.95 - i * 0.03;
+            l.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
+          });
+        }
+        if (t < S.s2) setExpr(hero, "smug", t);
+        else if (t < S.s5) setExpr(hero, "frozen", t);
+        if (t >= S.s5 && t < 12.7) { setExpr(hero, "chatter", t); P.head.rotation.y = -0.6; }
+        if (t >= 12.7 && t < S.s6) { setExpr(dad, "neutral", t); dad.userData.head.rotation.x = talk(t, 13.0, 14.0) * 0.04; }
+        if (t >= S.s6 && t < S.s7) {
+          // santa appears right behind him
+          santa.visible = true;
+          poseIdle(santa, t);
+          santa.position.set(0.35, 0, -2.4);
+          santa.rotation.set(0, -0.15, 0);
+          santa.children[0].visible = true;
+          setExpr(santa, "smug", t);
+          keepOut(santa, -2.88);
+          santa.userData.armR.sh.rotation.set(-0.5, 0, 0.6);
+          setExpr(hero, "frozen", t);
+          P.head.rotation.y = 0.3 * sm((t - 15.6) / 0.4);
+        }
+        if (t >= S.s7) {
+          // the bathroom: back against the door, then mum knocks and three hours fly by on the clock
+          dad.visible = mom.visible = false;
+          poseIdle(hero, t);
+          hero.children[0].visible = true;
+          hero.position.set(BX - 1.62, 0, 0.0);
+          hero.rotation.set(0, Math.PI / 2, 0);
+          P.torso.position.y = 0.92 + Math.abs(Math.sin(t * 7)) * 0.02; // panting
+          P.armL.sh.rotation.set(0.1, 0, -0.5); P.armR.sh.rotation.set(0.1, 0, 0.5);
+          setExpr(hero, t < 21.7 ? "frozen" : "chatter", t);
+          keepOut(hero);
+          for (const kn of [19.15, 19.4, 19.65]) if (t > kn && t < kn + 0.12) bdoor.rotation.y = -0.03;
+          const spin = sm((t - 19.9) / 1.5);
+          bclock.userData.set(19 + spin * 3, 2 + spin * 180 % 60);
+          if (t > 21.7) P.head.rotation.y = -0.25;
+        }
+        const [p, q] = shotCam(t);
+        const sh = shake(t, window.__kHits, 0.07);
+        camera.position.copy(p).add(sh);
+        camera.lookAt(q.clone().add(sh));
+        key.position.set(p.x + 4, p.y + 6, p.z + 2);
+        key.target.position.set(q.x, 0, q.z);
+        camFill.position.copy(p).add(V(-1, 1, 0));
+        camFill.target.position.copy(q);
+        renderer.render(scene, camera);
+      }
+      window.__kFocus = (t) => (t >= S.s2 && t < S.s3 ? [duck] : t >= S.s3 && t < S.s4 ? [potato] : []);
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.world = Promise.resolve();
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      renderAt(0);
+      window.__timelines["world"] = gsap.timeline({ paused: true });
+    })();
+  </script>
+</template>
