@@ -68,7 +68,7 @@ Viewers decide in the first 1–2 seconds whether they keep watching. For every 
 ## The open loop (keep them watching to the very end)
 
 The hook stops the scroll; the open loop keeps people until the last second. Build it into every video, text and picture together:
-1. **Open a question in the first 2–3 s** that only the last shot answers: a question hook („Eine Fliege?"), an explicit promise („Warte aufs Ende."), or a thing on screen whose fate stays open (the fly, the remote, the pizza).
+1. **Open a question in the first 2–3 s** that only the last shot answers: a question hook („Eine Fliege?") or a thing on screen whose fate stays open (the fly, the remote, the pizza). **No explicit promises** like „Warte aufs Ende", „Bleib bis zum Ende" or „Pass auf, was passiert" (user rule): the loop must come from the story itself.
 2. **Keep one thing to follow through all shots**: the same prop, sound or character keeps appearing (the fly buzzes through every shot, the counter keeps rising, the van is on its way).
 3. **Cut away at the peak (cliffhanger)**: stop the overkill shot one beat BEFORE the result (the tank aims – cut), show the normal fix, and only then reveal the consequence.
 4. **Pay off as late as possible**: the answer is the last sentence and its funniest word is the last word; the last shot closes the loop with a callback to the hook (same word, same prop), ideally with a twist.

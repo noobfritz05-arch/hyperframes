@@ -50,9 +50,9 @@ Use **one** slang word per beat, at the end of the beat, never two in a row. Mix
 Visual puns are the strongest endings: a literal **Lauch** for „du Lauch", a **Keks** for „du Keks",
 a **Pfeife** whistling for „du Pfeife". Build the prop (`propLeek`, …) and drop it on the word.
 
-## Open loop phrases
+## Open loop without saying it
 
-„Warte aufs Ende." · „Pass auf, was mit [X] passiert." · „Rate mal, was übrig bleibt." · „Und [X]?" as the second-to-last beat, answered by the last sentence. Name the tracked thing in the first sentence and again in the last (the checker looks for that callback).
+Never announce the loop („Warte aufs Ende", „Bleib bis zum Ende", „Pass auf, was mit … passiert" are banned by the user). Open it with a question hook or by naming the thing whose fate stays open in the first sentence, and close it with „Und [X]?" + the answer as the last beat. Name the tracked thing in the first sentence and again in the last (the checker looks for that callback).
 
 ## Sentence shapes that work
 
