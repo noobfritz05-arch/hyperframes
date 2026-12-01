@@ -132,3 +132,9 @@ Newest entries at the bottom. Each entry: what went wrong or what the user asked
 - check_frames now treats a figure taller than 2.2 frame heights as a deliberate close-up (only the head must be in frame) and ignores focus props passing the face.
 - Swatting: aim the hand where the fly was 0.35 s ago – it never looks like he holds it.
 - Furniture placement: check every standing spot of every shot (the armchair stood where he opens the window).
+
+## Weihnachten (user script, youth slang, story format)
+- User scripts: keep the escalation and the twist, cut to ≤ 9-word sentences (~30 s budget, the take came out at 23 s), slang words in yellow (`"slang"`), no icons for a pure story (put the icon windows after the end).
+- "Talks to YOU" = looks into the camera: the duck turns its head to the camera, not to the hero.
+- Objects coming alive: `eyePair(parent, r, …)` with scale 0 → 1; small props must face the camera they are filmed from.
+- Save usage: one combined snapshot round, fix only what is visibly wrong, then render; frame-check lines about the hero in shots where an object is the subject can be ignored.
