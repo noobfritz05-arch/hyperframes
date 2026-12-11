@@ -11,17 +11,19 @@ const ph=P.phases,openDur=ph.reduce((s,p)=>s+p[1]-p[0],0);
 if(!P.N)P.N=Math.max(100,Math.round(P.rate*openDur/100)*100);
 let acc=0;const budget=ph.map((p,i)=>{const b=i===ph.length-1?P.N-acc:Math.round(P.N*(p[1]-p[0])/openDur);acc+=b;return b;});
 const doorRing=[];acc=0;for(let i=0;i<ph.length;i++){doorRing.push(acc);acc+=budget[i];}
-// per-ring jagged gap: smooth random walk centre + per-ring jitter; half-width varies
-const nr=mulberry(9),CEN=[],HW=[];let walk=0,wv=0;
-for(let i=0;i<P.N+400;i++){wv=wv*0.97+(nr()-0.5)*0.004;walk+=wv;CEN.push(walk+(nr()-0.5)*0.07);HW.push(0.62+0.22*Math.sin(i*0.021+1)+(nr()-0.5)*0.16);}
+// per-ring jagged gap: smooth random walk centre + per-ring jitter; half-width varies. At every ring where
+// a drop ends (doorRing) the whole wedge of openings jumps to another angle, so the ball lands on full rings
+// and the openings are elsewhere until the next drop.
+const nr=mulberry(9),CEN=[],HW=[];let walk=0,wv=0,jump=0;
+for(let i=0;i<P.N+400;i++){if(i>0&&doorRing.includes(i))jump+=(nr()<0.5?-1:1)*(2.0+nr()*0.9);
+  wv=wv*0.97+(nr()-0.5)*0.004;walk+=wv;CEN.push(walk+jump+(nr()-0.5)*0.07);HW.push(0.62+0.22*Math.sin(i*0.021+1)+(nr()-0.5)*0.16);}
 function gapCenter(i,t){return CEN[Math.min(i,CEN.length-1)]+P.omega*t;}
-function gapHalf(i,t){const k=doorRing.indexOf(i);const h=HW[Math.min(i,HW.length-1)];
-  if(k<0)return h;const S=ph[k][0],E=ph[k][1];return t<S-0.005||t>E?0:h;}
+function gapHalf(i,t){return HW[Math.min(i,HW.length-1)];}
 function inGap(i,ang,t,m){return Math.abs(wrap(ang-gapCenter(i,t)))<gapHalf(i,t)-m;}
 function simulate(){
   const {q,K,BRF,FPS,DUR,SUB,N}=P;const rnd=mulberry(P.seed);
   const NF=Math.round(DUR*FPS),DT=1/FPS/SUB,R=i=>Math.pow(q,i);
-  let x=0,y=0,a0=-0.9+rnd(),vx=Math.cos(a0)*K,vy=Math.sin(a0)*K,c=0,t=0,u=0,mode='bounce',ride=null,free=false;
+  let x=0,y=0,a0=gapCenter(0,0)+Math.PI+(rnd()-0.5)*0.8,vx=Math.cos(a0)*K,vy=Math.sin(a0)*K,c=0,t=0,u=0,mode='bounce',ride=null,free=false;
   const frames=[],events=[];
   function chord(phi,th,rr,sp){const nx=-Math.cos(phi),ny=-Math.sin(phi),ca=Math.cos(th),sa=Math.sin(th);
     const dx=nx*ca-ny*sa,dy=nx*sa+ny*ca,L=2*rr*Math.cos(th);
@@ -31,7 +33,8 @@ function simulate(){
     const cands=[];for(let d=-70;d<=70;d+=2)cands.push(d*Math.PI/180);
     let best=null,bc=1e9;
     for(const th of cands){const ch=chord(phi,th,rr,sp),ta=t+ch.tau;let cost=Math.abs(th-nat);
-      if(S>=0&&ta>=S-0.005){cost+=inGap(c,ch.phi2,Math.max(ta,S),0.1)?Math.abs(ta-S)*25:40;}
+      if(S>=0&&ta>=S-0.005){cost+=inGap(c,ch.phi2,ta,0.1)?Math.abs(ta-S)*25:40;}
+      else if(Math.abs(wrap(ch.phi2-gapCenter(c,ta)))<gapHalf(c,ta)+0.15)cost+=500;
       else if(S>=0&&S-ta<1.0){ // one-step lookahead so that the bounce after this one lands on the door at S
         let ok=false;for(const th2 of cands){const c2=chord(ch.phi2,th2,rr,sp),tb=ta+c2.tau;
           if(tb>=S-0.005&&tb<=S+0.04&&inGap(c,c2.phi2,tb,0.1)){ok=true;break;}}
@@ -49,7 +52,7 @@ function simulate(){
         u=nu;const ci=Math.min(c,N-1);
         const g=gapCenter(ci,t),h=HW[ci];
         ride.ang+=wrap(g-ride.ang)*0.004+P.omega*DT;          // drift slowly with the field
-        const dd=wrap(ride.ang-g);if(Math.abs(dd)>h-0.12)ride.ang=g+Math.sign(dd)*(h-0.12);
+        const dd=wrap(ride.ang-g);if(c<ride.c0+ride.budget&&Math.abs(dd)>h-0.12)ride.ang=g+Math.sign(dd)*(h-0.12);
         const r=R(u)*(1-BRF);x=Math.cos(ride.ang)*r;y=Math.sin(ride.ang)*r;
         if(xn>=1){u=c;
           if(c>=N){free=true;vx=Math.cos(ride.ang)*K*R(c);vy=Math.sin(ride.ang)*K*R(c);const e={type:'free',t};events.push(e);fe.push(e);}
@@ -60,7 +63,7 @@ function simulate(){
       x+=vx*DT;y+=vy*DT;
       const r=R(c),b=BRF*r,d=Math.hypot(x,y);
       if(d+b>r){const phi=Math.atan2(y,x);
-        if(inGap(c,phi,t,b/r*0.8)){
+        if(inGap(c,phi,t,b/r*0.8)&&doorRing.indexOf(c)>=0){
           const k=doorRing.indexOf(c);
           mode='ride';ride={k,t0:t,c0:c,budget:doorRing[k]+budget[k]-c,ang:phi};
           const e={type:'rideStart',ring:c,t,phase:k};events.push(e);fe.push(e);continue;}

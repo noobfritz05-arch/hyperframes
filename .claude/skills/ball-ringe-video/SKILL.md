@@ -1,6 +1,6 @@
 ---
 name: ball-ringe-video
-description: Make a TikTok "ball escapes N rings" video (vertical 1080×1920) from a song the user sends: small colour-cycling ball in a dense field of fine rings with jagged openings, countdown in the middle, music muffled while trapped and opening exactly on the beat when the ball drills through. Use when the user asks for a Ball-/Ringe-/"ball escape rings" video or names this skill.
+description: Make a TikTok "ball escapes N rings" video (vertical 1080×1920) from a song the user sends: small colour-cycling ball in a dense field of fine colourful rings with jagged openings, countdown in the middle, music muffled while trapped and opening exactly on the beat when the ball drills through. Use when the user asks for a Ball-/Ringe-/"ball escape rings" video or names this skill.
 ---
 
 # Ball-Ringe-Video (sparsam)
@@ -12,12 +12,12 @@ SK=/home/user/hyperframes/.claude/skills/ball-ringe-video/scripts
 $SK/make.sh <song.mp4|.mp3|.wav> /home/user/<name>.mp4 start=<s> dur=<30–40> [phases="s,e;s,e"] [N=2000] [hue=222 sat=18]
 ```
 
-How it works (no need to read code): between drops the ball's ring is closed and it bounces naturally; the ring opens exactly at each drop start, the ball drills out (~80 rings/s, field glows white, music opens with a ~10 ms cut) and the next closed ring stops it at the drop end (music closes). Seed is auto-picked for tightest timing. No extra sounds, NO text at start or end (title= only if the user asks): counter hits 0 at the end of the last drop, then fade.
+How it works (no need to read code): between drops the openings are elsewhere (the wedge jumps after each drop) and the ball bounces only on full rings; it is steered to hit the opening exactly at each drop start, drills out (~80 rings/s, field glows, music opens with a ~10 ms cut) and stops on full rings at the drop end (music closes). Seed is auto-picked for tightest timing. No extra sounds, NO text at start or end (title= only if the user asks): counter hits 0 at the end of the last drop, then fade.
 
 1. Pick the most exciting 30–40 s (pre-chorus → chorus → hook/riff). Find sections cheaply: 1 frame / 2 s strip of a lyrics video (crop to the lyrics), or per-second RMS. Cut TikTok end cards via `dur`.
 2. `phases` (seconds relative to `start`, ON BAR LINES): make.sh prints `bpm` + `downbeat`; bar = 4·60/bpm (at ~85 bpm detected for a ~170 bpm song, a real bar is half that). Pattern that works: short 1-bar bursts on the pre-chorus lines, 2–3 bars trapped before the chorus (tension), long run from the chorus downbeat, 1-bar trapped gaps between chorus lines, short trap on hook ("hey hey"), last run on the riff to ~0.7 s before the end. Without `phases` a default pattern is placed on the detected bars.
-3. Preview: target `…/sheet.png` (8 small frames). Need `sim: … dropDelay=[≈0.0x] OK`.
-4. Colour: default silver-blue; `hue`/`sat` tint the rings (e.g. red `hue=350 sat=45`).
+3. Preview: target `…/sheet.png` (8 small frames). Need `sim: … dropDelay=[≈0.0x] gapHits=0 OK`.
+4. Colour: default colourful drifting bands (user likes it colourful); `hue`/`sat` = single tint (e.g. red `hue=350 sat=45`).
 5. Full render ≈ 3 min for 40 s: background, then SendUserFile.
 
 Music: never download songs (YouTube etc.); only use files the user sends.

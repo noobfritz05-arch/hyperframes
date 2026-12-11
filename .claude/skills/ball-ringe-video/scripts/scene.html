@@ -8,7 +8,8 @@
 const {simulate,gapCenter,gapHalf,mulberry,wrap,P,doorRing}=BallSim;
 const SIM=simulate();
 const W=1080,H=1920,CX=540,CY=960,FPS=30,NF=Math.round(P.DUR*FPS),S=250,q=P.q,N=P.N;
-const HUE=P.hue??222,SAT=P.sat??18;   // ring colour: silver-blue by default
+const MONO=P.hue!=null,HUE=P.hue??222,SAT=P.sat??(MONO?18:80);   // default: colourful bands; hue= → one tint
+const ringHue=(i,t)=>MONO?HUE:(i*1.6+t*30)%360;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let AUD=null;window.setAudio=a=>{AUD=a};
 const rr=mulberry(5);const tex=[];for(let i=0;i<N+400;i++)tex.push(rr());
@@ -54,12 +55,12 @@ function draw(f){
     const near=clamp(1-(R-S)/900,0,1);
     const L=(22+20*tx)*(0.7+0.3*near)+open*(38*near*near+14)+lvl*open*6;
     const a=clamp((1300-R)/220,0,1);
-    ctx.strokeStyle=hsl(HUE,SAT*(1-0.5*open*near),clamp(L,0,96),a);ctx.lineWidth=Math.max(0.8,sp*0.62);
+    ctx.strokeStyle=hsl(ringHue(i,t),SAT*(1-0.45*open*near),clamp(L,0,92),a);ctx.lineWidth=Math.max(0.8,sp*0.62);
     ctx.beginPath();if(h<=0.001)ctx.arc(0,0,R,0,Math.PI*2);else ctx.arc(0,0,R,g+h,g-h+Math.PI*2);ctx.stroke();
   }
   // bloom around the hole when open
   if(open>0.02){const R=Math.pow(q,c)*zoom;const gl=ctx.createRadialGradient(0,0,R*0.95,0,0,R*2.6);
-    gl.addColorStop(0,hsl(HUE,30,96,0.85*open));gl.addColorStop(0.35,hsl(HUE,30,90,0.35*open));gl.addColorStop(1,hsl(HUE,30,80,0));
+    const bhh=ringHue(c,t);gl.addColorStop(0,hsl(bhh,MONO?30:90,92,0.85*open));gl.addColorStop(0.35,hsl(bhh,MONO?30:90,75,0.4*open));gl.addColorStop(1,hsl(bhh,MONO?30:90,60,0));
     ctx.globalCompositeOperation='lighter';ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,R*2.6,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
     // re-cut the gaps of the nearest rings so the bloom doesn't fill the black wedge
     ctx.globalCompositeOperation='destination-out';ctx.lineCap='butt';
@@ -68,10 +69,10 @@ function draw(f){
     ctx.globalCompositeOperation='destination-over';ctx.fillStyle='#000';ctx.fillRect(-CX-40,-CY-40,W+80,H+80);ctx.globalCompositeOperation='source-over';}
   // hole + current ring edge
   if(c<N){const R=Math.pow(q,c)*zoom;
-    const hg=ctx.createRadialGradient(0,0,0,0,0,R);hg.addColorStop(0,'#05070c');hg.addColorStop(0.85,'#070a12');hg.addColorStop(1,hsl(HUE,25,12,1));
+    const hg=ctx.createRadialGradient(0,0,0,0,0,R);hg.addColorStop(0,'#05070c');hg.addColorStop(0.85,'#070a12');hg.addColorStop(1,hsl(ringHue(c,t),MONO?25:60,12,1));
     ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,0,R-2,0,6.283);ctx.fill();
     const g=gapCenter(c,t),h=gapHalf(c,t);
-    ctx.strokeStyle=hsl(HUE,25,70+28*open,0.5+0.5*open);ctx.lineWidth=2.5+2*open;
+    ctx.strokeStyle=hsl(ringHue(c,t),MONO?25:85,70+25*open,0.5+0.5*open);ctx.lineWidth=2.5+2*open;
     ctx.beginPath();if(h<=0.001)ctx.arc(0,0,R-1,0,6.283);else ctx.arc(0,0,R-1,g+h,g-h+6.283);ctx.stroke();}
   // counter
   if(c<N){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const s=1+0.06*pop;ctx.scale(s,s);
