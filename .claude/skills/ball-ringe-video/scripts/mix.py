@@ -1,4 +1,4 @@
-"""Natural dimmed audio (no extra sound effects) + per-frame spectrum. Usage: mix.py <workdir>
+"""Dimmed audio (no extra sound effects), hard-ish cuts on the drop beats + per-frame spectrum. Usage: mix.py <workdir>
 Muffled ("next room": low-pass + a little room echo) while the ball is trapped; opens smoothly while it
 escapes (follows the real escape events), stays open through the last drop phase to the end."""
 import sys, json, wave, numpy as np
@@ -8,13 +8,16 @@ def rd(p):
 full, lp1, lp2 = rd("full.wav"), rd("lp1.wav"), rd("lp2.wav")
 n = min(map(len, (full, lp1, lp2))); full, lp1, lp2 = full[:n], lp1[:n], lp2[:n]
 Pm = json.load(open(f"{W}/params.json")); DUR = Pm["dur"]; ph = Pm["phases"]
-esc = np.array([e["t"] for e in json.load(open(f"{W}/events.json")) if e["type"] == "esc"])
+ev = json.load(open(f"{W}/events.json"))
 CR = 1000; m = int(n / SR * CR); target = np.zeros(m)
-for e in esc: target[int(e * CR):int((e + 0.35) * CR)] = 1
-if len(esc) and ph and esc[-1] >= ph[-1][0]: target[int(max(ph[-1][0], esc[esc >= ph[-1][0]][0]) * CR):] = 1
+# open exactly while the ball drills (ride start -> end of that drop); last drop stays open to the end
+starts = [e["t"] for e in ev if e["type"] == "rideStart"]
+for k, st in enumerate(starts):
+    end = DUR + 1 if k == len(starts) - 1 else ph[min(k, len(ph) - 1)][1]
+    target[int(st * CR):int(end * CR)] = 1
 o = np.zeros(m); v = 0.0
 for i in range(m):
-    v += (target[i] - v) * (0.025 if target[i] > v else 0.0045); o[i] = v   # ~40 ms in, ~450 ms out
+    v += (target[i] - v) * (0.3 if target[i] > v else 0.06); o[i] = v   # ~10 ms in, ~50 ms out
 oS = np.interp(np.arange(n) / SR, np.arange(m) / CR, o).astype(np.float32)[:, None]
 lo = np.clip(oS * 2, 0, 1); hi = np.clip(oS * 2 - 1, 0, 1)
 y = np.where(oS < 0.5, lp1 * (1 - lo) + lp2 * lo, lp2 * (1 - hi) + full * hi) * 10 ** (-3 * (1 - oS) / 20)

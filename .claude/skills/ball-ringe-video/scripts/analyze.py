@@ -31,9 +31,9 @@ if "phases" in ov:
     phases = [[float(v) for v in p.split(",")] for p in ov["phases"].split(";")]
 else:
     # pattern in bars: intro muffled 2, then open/closed runs; last run ends >= ~3 s before the end
-    nb = int((dur - 3.0 - ph) / bar)
-    pat = [2, -1, 1, -1, 3, -1, 3, -1, 2, -1, 3, -1, 2, -1, 4]
-    k0 = 2 if nb >= 8 else 1
+    nb = int((dur - 0.7 - ph) / bar)
+    pat = [1, -1, 1, -1, 1, -2, 4, -1, 3, -1, 3, -2, 2, -1, 3, -1, 4]  # short call/response, build, long drop
+    k0 = 1
     phases, k = [], k0
     for p in pat:
         if p > 0:
@@ -41,14 +41,14 @@ else:
             if e - k >= 1: phases.append([ph + k * bar, ph + e * bar])
             k = e
         else:
-            k += 1
+            k += -p
         if k >= nb - 1: break
     if not phases: phases = [[ph + bar, ph + max(2, nb) * bar]]
 out = {"beat": beat, "ph": ph, "phases": phases, "dur": round(dur, 3)}
 if "N" in ov: out["N"] = int(ov["N"])
 for key in ("title", "sub", "outro"):
     if key in ov: out[key] = ov[key]
-for key in ("seed", "hue", "drift", "swing"):
+for key in ("seed", "hue", "sat", "rate"):
     if key in ov: out[key] = float(ov[key])
 json.dump(out, open(sys.argv[2], "w"))
 print(f"bpm={60/beat:.1f} downbeat={ph:.2f}s dur={dur:.1f}s drops=" + " ".join(f"{s:.1f}-{e:.1f}" for s, e in phases))

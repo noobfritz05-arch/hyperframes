@@ -1,9 +1,14 @@
-// node events.js <workdir>: run the simulation, write events.json, print a sanity line
+// node events.js <workdir>: run the simulation (auto-picks the seed with the tightest drop timing unless
+// params.seed is set), write events.json + the chosen seed back into params.json, print a sanity line
 const fs=require('fs'),W=process.argv[2];
-globalThis.BALL_PARAMS=JSON.parse(fs.readFileSync(W+'/params.json'));
-const S=require('./sim.js');const r=S.simulate();
-fs.writeFileSync(W+'/events.json',JSON.stringify(r.events.filter(e=>e.type!=='esc'||true).map(e=>({type:e.type,t:+e.t.toFixed(4)}))));
-const esc=r.events.filter(e=>e.type==='esc');
-const first=S.P.phases.map(([s,e])=>{const x=esc.find(v=>v.t>=s-0.05&&v.t<e);return x?+(x.t-s).toFixed(2):null;});
-const inOpen=esc.filter(v=>S.P.phases.some(([s,e])=>v.t>=s-0.05&&v.t<e+0.6)).length;
-console.log(`sim: N=${S.P.N} escapesInDrops=${Math.round(100*inOpen/esc.length)}% firstEscapeDelay=${JSON.stringify(first)} bounces=${r.events.filter(e=>e.type==='hit').length}`);
+const base=JSON.parse(fs.readFileSync(W+'/params.json'));
+function load(seed){delete require.cache[require.resolve('./sim.js')];globalThis.BALL_PARAMS={...base,seed};return require('./sim.js');}
+function score(seed){const S=load(seed),r=S.simulate();const rs=r.events.filter(e=>e.type==='rideStart');
+  const delay=S.P.phases.map((p,k)=>{const e=rs.find(v=>v.phase===k);return e?+(e.t-p[0]).toFixed(3):9;});
+  const esc=r.events.filter(e=>e.type==='esc').length;return {seed,S,r,delay,esc,worst:Math.max(...delay.map(Math.abs))+(esc<S.P.N?9:0)};}
+let best=null;
+for(const s of base.seed?[base.seed]:[1,2,3,4,5,6,7,8,9,10,11,12]){const x=score(s);if(!best||x.worst<best.worst)best=x;if(best.worst<0.012)break;}
+const {S,r,delay,esc}=best;
+fs.writeFileSync(W+'/params.json',JSON.stringify({...base,seed:best.seed,N:S.P.N}));
+fs.writeFileSync(W+'/events.json',JSON.stringify(r.events.map(e=>({type:e.type,t:+e.t.toFixed(4)}))));
+console.log(`sim: seed=${best.seed} N=${S.P.N} rings=${esc} dropDelay=${JSON.stringify(delay)} ${best.worst<0.08?'OK':'!! drops not on beat – change phases'}`);
