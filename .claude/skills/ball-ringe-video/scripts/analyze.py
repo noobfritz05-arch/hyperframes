@@ -48,7 +48,7 @@ out = {"beat": beat, "ph": ph, "phases": phases, "dur": round(dur, 3)}
 if "N" in ov: out["N"] = int(ov["N"])
 for key in ("title", "sub", "outro"):
     if key in ov: out[key] = ov[key]
-for key in ("seed", "hue", "sat", "rate"):
+for key in ("seed", "hue", "sat", "rate", "fade"):
     if key in ov: out[key] = float(ov[key])
 json.dump(out, open(sys.argv[2], "w"))
 print(f"bpm={60/beat:.1f} downbeat={ph:.2f}s dur={dur:.1f}s drops=" + " ".join(f"{s:.1f}-{e:.1f}" for s, e in phases))

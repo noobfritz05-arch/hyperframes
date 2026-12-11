@@ -20,8 +20,9 @@ for i in range(m):
     v += (target[i] - v) * (0.3 if target[i] > v else 0.06); o[i] = v   # ~10 ms in, ~50 ms out
 oS = np.interp(np.arange(n) / SR, np.arange(m) / CR, o).astype(np.float32)[:, None]
 lo = np.clip(oS * 2, 0, 1); hi = np.clip(oS * 2 - 1, 0, 1)
-y = np.where(oS < 0.5, lp1 * (1 - lo) + lp2 * lo, lp2 * (1 - hi) + full * hi) * 10 ** (-3 * (1 - oS) / 20)
-t = np.arange(n) / SR; y *= np.clip((DUR - t) / 0.6, 0, 1)[:, None]; y = y / np.abs(y).max() * 0.97
+y = np.where(oS < 0.5, lp1 * (1 - lo) + lp2 * lo, lp2 * (1 - hi) + full * hi) * 10 ** (-2.5 * (1 - oS) / 20)
+FADE = float(Pm.get("fade", 2.5)); t = np.arange(n) / SR
+y *= (0.5 - 0.5 * np.cos(np.pi * np.clip((DUR - t) / FADE, 0, 1)))[:, None]   # smooth fade-out; y = y / np.abs(y).max() * 0.97
 w = wave.open(f"{W}/mix.wav", "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
 FPS = 30; NF = round(DUR * FPS); mono = y.mean(1); NB = 32

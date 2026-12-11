@@ -96,7 +96,7 @@ function draw(f){
   if(ta>0&&P.title){ctx.globalAlpha=ta;ctx.fillStyle='#fff';ctx.font='800 56px "Inter Display", Inter, sans-serif';
     ctx.fillText(P.title,CX,300);ctx.font='600 30px Inter, sans-serif';ctx.fillStyle='rgba(255,255,255,0.75)';
     if(P.sub)ctx.fillText(P.sub,CX,362);ctx.globalAlpha=1;}
-  const fo=clamp((t-(P.DUR-0.6))/0.6,0,1);if(fo>0){ctx.fillStyle=`rgba(0,0,0,${fo})`;ctx.fillRect(0,0,W,H);}
+  const fo=clamp((t-(P.DUR-1.2))/1.2,0,1);if(fo>0){ctx.fillStyle=`rgba(0,0,0,${fo})`;ctx.fillRect(0,0,W,H);}
 }
 window.renderFrame=function(f){while(last<f){last++;step(last);}draw(f);};
 window.NF=NF;
