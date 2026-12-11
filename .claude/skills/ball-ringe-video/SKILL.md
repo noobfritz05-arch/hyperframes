@@ -18,6 +18,6 @@ How it works (no need to read code): between drops the openings are elsewhere (t
 2. `phases` (seconds relative to `start`, ON BAR LINES): make.sh prints `bpm` + `downbeat`; bar = 4·60/bpm (at ~85 bpm detected for a ~170 bpm song, a real bar is half that). Pattern that works: short 1-bar bursts on the pre-chorus lines, 2–3 bars trapped before the chorus (tension), long run from the chorus downbeat, 1-bar trapped gaps between chorus lines, short trap on hook ("hey hey"), last run on the riff to ~0.7 s before the end. Without `phases` a default pattern is placed on the detected bars.
 3. Preview: target `…/sheet.png` (8 small frames). Need `sim: … dropDelay=[≈0.0x] gapHits=0 OK`.
 4. Colour: default colourful drifting bands (user likes it colourful); `hue`/`sat` = single tint (e.g. red `hue=350 sat=45`).
-5. Full render ≈ 3 min for 40 s: background, then SendUserFile.
+5. Full render ≈ 3 min for 40 s: background, then SendUserFile. Output is capped at 8 Mbit/s (~40 MB): uncapped fine rings reach 33 Mbit/s and stall on phones (sound drops out mid-video).
 
 Music: never download songs (YouTube etc.); only use files the user sends.
