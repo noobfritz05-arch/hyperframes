@@ -202,3 +202,4 @@ chrome/
 # Python bytecode from running skill scripts
 __pycache__/
 *.pyc
+!.claude/skills/ball-ringe-video
