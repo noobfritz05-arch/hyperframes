@@ -66,8 +66,8 @@
   },
   "cta": {
     "line": 11,
-    "big": "WAS HAT DICH ÜBERRASCHT?",
-    "small": "Schreib's in die Kommentare"
+    "big": "KROKODIL ODER T-REX?",
+    "small": "Ein Wort in die Kommentare"
   },
   "lines": [
     "Ein Tier beißt so fest, als würden vier Autos auf dir stehen.",
@@ -81,7 +81,7 @@
     "Es ist der T-Rex.",
     "Forscher schätzen: bis zu siebenundfünfzigtausend Newton.",
     "Fast sechs Tonnen. Vier Autos, die auf dir stehen.",
-    "Welcher Wert hat dich am meisten überrascht?"
+    "Krokodil oder T-Rex: Vor wem hättest du mehr Angst?"
   ],
   "yt": {
     "title": "Welches Tier beißt so fest wie 4 Autos? 🦖",
@@ -89,5 +89,6 @@
     "tags": ["beißkraft", "tiere", "t rex", "krokodil", "wissen", "fakten"],
     "hashtags": ["shorts", "wissen", "tiere"],
     "category_id": "27"
-  }
+  },
+  "highlight": ["Autos", "Tonnen", "Rekord", "Anfang", "T-Rex"]
 }

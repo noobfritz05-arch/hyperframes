@@ -29,3 +29,12 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - Mid-video twist at ~60 %: a fake winner gets "REKORD!", then the re-hook ("nicht das Tier vom Anfang") brings the hook frame back. Fail/transform beats reset attention.
 - Peak: rapid sound cues + flash + accelerating counter, after 0.3–0.8 s of stillness (heartbeat in the pause).
 - Ending: payoff aimed at the viewer ("auf dir"), echoing the hook's words; comment question; the last frame equals frame 0 so the replay loops.
+
+## Format update (Dec 2026: DE breakouts < 50k subs; watched "Welchen Schlüssel nimmst du?" 3D, 13,600x, and "Milka hat 10 Jahre gekämpft", 1,767x)
+
+- Narrator: deep male TTS, 2.3–3.0 words/s, du-form from sentence 1 ("Du bist…", "Stell dir vor…"), short main clauses, causal links ("Doch", "Und der Grund…").
+- Visuals: cut or new information every 1–2 s; 3D motion (cards, camera orbits) beats flat slides; one signal colour only for numbers and winner/loser words.
+- Captions: 1–2 words, bold uppercase, black outline, key words yellow, lower middle.
+- Music: minimal driving doc/electro beat ~110–120 BPM, 12 dB under the voice and ducked, drops on reveals; whoosh/sub hits on transitions, ticks on counters.
+- Comments come from a one-word choice (A/B/C), tribal rivalry, nostalgia or price frustration. End on the choice.
+- Rule of 3 tiers works as well as 5: entry → challenger → boss.

@@ -61,11 +61,11 @@ src = T["source"] + (" · Bilder: Wikimedia Commons" if any(img(k) for k in rang
 
 scene = f"""<template>
 <style>
-#scene{{position:absolute;inset:0;background:#0E0F12;overflow:hidden;font-family:Inter,sans-serif;color:#fff}}
+#scene{{perspective:1400px;position:absolute;inset:0;background:#0E0F12;overflow:hidden;font-family:Inter,sans-serif;color:#fff}}
 #scene .grid{{position:absolute;inset:0;background-image:linear-gradient(#ffffff0d 2px,transparent 2px),linear-gradient(90deg,#ffffff0d 2px,transparent 2px);background-size:90px 90px}}
 #scene .tape{{position:absolute;left:0;right:0;top:1500px;height:70px;background:repeating-linear-gradient(-45deg,#FFD21F 0 40px,#0E0F12 40px 80px);opacity:.9}}
 #hdr{{position:absolute;left:60px;right:200px;top:300px;height:100px;background:#FFD21F;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#0E0F12;font:700 58px/1 Oswald,sans-serif;white-space:nowrap;box-shadow:0 10px 0 #b8940f}}
-#card{{position:absolute;left:60px;right:200px;top:425px;height:370px;border-radius:24px;overflow:hidden;background:#1b1d22;box-shadow:0 0 0 5px #FFD21F}}
+#card{{transform-style:preserve-3d;perspective:1100px;position:absolute;left:60px;right:200px;top:425px;height:370px;border-radius:24px;overflow:hidden;background:#1b1d22;box-shadow:0 0 0 5px #FFD21F}}
 #scene .ph{{position:absolute;inset:0;opacity:0}}
 #scene .ph img{{width:100%;height:100%;object-fit:cover;display:block}}
 #scene .ph-none{{display:flex;align-items:center;justify-content:center;background:#24262c;font:700 220px Oswald,sans-serif;color:#FFD21F}}
@@ -80,7 +80,7 @@ scene = f"""<template>
 #scene .shade{{position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(#000c,#0000)}}
 #scene .pl{{position:absolute;left:24px;top:18px;font:600 52px/1.1 Oswald,sans-serif;white-space:nowrap;opacity:0;text-shadow:0 3px 10px #000}}
 #scene .pl em{{font:700 26px Inter,sans-serif;font-style:normal;background:#0E0F12cc;color:#FFD21F;padding:3px 10px;border-radius:8px;margin-left:12px;vertical-align:middle}}
-#num{{position:absolute;left:60px;right:200px;top:805px;text-align:center;font:700 150px/1 Oswald,sans-serif;color:#FFD21F;font-variant-numeric:tabular-nums}}
+#num{{position:absolute;left:60px;right:200px;top:805px;text-align:center;font:700 150px/1 Oswald,sans-serif;color:#FFD21F;font-variant-numeric:tabular-nums;text-shadow:0 5px 0 #0008,0 10px 0 #0006,0 16px 24px #000}}
 #unitrow{{position:absolute;left:60px;right:200px;top:958px;display:flex;justify-content:center;align-items:center;gap:16px}}
 #unit{{font:900 30px Inter,sans-serif;letter-spacing:5px;color:#9aa0aa}}
 #mult{{background:#FF3B30;color:#fff;font:800 30px Inter,sans-serif;padding:3px 14px;border-radius:10px;opacity:0}}
@@ -133,17 +133,18 @@ D.steps.forEach((s,i) => {{
   // photo swap in the film's current (LEFT): old exits, new arrives mid-flight, then a slow camera push
   if (s.climax && D.rehook !== null) {{
     // re-hook: the previous "winner" is pushed out, the hook frame comes back (callback to second 0)
-    tl.to("#ph"+prev,{{x:-900,duration:0.3,ease:"power4.in"}},D.rehook-0.3);
+    tl.to("#ph"+prev,{{x:-900,rotationY:40,duration:0.3,ease:"power4.in"}},D.rehook-0.3);
     tl.to("#pl"+prev,{{x:-500,opacity:0,duration:0.3,ease:"power4.in"}},D.rehook-0.3);
-    tl.fromTo(hook,{{x:900}},{{x:0,duration:0.42,ease:"power4.out",immediateRender:false}},D.rehook);
+    tl.fromTo(hook,{{x:900,rotationY:-40}},{{x:0,rotationY:0,duration:0.42,ease:"power4.out",immediateRender:false}},D.rehook);
     tl.set(num,{{textContent:"?",color:"#FF3B30"}},D.rehook); tl.set(mult,{{opacity:0}},D.rehook);
     shake(D.rehook+0.42); flash(D.rehook+0.42);
     tl.to(hook,{{x:-900,duration:0.3,ease:"power4.in"}},s.appear-0.3);
   }} else if (prev !== null) {{
-    tl.to("#ph"+prev,{{x:-900,duration:0.3,ease:"power4.in"}},s.appear-0.3);
+    tl.to("#ph"+prev,{{x:-900,rotationY:40,duration:0.3,ease:"power4.in"}},s.appear-0.3);
     tl.to("#pl"+prev,{{x:-500,opacity:0,duration:0.3,ease:"power4.in"}},s.appear-0.3);
   }}
-  tl.fromTo("#ph"+s.k,{{x:900,opacity:1}},{{x:0,opacity:1,duration:0.42,ease:"power4.out"}},s.appear);
+  tl.fromTo("#ph"+s.k,{{x:900,rotationY:-40,opacity:1}},{{x:0,rotationY:0,opacity:1,duration:0.42,ease:"power4.out"}},s.appear);
+  tl.fromTo("#card",{{rotationY:5,rotationX:2}},{{rotationY:-5,rotationX:-1,duration:s.until-s.appear,ease:"sine.inOut",immediateRender:false}},s.appear);  // camera arc
   tl.fromTo("#ph"+s.k+" img",{{scale:1}},{{scale:1.1,duration:s.until-s.appear,ease:"none"}},s.appear);
   tl.fromTo("#pl"+s.k,{{x:300,opacity:0}},{{x:0,opacity:1,duration:0.42,ease:"power4.out"}},s.appear+0.06);
   if (s.climax) {{ tl.set("#rl"+s.k,{{textContent:D.cname}},s.appear); tl.set("#rv"+s.k,{{textContent:D.cval}},s.count+s.dur);
@@ -187,7 +188,7 @@ for ln in L:
     chunks, cur = [], []
     for w in ln["text"].split():
         cur.append(w)
-        if len(cur) == 3 or re.search(r"[.:?!,]$", w):
+        if len(cur) == 2 or re.search(r"[.:?!,]$", w):
             chunks.append(cur); cur = []
     if cur:
         chunks.append(cur)
@@ -195,13 +196,20 @@ for ln in L:
     for c in chunks:
         d = span * len(" ".join(c)) / total
         groups.append({"text": " ".join(c), "start": round(t, 3), "end": round(t + d, 3)}); t += d
+KEY = {w.lower() for it in items for w in (it["name"] + " " + it.get("short", "")).split()} | {w.lower() for w in T.get("highlight", [])}
+NUMW = re.compile(r"(hundert|tausend|million|milliarde|zig|ßig|zehn|\d)", re.I)
+def cap(text):
+    return " ".join(f'<span class="hl">{esc(w)}</span>' if NUMW.search(w) or re.sub(r"[^\w-]", "", w.lower()) in KEY else esc(w)
+                    for w in text.split())
+fit = lambda t: f' style="font-size:{int(66 * 19 / len(t))}px"' if len(t) > 19 else ""  # card is 820 px wide
 captions = f"""<template>
 <style>
 #captions{{position:absolute;inset:0}}
-#captions .cg{{position:absolute;left:60px;right:200px;top:700px;text-align:center;font:700 58px/1.1 Oswald,sans-serif;color:#fff;text-transform:uppercase;opacity:0;white-space:nowrap;-webkit-text-stroke:10px #0E0F12;paint-order:stroke fill}}
+#captions .cg{{position:absolute;left:60px;right:200px;top:700px;text-align:center;font:700 66px/1.1 Oswald,sans-serif;color:#fff;text-transform:uppercase;opacity:0;white-space:nowrap;-webkit-text-stroke:10px #0E0F12;paint-order:stroke fill}}
 #captions .cg.lo{{top:1000px}}
+#captions .hl{{color:#FFD21F}}
 </style>
-<div id="captions" data-composition-id="captions" data-width="{W}" data-height="{H}">{"".join(f'<div class="cg{" lo" if g["start"] >= D["payoff"] - 0.3 else ""}" id="cg{i}">{esc(g["text"])}</div>' for i, g in enumerate(groups))}</div>
+<div id="captions" data-composition-id="captions" data-width="{W}" data-height="{H}">{"".join(f'<div class="cg{" lo" if g["start"] >= D["payoff"] - 0.3 else ""}" id="cg{i}"{fit(g["text"])}>{cap(g["text"])}</div>' for i, g in enumerate(groups))}</div>
 <script>
 {{
 const G = {json.dumps(groups)};
@@ -230,10 +238,11 @@ for i, s in enumerate(steps):
         sfx.append(("impact", s["count"] + s["dur"] + 0.2, 0.6))
     if s["climax"]:
         if D["rehook"] is not None:
-            sfx.append(("impact", D["rehook"] + 0.4, 0.8))
+            sfx.append(("stinger", D["rehook"] + 0.4, 0.8))
             sfx.append(("heartbeat", L[rh]["end"] - 0.1, 0.8))
         else:
             sfx.append(("heartbeat", ls(items[s["k"]]["line"]), 0.8))
+        sfx.append(("drumroll", s["count"], 0.5))
         sfx.append(("crunch", s["count"] + s["dur"] - 0.05, 0.9))
 sfx.append(("whoosh2", D["payoff"] - 0.12, 0.45))
 for j in range(T["payoff"].get("cars", 0)):
@@ -246,8 +255,10 @@ def secs(f):
 sfx = [x for x in sfx if (SK / f"assets/sfx/{x[0]}.wav").exists()]  # sounds are local only (not in git)
 audio = "".join(f'<audio id="sfx{n}" src="assets/sfx/{f}.wav" data-start="{t:.2f}" data-duration="{secs(f):.2f}" data-track-index="{3 + n % 2}" data-volume="{v}"></audio>'
                 for n, (f, t, v) in enumerate(sfx))
-music = SK / "assets/music/bed.mp3"
+music = P / "assets/music/bed.wav"
 if music.exists():
+    audio += f'<audio id="music" src="assets/music/bed.wav" data-start="0" data-duration="{END}" data-track-index="5" data-volume="1"></audio>'
+elif (music := SK / "assets/music/bed.mp3").exists():
     (P / "assets/music").mkdir(exist_ok=True); shutil.copy(music, P / "assets/music/bed.mp3")
     audio += f'<audio id="music" src="assets/music/bed.mp3" data-start="0" data-duration="{END}" data-track-index="5" data-volume="0.14" data-fade-out="1"></audio>'
 
@@ -277,6 +288,8 @@ window.__timelines["main"] = gsap.timeline({{ paused: true }});
 </html>
 """
 (P / "compositions").mkdir(exist_ok=True)
+acc = T.get("accent", "#FFD21F")  # per-topic accent colour, so the channel does not look mass-produced
+scene, captions = scene.replace("#FFD21F", acc), captions.replace("#FFD21F", acc)
 (P / "compositions/scene.html").write_text(scene)
 (P / "compositions/captions.html").write_text(captions)
 (P / "index.html").write_text(index)
