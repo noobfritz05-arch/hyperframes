@@ -1,0 +1,93 @@
+{
+  "title": "WER BEISST AM STÄRKSTEN?",
+  "unit": "NEWTON",
+  "source": "Quellen: Erickson 2012, Bates & Falkingham 2012",
+  "base": "Mensch",
+  "hook": {
+    "tease": "= 4 AUTOS AUF DIR"
+  },
+  "rehook": {
+    "line": 7
+  },
+  "pause_after": {
+    "7": 0.85
+  },
+  "items": [
+    {
+      "name": "Mensch",
+      "value": 700,
+      "line": 2,
+      "note": "ca.",
+      "wiki": "Mensch",
+      "file": "06-10-06smile.jpg"
+    },
+    {
+      "name": "Grizzlybär",
+      "value": 5000,
+      "line": 3,
+      "note": "ca.",
+      "wiki": "Grizzlybär",
+      "file": "GrizzlyBearJeanBeaufort.jpg"
+    },
+    {
+      "name": "Nilpferd",
+      "value": 8000,
+      "line": 4,
+      "note": "ca.",
+      "wiki": "Flusspferd",
+      "file": "Portrait_Hippopotamus_in_the_water.jpg"
+    },
+    {
+      "name": "Salzwasserkrokodil",
+      "short": "Krokodil",
+      "value": 16460,
+      "line": 5,
+      "countLine": 6,
+      "note": "gemessen",
+      "wiki": "Leistenkrokodil",
+      "stamp": "REKORD!"
+    },
+    {
+      "name": "T. rex",
+      "value": 57000,
+      "line": 8,
+      "countLine": 9,
+      "note": "geschätzt",
+      "climax": true,
+      "wiki": "Tyrannosaurus",
+      "file": "FMNH_SUE_Trex.jpg"
+    }
+  ],
+  "payoff": {
+    "line": 10,
+    "big": "≈ 5,8 TONNEN",
+    "small": "so viel wie 4 Autos",
+    "cars": 4
+  },
+  "cta": {
+    "line": 11,
+    "big": "WAS HAT DICH ÜBERRASCHT?",
+    "small": "Schreib's in die Kommentare"
+  },
+  "lines": [
+    "Ein Tier beißt so fest, als würden vier Autos auf dir stehen.",
+    "Welches Tier ist das?",
+    "Ein Mensch schafft etwa siebenhundert Newton.",
+    "Ein Grizzlybär: rund fünftausend. Siebenmal so viel.",
+    "Das Nilpferd kommt auf etwa achttausend Newton.",
+    "Doch den Rekord unter lebenden Tieren hält das Salzwasserkrokodil.",
+    "Gemessen: über sechzehntausend Newton.",
+    "Aber es ist nicht das Tier vom Anfang.",
+    "Es ist der T-Rex.",
+    "Forscher schätzen: bis zu siebenundfünfzigtausend Newton.",
+    "Fast sechs Tonnen. Vier Autos, die auf dir stehen.",
+    "Welcher Wert hat dich am meisten überrascht?"
+  ],
+  "yt": {
+    "title": "Welches Tier beißt so fest wie 4 Autos? 🦖",
+    "description": "Mensch, Grizzly, Nilpferd, Krokodil oder T. rex: Wer beißt am stärksten? Die Antwort überrascht.",
+    "tags": ["beißkraft", "tiere", "t rex", "krokodil", "wissen", "fakten"],
+    "hashtags": ["shorts", "wissen", "tiere"],
+    "category_id": "27"
+  }
+}
