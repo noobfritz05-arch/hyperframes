@@ -21,8 +21,9 @@ import torch
 from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(max(1, torch.get_num_threads()))
 m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
-ref = SK / "assets/voice/kanalstimme.wav"
-p = m.create_voice_clone_prompt(ref_audio=str(ref), ref_text=(SK / "assets/voice/kanalstimme.txt").read_text().strip())
+VO = TOPIC.get("voice", "tief")  # tief (default, deep trailer/doc narrator) or warm (the first channel voice)
+ref = SK / f"assets/voice/kanalstimme_{VO}.wav"
+p = m.create_voice_clone_prompt(ref_audio=str(ref), ref_text=(SK / f"assets/voice/kanalstimme_{VO}.txt").read_text().strip())
 for i in todo:
     torch.manual_seed(a.seed + i)
     w, sr = m.generate_voice_clone(text=lines[i], language="German", voice_clone_prompt=p)

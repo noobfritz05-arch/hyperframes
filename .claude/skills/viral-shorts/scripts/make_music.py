@@ -87,7 +87,7 @@ with wave.open(str(P / "assets/voice.wav")) as w:
     v = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float).reshape(-1, w.getnchannels()).mean(1)
     vr = w.getframerate()
 v = np.interp(np.arange(N) / SR, np.arange(len(v)) / vr, np.abs(v), right=0)
-k = int(0.08 * SR); e = np.convolve(v, np.ones(k) / k, "same"); e = np.minimum(1, e / (np.percentile(e[e > 0], 90) + 1e-9))
+k = int(0.08 * SR); e = np.convolve(v, np.ones(k) / k, "same"); e = np.minimum(1, e / (np.percentile(e[e > 0], 90) + 1e-9)) if (e > 0).any() else e
 out *= 1 - 0.5 * e
 fade = np.ones(N); nf = int(1.5 * SR); fade[-nf:] = np.linspace(1, 0, nf); out *= fade
 out = np.tanh(out * 1.5) / 1.5; out /= np.abs(out).max() + 1e-9

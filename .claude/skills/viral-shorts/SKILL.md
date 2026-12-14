@@ -5,6 +5,8 @@ description: Make (and optionally upload) a German YouTube Short for the user's 
 
 # Viral Shorts (sparsam)
 
+**Standing order from the user: keep improving this skill.** Every new analysis, trend, policy change or lesson from a render goes into this skill in the same session (rules here, evidence in `references/patterns.md`, money rules in `references/monetization.md`, code in `scripts/`), then commit and push. Goal: the best-performing, monetizable Shorts for this niche (German, faceless, facts / versus / 3D), built for reach.
+
 Write ONE file, run ONE command, read only its status lines. Do not open the generated HTML, the log or the skill scripts unless a step fails.
 
 `SK=.claude/skills/viral-shorts` (inside the hyperframes repo)
@@ -19,6 +21,7 @@ Write ONE file, run ONE command, read only its status lines. Do not open the gen
    - Monetization: follow `references/monetization.md` (new research and wording every time; never a name swap).
    - `items[].wiki`: German Wikipedia article for the picture; `file` overrides with a Commons file name (set it when images.py prints none/skipped; only PD, CC0, CC BY, CC BY-SA, credited in upload.json). `climax: true` on the winner.
    - `yt`: title ≤ 60 chars with one emoji, 1–2 sentence description, 5–8 tags, hashtags.
+   - **3D variant** (`"template": "race3d"`, example `examples/race.topic.json`): a three.js drag race 0–100 km/h with low-poly cars, drivers and a cheering crowd; the climax car waits under a "?" tarp until the reveal, then all cars race with real manufacturer times and a live speed HUD; CTA "Welchen Schlüssel nimmst du?". Items: `value` seconds, `color`, `shape` hatch|sedan|coupe, `covered` on the climax, `stamp` on the fake winner. Give the model year in `note` (newer versions are faster). Other 3D formats (stories, versus) reuse `scripts/race3d.js` as the pattern: everything a pure function of t, drawn in `hf-seek`.
 3. Run: `bash $SK/scripts/make_short.sh <proj>/topic.json <proj>` (≈ 8–10 min on CPU; run in background and wait for `DONE`). Visual-only change afterwards: `VOICE=skip bash …` (≈ 2 min).
 4. Look at `<proj>/renders/frame0.jpg` only (the hook). Send `renders/short.mp4` to the user.
 5. Upload only after the user's OK (or when a schedule they set says so): `vidiq_video_upload` with `localFile` (path, size, video/mp4) → run the returned command → call again with `uploadId` → `videoUrl`; then Windsor `youtube_upload_video` (account from `get_connectors`, `privacy_status` private unless told otherwise) with the fields of `<proj>/upload.json`.
@@ -29,4 +32,4 @@ Sounds: `assets/sfx/*.wav` are free vidIQ library sounds kept local (not in git)
 
 Music: generated per Short (free, no Content ID). A fixed instrumental at `$SK/assets/music/bed.mp3` is used only with `MUSIC=off`.
 
-Voice: `assets/voice/kanalstimme.wav` (designed with Qwen3-TTS VoiceDesign: male ~35, warm, mid-low, calm documentary, ≈ 2.3 words/s). Never replace it with a real person's voice.
+Voice: default `assets/voice/kanalstimme_tief.wav`: the deep male narrator viral German Shorts use (Qwen3-TTS VoiceDesign "deep resonant bass, ~40, cinematic documentary", seed 2, pitched down 0.86 with rubberband; f0 ≈ 106 Hz vs 154 Hz before). `"voice": "warm"` in topic.json uses the first, lighter voice. Never replace it with a real person's voice.

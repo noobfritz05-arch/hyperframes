@@ -1,0 +1,108 @@
+{
+  "template": "race3d",
+  "title": "WELCHES AUTO GEWINNT?",
+  "unit": "0–100 KM/H",
+  "source": "Quelle: Herstellerangaben (VW, BMW, Porsche, Tesla)",
+  "base": "Golf GTI",
+  "accent": "#FFD21F",
+  "hook": {
+    "tease": "FAMILIENAUTO > PORSCHE"
+  },
+  "rehook": {
+    "line": 5
+  },
+  "pause_after": {
+    "5": 0.85
+  },
+  "items": [
+    {
+      "name": "VW Golf GTI",
+      "short": "Golf",
+      "value": 6.3,
+      "line": 2,
+      "note": "245 PS · 2020",
+      "color": "#E9EBEE",
+      "shape": "hatch"
+    },
+    {
+      "name": "BMW M5 Competition",
+      "short": "M5",
+      "value": 3.3,
+      "line": 3,
+      "note": "625 PS · 2018",
+      "color": "#1E5BD8",
+      "shape": "sedan"
+    },
+    {
+      "name": "Porsche 911 Turbo S",
+      "short": "Porsche",
+      "value": 2.7,
+      "line": 4,
+      "note": "650 PS · 2020",
+      "color": "#FF9F0A",
+      "shape": "coupe",
+      "stamp": "SIEGER?"
+    },
+    {
+      "name": "Tesla Model S Plaid",
+      "short": "Tesla",
+      "value": 2.1,
+      "line": 6,
+      "countLine": 7,
+      "note": "Familienauto · 5 Sitze",
+      "color": "#D11F2A",
+      "shape": "sedan",
+      "climax": true,
+      "covered": true
+    }
+  ],
+  "payoff": {
+    "line": 8,
+    "big": "1,35 g",
+    "small": "stärker als die Schwerkraft",
+    "cars": 0
+  },
+  "cta": {
+    "line": 9,
+    "big": "WELCHEN SCHLÜSSEL NIMMST DU?",
+    "small": "Golf · M5 · Porsche · Tesla"
+  },
+  "highlight": [
+    "Porsche",
+    "Familienauto",
+    "Schwerkraft",
+    "Schlüssel",
+    "Tesla",
+    "Golf",
+    "M5",
+    "Plane"
+  ],
+  "lines": [
+    "Ein Familienauto zieht hier einem Porsche davon.",
+    "Welches ist es?",
+    "Der Golf GTI schafft null auf hundert in sechs Komma drei Sekunden.",
+    "Der BMW M5: drei Komma drei. Fast doppelt so schnell.",
+    "Der Porsche Neunelfer Turbo S braucht nur zwei Komma sieben.",
+    "Doch unter der Plane wartet ein Familienauto.",
+    "Das Tesla Model S Plaid.",
+    "Null auf hundert in zwei Komma eins Sekunden.",
+    "Das drückt dich stärker in den Sitz, als die Schwerkraft dich nach unten zieht.",
+    "Golf, M5, Porsche oder Tesla: Welchen Schlüssel nimmst du?"
+  ],
+  "yt": {
+    "title": "Dieses Familienauto schlägt einen Porsche 🏎️",
+    "description": "Golf GTI, BMW M5, Porsche 911 Turbo S – und unter der Plane ein Familienauto. Wer ist am schnellsten auf 100? Welchen Schlüssel nimmst du?",
+    "tags": [
+      "0 auf 100",
+      "beschleunigung",
+      "porsche",
+      "tesla",
+      "bmw m5",
+      "golf gti",
+      "autos",
+      "3d"
+    ],
+    "hashtags": ["shorts", "autos", "3d"],
+    "category_id": "2"
+  }
+}

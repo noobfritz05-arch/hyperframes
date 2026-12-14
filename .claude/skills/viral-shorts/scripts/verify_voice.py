@@ -11,7 +11,7 @@ P = Path(sys.argv[1]) / "assets"
 L = json.loads((P / "lines.json").read_text())
 d = json.loads((P / "transcript.json").read_text())
 W = d if isinstance(d, list) else d.get("words", [])
-NUM = re.compile(r"(null|eins?|zwei|drei|vier|fünf|sechs?|sieb(en)?|acht|neun|zehn|elf|zwölf|zig|ßig|hundert|tausend|million|milliarde)", re.I)
+NUM = re.compile(r"(null|eins?|zwei|drei|vier|fünf|sechs?|sieb(en)?|acht|neun|zehn|elf|zwölf|zig|ßig|hundert|tausend|million|milliarde|komma)", re.I)
 
 
 def norm(ws):

@@ -38,3 +38,9 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - Music: minimal driving doc/electro beat ~110–120 BPM, 12 dB under the voice and ducked, drops on reveals; whoosh/sub hits on transitions, ticks on counters.
 - Comments come from a one-word choice (A/B/C), tribal rivalry, nostalgia or price frustration. End on the choice.
 - Rule of 3 tiers works as well as 5: entry → challenger → boss.
+
+## 3D lessons (first race3d render)
+
+- Portrait frames need a wide lens (fov 55) and the camera 10–20 m away; at fov 40 cars fill the frame and the camera ends up inside neighbours.
+- Put the subject in the lower half (look point ~1.5 m above it): the HUD owns y 300–800, captions ~1060.
+- Keep the camera on the road side away from the crowd; things that leave the scene (tarp) fly away from the camera.

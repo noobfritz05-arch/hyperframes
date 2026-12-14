@@ -31,7 +31,8 @@ fi
 
 step "images"; python3 "$S/images.py" "$P" 2>>"$LOG" | tr "\n" " "; echo
 [ "${MUSIC:-on}" = off ] || { step "music"; python3 "$S/make_music.py" "$P"; }
-step "build"; python3 "$S/build.py" "$P" | tail -1
+B=build.py; grep -q '"template": *"race3d"' "$P/topic.json" && B=build_race3d.py
+step "build"; python3 "$S/$B" "$P" | tail -1
 (cd "$P" && $HF lint >>"$LOG" 2>&1) || { echo "lint failed, see $LOG"; exit 1; }
 (cd "$P" && $HF check --json >>"$LOG" 2>&1) || true
 python3 "$S/summarize_check.py" "$P" || { echo "fix the errors above, then: VOICE=skip $0 $*"; exit 1; }

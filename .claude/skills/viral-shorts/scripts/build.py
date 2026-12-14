@@ -23,7 +23,7 @@ esc = html.escape
 ls = lambda i: L[i]["start"]
 de = lambda n: f"{n:,}".replace(",", ".")
 items = T["items"]
-base = next(it["value"] for it in items if it["name"] == T["base"])
+base = next((it["value"] for it in items if T.get("base") in (it["name"], it.get("short"))), items[0]["value"])
 img = lambda k: (P / f"assets/img/{k}.jpg").exists()
 climax_k = next((k for k, it in enumerate(items) if it.get("climax")), len(items) - 1)
 
