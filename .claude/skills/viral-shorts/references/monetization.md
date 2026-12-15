@@ -8,6 +8,8 @@ Thresholds: ads = 1,000 subscribers + 10M Shorts views in 90 days; early tier (f
 
 A human reviewer opens ~10 videos and the About page. Rejected: clips, photos or footage of others with little change; slideshows of found pictures; the same template with names swapped; AI voice reading reworded trends over generic visuals. YouTube judges the output, not the tool: AI is fine when the viewer sees original work (own story, own visuals, a recognisable voice and format).
 
+Policy 16.07.2026 (channel-wide demonetisation): "repetitive — easily made with AI, CGI or templates, little variation from video to video". So per video vary place, light/colour, camera, creature/props, overlay layout and twist; never ship a scene that is last week's with new text. No AI persona giving health advice (Fakt-oder-Fiktion: state the source, no advice).
+
 Our risk order: photo rankings (`build.py`, Commons pictures) = highest · one template repeated with swaps · everything own (3D + own voice + own story) = lowest.
 
 ## The plan until monetization
@@ -25,9 +27,9 @@ loss; otherwise fewer Shorts per day.
 3. **Cadence and times (DE, agreed Dec 2026):** volume is not penalised (each Short is tested on its own) and
    Teil 1/2 are not copies; the limits are quality/variety (YPP reviewers judge the whole channel) and render time
    (~40 min per 3D Short). So 2 a day: 12:30 "Fakt oder Fiktion?", 18:00 story (Teil 2 the NEXT day so comments
-   can vote). 3/day (from week 2 if quality holds): 12:30 yesterday's Teil 2 (2 s recap first), 16:00 Fakt oder
-   Fiktion, 19:00 a new Teil 1 — never Teil 1 and 2 the same day (kills the vote and the return visit). Times (Europe/Berlin):
-   Mon–Fri 18:00 (horror also 20:30 test), Sat/Sun 11:00 or 18:00; TikTok 19:00–21:00. Upload as scheduled/private
+   can vote). 3/day (from week 2 if quality holds): 11:30 yesterday's Teil 2 (2 s recap first), 15:30 Fakt oder
+   Fiktion, 19:30 a new Teil 1 (≥ 4 h apart; 3/day adds total views, not views per Short) — never Teil 1 and 2 the same day (kills the vote and the return visit). Times (Europe/Berlin):
+   Mon–Fri 18:00 (horror also 20:30 test), Sat/Sun 11:00 or 18:00; TikTok 19:00–21:00. Fixed daily times + scheduled uploads carry no penalty (no source shows one; consistency helps viewers). Niche: every Short creepy (death, night, superstition, monsters, body horror); no harmless trivia. Upload as scheduled/private
    2–3 h early so processing is done. Measure per 10 uploads and move the slot to the best hour.
    Formats in priority: (a) "Würdest du …?" horror POV series, Teil 1/2, 25–35 s; (b) "Fakt oder Fiktion?" (fits
    the channel name: a creepy claim in 3D, comments vote, reveal at the end; facts must be checked);
