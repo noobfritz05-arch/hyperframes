@@ -10,6 +10,8 @@ A human reviewer opens ~10 videos and the About page. Rejected: clips, photos or
 
 Policy 16.07.2026 (channel-wide demonetisation): "repetitive — easily made with AI, CGI or templates, little variation from video to video". So per video vary place, light/colour, camera, creature/props, overlay layout and twist; never ship a scene that is last week's with new text. No AI persona giving health advice (Fakt-oder-Fiktion: state the source, no advice).
 
+A fixed series format is fine (like any quiz or top-list show): the test is whether each video's substance differs, not its frame. Keep the brand (badge, vote, stamp) but per video change the claim, scene, camera, the real explained fact, and the title wording (lead with the claim, e.g. "Schluckst du nachts Spinnen? 🕷️"; series name only as tag/badge, never one fixed title pattern).
+
 Our risk order: photo rankings (`build.py`, Commons pictures) = highest · one template repeated with swaps · everything own (3D + own voice + own story) = lowest.
 
 ## The plan until monetization
