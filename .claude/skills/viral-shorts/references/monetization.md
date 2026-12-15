@@ -27,7 +27,9 @@ Our risk order: photo rankings (`build.py`, Commons pictures) = highest · one t
    (rituale, räuchern, 13 wünsche) → use the customs as a backdrop, not the word in the hook; "rauhnächte bräuche"
    3.5k at low competition (18) → good for "Fakt oder Fiktion?". Horror: "horrorgeschichten" 93k (DE 29k),
    "gruselgeschichten" 40k and +65 %, "horrorgeschichten animiert" 5.5k at competition 24 = our niche; titles and
-   tags use these words. Christmas Eve and New Year's Eve: post 11:00 instead of 18:00.
+   tags use these words. Topics: start from what everyone has heard (broken mirror = 7 years, Frau Holle,
+   animals talk on Christmas Eve, Coca-Cola Santa) and add the creepy origin; obscure customs only inside a story.
+   Christmas Eve and New Year's Eve: post 11:00 instead of 18:00.
 4. **Measure after every 10 uploads** (vidIQ `user_videos`, cheap): keep the hooks/legends with the best retention and views, drop the rest; write the finding into `patterns.md`.
 5. **Before applying:** set weak or near-duplicate videos to private; About page: "Eigene Geschichten, eigene 3D-Animation, eigene Stimme"; channel trailer = the best story. Apply once both series show variety.
 6. After a rejection: fix the named reason, wait the 30 days, re-apply with ≥ 10 new clearly different videos.
