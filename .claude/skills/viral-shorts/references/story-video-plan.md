@@ -102,3 +102,18 @@ Example (own story, `examples/horror.topic.json`): footprints lead AWAY from the
 
 The user's story voice (`"voice": "story"`), 1st person, calm, ~2.4 words/s; pauses 0.5–1.3 s before every turn
 (`pause_after`), knocks placed in those pauses (`knock_after`).
+
+## Fakt-oder-Fiktion build notes (Spinnen, 15.12.2026)
+
+- Flow 26 s: flash-forward hook (the creature already at the lips, top-down macro) → room → face → it moves on the
+  duvet → macro legs → it comes at the camera → freeze + comment vote (FAKT|FIKTION buttons, 2 s countdown bar, voice
+  silent, heartbeat) → red stamp + impact → it turns and leaves while the voice explains → "MORGEN: <next claim>" card.
+- Insert the vote silence into the voice wav (ffmpeg atrim/concat at the gap) and shift the later word times.
+- Small creatures: legs as point-to-point cylinders (hip → knee up/out → foot on the cloth); a stop-go walk (bursts) reads
+  creepier than gliding. After replacing a code block check `scene.add(...)` survived (lost once = invisible creature).
+- The hero head is not raycast-solid: height on the duvet from the drape's own height grid (`__drapeH`), on the face
+  from the mouth position (`P0.mO`) — never a raycast. Closed eyes: setExpr "frozen" then eyes scale y 0.07.
+- Look per video must differ (policy): Spinnen = teal/green duvet, warm nightlight, yellow/black overlays; Tag 1 = red
+  duvet, blue moon, red badge.
+- Render: `-w 4` on 4 cores (same pixels, faster than auto's 2); start it detached (`setsid nohup … & disown`) so no
+  tool timeout can kill a 3-hour render.
