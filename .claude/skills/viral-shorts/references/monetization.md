@@ -12,6 +12,11 @@ Our risk order: photo rankings (`build.py`, Commons pictures) = highest · one t
 
 ## The plan until monetization
 
+**User priorities (binding, in this order):** 1. get monetized (every Short original, high quality, clearly
+different); 2. fast views and subscribers (hooks, cliffhanger series, split-opinion topics); 3. frequency and
+schedule, only as far as 1 and 2 allow. Speed-ups (render settings) only when side-by-side stills show no visible
+loss; otherwise fewer Shorts per day.
+
 1. **One channel identity.** Main series (≈ 70 %): German folklore horror stories in our 3D look with the user's own voice (`horror3d`, `voice: story`), numbered "Legende #N". Second series (≈ 30 %): 3D facts / versus (`race3d` or new three.js sets, `voice: tief`). No more photo rankings until monetized (they stay as an option for later).
 2. **Every Short differs in ≥ 3 of:** legend/topic, set (room, farmhouse, ship, forest, city), people, ritual object, proof, final reveal, camera poses, colour. Never reuse a script structure word for word. Track used legends in `references/patterns.md`.
 3. **Cadence and times (DE, agreed Dec 2026):** volume is not penalised (each Short is tested on its own) and
