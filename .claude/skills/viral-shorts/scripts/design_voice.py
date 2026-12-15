@@ -1,7 +1,7 @@
 """Second voices without cloning anyone: Qwen3-TTS VoiceDesign speaks from a text description.
 
-Usage: <venv>/bin/python design_voice.py <preset> OUT.wav "Text" [OUT2.wav "Text 2" ...]
-Presets (see references/story-video-plan.md "Voices"): kreatur, fof, fluester.
+Usage: <venv>/bin/python design_voice.py PRESET OUT.wav "Text" [PRESET2 OUT2.wav "Text 2" ...]
+Presets (see references/story-video-plan.md "Voices"): kreatur, papa, fluester, fof — or a free description.
 """
 import sys, time
 import numpy as np, soundfile as sf, torch
@@ -14,15 +14,18 @@ PRESETS = {
     # Fakt-oder-Fiktion host: clear, mysterious, a bit faster
     "fof": "Ein deutscher Erzähler um die 35, mittlere bis tiefe Stimme, klar und deutlich, geheimnisvoll und "
            "spannend wie ein Mystery-Moderator, mittleres Tempo, sachlich aber mit Neugier.",
+    # the real parent (phone message): warm, tired, normal - the contrast makes the door voice wrong
+    "papa": "Ein müder, warmer deutscher Vater um die 45, ruhige normale Stimme, liebevoll, spricht eine Sprachnachricht "
+            "aus der Nachtschicht, leicht gedämpft wie am Telefon.",
     # whispered key line for a story
     "fluester": "Eine leise geflüsterte männliche Stimme, sehr nah am Ohr, langsam, gehaucht, ohne Stimmton.",
 }
-preset, jobs = sys.argv[1], list(zip(sys.argv[2::2], sys.argv[3::2]))
+jobs = list(zip(sys.argv[1::3], sys.argv[2::3], sys.argv[3::3]))
 torch.manual_seed(7)
 t = time.time()
 m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", device_map="cpu", dtype=torch.float32)
 print("loaded", round(time.time() - t), "s", flush=True)
-for out, text in jobs:
+for preset, out, text in jobs:
     t = time.time()
     w, sr = m.generate_voice_design(text=text, instruct=PRESETS.get(preset, preset), language="German")
     a = np.asarray(w[0], dtype=np.float32).reshape(-1)

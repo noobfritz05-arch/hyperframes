@@ -117,3 +117,16 @@ The user's story voice (`"voice": "story"`), 1st person, calm, ~2.4 words/s; pau
   duvet, blue moon, red badge.
 - Render: keep auto workers (2) — `-w 4` on 4 cores failed (page busy > 45 s per frame with swiftshader); set PRODUCER_PAGE_UNRESPONSIVE_TIMEOUT_MS=300000 and start it detached (`setsid nohup … & disown`) so no
   tool timeout can kill a 3-hour render.
+
+## Voices per role (15.12.2026, `scripts/design_voice.py`, Qwen3-TTS VoiceDesign = described voices, nobody cloned)
+
+- Narrator of stories = channel voice (clone of the user's own voice). Fakt oder Fiktion = preset `fof` (own host voice).
+- Lines of characters get their own voice, cut into the narrator track at the narrator's pause:
+  `kreatur` (thing imitating a parent, through the door: asetrate 0.93, highpass 140, lowpass 2600, short aecho,
+  loudnorm -19), `papa` (real parent as voice message: atempo 1.2, band 320–3400 Hz phone, -18), `fluester`
+  (whispered key line, dry and close, compressor ratio 5, -16 — louder than you'd think, a whisper drowns otherwise).
+  Narrator -15 LUFS, drone ~-30, impact on the scare word right after a silence.
+- The contrast is the scare: the door voice says "Mach auf, schnell!", the real Papa's calm message says he is at work.
+- Trim each TTS line (silenceremove both ends), check its words with whisper, then concat with 0.25–0.6 s gaps;
+  remap the shot list with a piecewise time map (`mapT`) instead of rewriting every shot.
+- Titles: the big question shows 0–3.7 s and again with the vote at the end, not the whole video. No "Rauhnacht" in Teil 1.
