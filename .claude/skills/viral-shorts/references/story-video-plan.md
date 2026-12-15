@@ -53,6 +53,12 @@ We take its structure and clarity, not its look one to one: our videos stay 3D, 
   (danger words red), white flash on the hit, end card "Schreib's in die Kommentare – Teil 2".
 - **Sound:** knocks/drone/buzz generated with numpy; `assets/sfx/*.wav` for impact, whoosh, heartbeat.
   The template's `*.mp3` are 130-byte placeholders and break the audio mix: delete them.
+- **Stand out (checked against the market):** (1) own twist, never a known creepypasta ending ("Mama ruft, schreibt
+  aber, sie ist auf Arbeit" is worn out) — prefer a twist built from the world rule itself, e.g. "it knocks once
+  more than there are people in the house" + a message that one person is away = someone extra is inside;
+  (2) one recurring named creature across the series (name in the badge, same look every episode) so viewers
+  recognise and follow it; (3) scarier creature: slow, then jerky head snaps (step easing, no smooth sway), the
+  grin shown late (first on the whisper/hit), eyes/teeth only in close-up. Each episode still differs in ≥ 3 points.
 - **Graphics engine:** use the satire skill's character and set kit (`banal-satire-video/template/lib`:
   `makeChar`, prop library, `drift` camera, flashes + shake, `check_frames.mjs`) instead of `horror3d.js` people.
 
