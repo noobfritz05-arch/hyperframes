@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-"""Build a 3D POV horror Short ("Um 3:07 klopft es an deiner Tür") from topic.json + voice timings.
+"""Build a 3D POV horror story Short from topic.json + voice timings (template "horror3d").
 
 usage: build_horror.py <project_dir>
-needs: topic.json (template horror3d, beats, message, cta), assets/lines.json, assets/voice.wav
-writes: index.html, compositions/scene.html (HUD), compositions/captions.html, assets/sfx/*, assets/music/drone.wav, upload.json
-Arc (see references/patterns.md "Horror POV"): sound-first hook (3 knocks before the first word), everyday setting,
-twist via the phone, silence + heartbeat, slow climax (handle turns, door opens a gap, eyes), yes/no CTA, last frame =
-frame 0 so it loops into the knocks again. Suspense only: no weapons, no blood (advertiser-friendly).
+needs: topic.json (lines, shots, events, clock, screens, cta), assets/lines.json, assets/voice.wav
+writes: index.html, compositions/scene.html (HUD + phone screens), compositions/captions.html,
+        assets/sfx/* (code-made knock, buzz, ring, creak), assets/music/drone.wav, upload.json
+Arc (references/patterns.md "Horror POV"): sound-first hook (3 knocks before the first word), a ticking clock,
+twist chain told through full-screen phone screens (message -> unknown caller -> last message), silence before
+each turn, a final twist that re-reads the start, yes/no CTA, last frame = frame 0. No weapons, no blood.
+topic keys:
+  shots   [[line, pose, blend?]]  poses: bed window low clock door handle gap wardrobe wardrobeClose (hard cut if no blend)
+  events  {feet, lightsout, handle, dark, dooropen, wardrobe, knock, cta}: line numbers (all optional but cta)
+  clock   [["03:07", line], ...]  the time on the clock + HUD pill from that line on
+  screens [{type lock|call|chat, line, lead, until, answer?, reveal?, time?, date?, from, text?}]  phone screen from
+          line start + lead until line `until` starts; a call switches to "answered" at line `answer`; a chat bubble pops at line `reveal`
 """
 import json, sys, html, re, shutil, wave
 from pathlib import Path
@@ -18,56 +25,134 @@ P = Path(sys.argv[1])
 T = json.loads((P / "topic.json").read_text())
 L0 = json.loads((P / "assets/lines.json").read_text())
 O = 1.45  # voice offset: the video opens with three knocks
-L = [dict(x, start=x["start"] + O, end=x["end"] + O) for x in L0]
-END = round(L[-1]["end"] + 1.5, 2)
+L = [dict(x, start=round(x["start"] + O, 3), end=round(x["end"] + O, 3)) for x in L0]
+END = round(L[-1]["end"] + 1.6, 2)
 LOOP = round(END - 0.6, 2)
 W, H = 1080, 1920
 esc = html.escape
 acc = T.get("accent", "#FF3B30")
-b = {k: L[v]["start"] for k, v in T["beats"].items()}
+ls = lambda i: L[i]["start"]
+ev = T["events"]
+b = {k: ls(v) for k, v in ev.items()}
 KN = [0.15, 0.62, 1.09]
-STING = L[T["beats"]["climax"]]["end"] - 0.05
-D = {"b": b, "knocks": KN, "sting": STING, "loop": LOOP, "end": END, "clock": T.get("clock", "3:07")}
+KN2 = [L[ev["knock"] - 1]["end"] + d for d in (0.15, 0.55, 0.95)] if "knock" in ev else []
+STING = b["knock"] - 0.1 if "knock" in ev else L[-2]["end"]
+def blend(i, s):
+    if len(s) > 2:
+        return s[2]
+    return 0.5 if i and s[1].startswith("wardrobe") and not T["shots"][i - 1][1].startswith("wardrobe") else 0
+shots = [[0 if i == 0 else ls(s[0]), s[1], blend(i, s)] for i, s in enumerate(T["shots"])]
+scr = []
+for s in T.get("screens", []):
+    t0 = ls(s["line"]) + s.get("lead", 0)
+    scr.append(dict(s, t0=round(t0, 2), t1=round(ls(s["until"]) - 0.1, 2), ta=round(ls(s["answer"]), 2) if "answer" in s else None,
+                    tr=round(ls(s["reveal"]), 2) if "reveal" in s else round(t0 + 1.1, 2)))
+clock = [[0 if i == 0 else ls(ln), c] for i, (c, ln) in enumerate(T["clock"])]
+D = {"b": b, "knocks": KN + KN2, "sting": round(STING, 2), "loop": LOOP, "end": END, "shots": shots,
+     "glow": [[s["t0"], s["t1"]] for s in scr], "clockTimes": clock + [[LOOP, clock[0][1]]]}
 
-# ---------- HUD: tease chip, phone notification, CTA, flash, fiction label ----------
-m = T["message"]
+# ---------- HUD: hook title, clock pill, phone screens, CTA ----------
+def screen_html(i, s):
+    top = f'<div class="sb"><span>{esc(s.get("time", ""))}</span><span>▮▮ ▭</span></div>'
+    if s["type"] == "lock":
+        body = (f'<div class="date">{esc(s.get("date", ""))}</div><div class="big">{esc(s.get("time", ""))}</div>'
+                f'<div class="note" id="note{i}"><div class="av">{esc(s["from"][:1])}</div><div><b>{esc(s["from"])} ❤️</b><em>jetzt</em>'
+                f'<p>{esc(s["text"])}</p></div></div>')
+    elif s["type"] == "call":
+        body = (f'<div class="caller">{esc(s["from"])}</div><div class="sub" id="csub{i}">Mobil</div><div class="avb">👤</div>'
+                f'<div class="wave" id="wave{i}">{"".join("<i></i>" for _ in range(18))}</div>'
+                f'<div class="btns" id="btns{i}" data-layout-allow-safe-zone><span class="r">✕</span><span class="g">✆</span></div>'
+                f'<div class="btns one" id="end{i}" data-layout-allow-safe-zone><span class="r">✕</span></div>')
+    else:
+        body = (f'<div class="hd"><div class="av">?</div>{esc(s["from"])}</div><div class="day">Heute {esc(s.get("time", ""))}</div>'
+                f'<div class="typing" id="typ{i}"><i></i><i></i><i></i></div><div class="bub" id="bub{i}">{esc(s["text"])}</div>')
+    return f'<div class="scr scr-{s["type"]}" id="scr{i}">{top}{body}</div>'
+
 scene = f"""<template>
 <style>
 #scene{{position:absolute;inset:0;font-family:Inter,sans-serif;color:#fff;overflow:hidden}}
 #vig{{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 45%,#000c 100%)}}
-#tease{{position:absolute;left:0;right:0;top:330px;text-align:center;font:700 120px/1 Oswald,sans-serif;color:{acc};letter-spacing:6px;text-shadow:0 0 40px #ff000088}}
+#dim{{position:absolute;inset:0;background:#02040a;opacity:0}}
+#tease{{position:absolute;left:0;right:0;top:340px;text-align:center;font:700 120px/1 Oswald,sans-serif;color:{acc};letter-spacing:6px;text-shadow:0 0 40px #ff000088}}
 #tease small{{display:block;font:800 34px/1.4 Inter,sans-serif;color:#fff;letter-spacing:4px}}
-#phone{{position:absolute;left:170px;right:220px;top:470px;height:250px;background:#1d1f26ee;border-radius:36px;padding:34px 40px;box-shadow:0 20px 60px #000a;opacity:0}}
-#phone .app{{font:600 30px/1 Inter,sans-serif;color:#9aa0ad;display:flex;justify-content:space-between}}
-#phone .from{{font:800 44px/1.3 Inter,sans-serif;margin-top:20px}}
-#phone .txt{{font:500 36px/1.3 Inter,sans-serif;color:#e6e6e6;margin-top:4px}}
-#cta{{position:absolute;left:70px;right:70px;top:420px;text-align:center;opacity:0}}
-#cta .big{{font:700 96px/1.05 Oswald,sans-serif;color:#fff;text-shadow:0 6px 0 #000}}
+#clk{{position:absolute;left:64px;top:300px;padding:8px 18px;background:#000a;border:2px solid {acc}55;border-radius:12px;font:700 46px/1 "Courier New",monospace;color:{acc};text-shadow:0 0 18px {acc};opacity:0}}
+#phone{{position:absolute;left:190px;width:640px;top:330px;height:1320px;border-radius:84px;background:#0b0c10;border:14px solid #22252c;box-shadow:0 30px 90px #000,0 0 0 3px #3a3e48;overflow:hidden;opacity:0}}
+#phone .isl{{position:absolute;left:50%;top:22px;width:170px;height:46px;margin-left:-85px;background:#000;border-radius:30px;z-index:3}}
+#phone .scr{{position:absolute;inset:0;opacity:0;padding:0 44px}}
+#phone .sb{{display:flex;justify-content:space-between;padding:30px 16px 0;font:700 28px/1 Inter,sans-serif;color:#ddd}}
+.scr-lock{{background:linear-gradient(#1b2a4a,#0b1020)}}
+.scr-lock .date{{text-align:center;margin-top:90px;font:600 30px/1 Inter,sans-serif;color:#cfd6e6}}
+.scr-lock .big{{text-align:center;font:300 150px/1.1 Inter,sans-serif;color:#eef2ff}}
+.scr-lock .note{{display:flex;gap:18px;margin-top:70px;background:#e9ecf3ee;color:#111;border-radius:30px;padding:24px}}
+.scr-lock .note b{{font:800 30px/1.2 Inter,sans-serif}} .scr-lock .note em{{float:right;font:500 28px Inter;color:#777;font-style:normal}}
+.scr-lock .note p{{font:500 30px/1.3 Inter,sans-serif;margin-top:6px;width:390px}}
+.av{{flex:none;width:64px;height:64px;border-radius:50%;background:#7b8296;color:#fff;font:800 32px/64px Inter;text-align:center}}
+.scr-call{{background:linear-gradient(#20232b,#0d0e12);text-align:center}}
+.scr-call .caller{{margin-top:140px;font:500 54px/1.15 Inter,sans-serif}}
+.scr-call .sub{{margin-top:14px;font:500 32px/1 Inter;color:#9aa0ad}}
+.scr-call .avb{{width:190px;height:190px;margin:70px auto 0;border-radius:50%;background:#555b68;font:110px/190px sans-serif}}
+.scr-call .wave{{display:flex;gap:9px;justify-content:center;align-items:center;height:120px;margin-top:60px;opacity:0}}
+.scr-call .wave i{{display:block;width:9px;height:100px;border-radius:5px;background:#7fb2ff;transform:scaleY(.15)}}
+.scr-call .btns{{position:absolute;left:0;right:0;top:960px;display:flex;justify-content:space-around;padding:0 60px}}
+.scr-call .btns span{{width:130px;height:130px;border-radius:50%;font:700 60px/130px Inter;color:#fff}}
+.scr-call .r{{background:#ff3b30}} .scr-call .g{{background:#34c759}}
+.scr-call .one{{opacity:0;justify-content:center}}
+.scr-chat{{background:#0d0e12}}
+.scr-chat .hd{{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 0 26px;margin:0 -44px;background:#1a1c22;font:700 30px/1 Inter}}
+.scr-chat .day{{text-align:center;margin:40px 0;font:500 28px Inter;color:#888}}
+.scr-chat .bub{{display:inline-block;max-width:430px;background:#2c2f37;border-radius:30px;padding:22px 28px;font:500 36px/1.3 Inter;opacity:0}}
+.scr-chat .typing{{display:inline-flex;gap:10px;background:#2c2f37;border-radius:30px;padding:24px 28px;position:absolute;opacity:0}}
+.scr-chat .typing i{{width:16px;height:16px;border-radius:50%;background:#999}}
+#cta{{position:absolute;left:60px;right:200px;top:420px;text-align:center;opacity:0}}
+#cta .big{{font:700 84px/1.05 Oswald,sans-serif;color:#fff;text-shadow:0 6px 0 #000}}
 #cta .small{{margin-top:22px;display:inline-block;background:{acc};color:#fff;font:800 38px/1 Inter,sans-serif;padding:16px 28px;border-radius:16px}}
-#fic{{position:absolute;right:210px;top:1200px;font:600 28px/1 Inter,sans-serif;color:#ffffff66}}
+#fic{{position:absolute;right:210px;top:1205px;font:600 28px/1 Inter,sans-serif;color:#ffffffaa}}
 #flash{{position:absolute;inset:0;background:{acc};opacity:0;mix-blend-mode:screen}}
 </style>
 <div id="scene" data-composition-id="scene" data-width="{W}" data-height="{H}">
   <div id="vig"></div>
+  <div id="dim"></div>
   <div id="tease" data-layout-allow-overlap>{esc(T["title"])}<small>NICHT AUFMACHEN</small></div>
-  <div id="phone" data-layout-allow-overlap><div class="app"><span>NACHRICHTEN</span><span>{esc(T.get("clock","3:07"))}</span></div><div class="from">{esc(m["from"])} ❤️</div><div class="txt">{esc(m["text"])}</div></div>
+  <div id="clk" data-layout-allow-overlap>{esc(clock[0][1])}</div>
+  <div id="phone" data-layout-allow-overlap data-layout-allow-overflow><div class="isl"></div>{"".join(screen_html(i, s) for i, s in enumerate(scr))}</div>
   <div id="cta" data-layout-allow-overlap><div class="big">{esc(T["cta"]["big"])}</div><div class="small">{esc(T["cta"]["small"])}</div></div>
   <div id="fic">Fiktive Geschichte</div>
   <div id="flash"></div>
 </div>
 <script>
 {{
-const D = {json.dumps(D)};
+const D = {json.dumps(D)}, SC = {json.dumps([{k: s.get(k) for k in ("type", "t0", "t1", "ta", "tr")} for s in scr])};
 const tl = gsap.timeline({{paused:true}});
-D.knocks.forEach(k => tl.fromTo("#tease",{{scale:1.08}},{{scale:1,duration:0.2,ease:"power4.out",immediateRender:false}},k));
-tl.to("#tease",{{opacity:0,y:-40,duration:0.3,ease:"power4.in"}},D.b.feet-0.3);
-tl.fromTo("#phone",{{y:500,opacity:1}},{{y:0,opacity:1,duration:0.45,ease:"power4.out",immediateRender:false}},D.b.phone);
-tl.to("#phone",{{x:[0,-8,8,-8,8,0],duration:0.4}},D.b.phone+0.45);
-tl.to("#phone",{{y:1500,duration:0.35,ease:"power4.in"}},D.b.silence-0.1);
-tl.set("#phone",{{opacity:0}},D.b.silence+0.3);
-tl.fromTo("#flash",{{opacity:0.75}},{{opacity:0,duration:0.6,ease:"power2.out",immediateRender:false}},D.sting);
+D.knocks.slice(0,3).forEach(k => tl.fromTo("#tease",{{scale:1.08}},{{scale:1,duration:0.2,ease:"power4.out",immediateRender:false}},k));
+tl.to("#tease",{{opacity:0,y:-40,duration:0.3,ease:"power4.in"}},2.6);
+tl.fromTo("#clk",{{opacity:0,x:-30}},{{opacity:1,x:0,duration:0.35,ease:"power4.out",immediateRender:false}},2.75);
+D.clockTimes.slice(1,-1).forEach(([t,v]) => {{ tl.set("#clk",{{textContent:v}},t); tl.fromTo("#clk",{{scale:1.35}},{{scale:1,duration:0.4,ease:"power4.out",immediateRender:false}},t); }});
+SC.forEach((s,i) => {{
+  const el = "#scr"+i;
+  tl.set(el,{{opacity:1}},s.t0); tl.set(el,{{opacity:0}},s.t1+0.4);
+  tl.fromTo("#phone",{{y:1400,opacity:1}},{{y:0,opacity:1,duration:0.45,ease:"power4.out",immediateRender:false}},s.t0);
+  tl.to("#phone",{{y:1700,duration:0.35,ease:"power4.in"}},s.t1); tl.set("#phone",{{opacity:0}},s.t1+0.36);
+  tl.fromTo("#dim",{{opacity:0}},{{opacity:0.55,duration:0.3,immediateRender:false}},s.t0); tl.to("#dim",{{opacity:0,duration:0.3}},s.t1);
+  if (s.type==="lock") tl.fromTo("#note"+i,{{y:-60,opacity:0}},{{y:0,opacity:1,duration:0.35,ease:"power4.out",immediateRender:false}},s.t0+0.45);
+  if (s.type==="chat") {{
+    tl.fromTo("#typ"+i,{{opacity:0}},{{opacity:1,duration:0.15,immediateRender:false}},s.t0+0.35);
+    tl.set("#typ"+i,{{opacity:0}},s.tr);
+    tl.fromTo("#bub"+i,{{opacity:0,scale:0.8}},{{opacity:1,scale:1,duration:0.25,ease:"back.out(1.6)",immediateRender:false}},s.tr);
+  }}
+  if (s.type==="call") {{
+    tl.fromTo("#btns"+i+" .g",{{scale:1}},{{scale:1.12,duration:0.3,repeat:Math.max(1,Math.floor((s.ta-s.t0)/0.3)-1),yoyo:true,immediateRender:false}},s.t0+0.45);
+    tl.set("#btns"+i,{{opacity:0}},s.ta); tl.set("#end"+i,{{opacity:1}},s.ta); tl.set("#wave"+i,{{opacity:1}},s.ta);
+    const o = {{t:0}}, sub = document.querySelector("#csub"+i), bars = document.querySelectorAll("#wave"+i+" i");
+    tl.to(o,{{t:s.t1-s.ta,duration:s.t1-s.ta,ease:"none",onUpdate:()=>{{
+      sub.textContent = "00:0"+Math.floor(o.t);
+      bars.forEach((b,k)=>{{ b.style.transform = "scaleY("+(0.15+0.85*Math.abs(Math.sin(o.t*9+k*1.7)*Math.sin(o.t*2.3+k)))+")"; }});
+    }}}},s.ta);
+  }}
+}});
+tl.fromTo("#flash",{{opacity:0.7}},{{opacity:0,duration:0.6,ease:"power2.out",immediateRender:false}},D.sting);
 tl.fromTo("#cta",{{y:120,opacity:0}},{{y:0,opacity:1,duration:0.45,ease:"power4.out",immediateRender:false}},D.b.cta);
 tl.to("#cta",{{opacity:0,duration:0.25,ease:"power2.in"}},D.loop-0.25);
+tl.to("#clk",{{opacity:0,duration:0.2}},D.loop-0.2);
 tl.fromTo("#tease",{{y:0,opacity:0}},{{y:0,opacity:1,duration:0.2,immediateRender:false}},D.loop);
 window.__timelines["scene"] = tl;
 }}
@@ -75,13 +160,15 @@ window.__timelines["scene"] = tl;
 </template>
 """
 
-# ---------- captions: 1-2 words, key words in the accent colour ----------
+# ---------- captions: story style (sentence case, up to 3 words / 20 chars, key words in the accent colour) ----------
 groups = []
 for ln in L:
     chunks, cur = [], []
     for w in ln["text"].split():
+        if cur and (len(cur) == 3 or len(" ".join(cur + [w])) > 20):
+            chunks.append(cur); cur = []
         cur.append(w)
-        if len(cur) == 2 or re.search(r"[.:?!,]$", w):
+        if re.search(r"[.:?!,]$", w):
             chunks.append(cur); cur = []
     if cur:
         chunks.append(cur)
@@ -90,22 +177,21 @@ for ln in L:
         d = span * len(" ".join(c)) / total
         groups.append({"text": " ".join(c), "start": round(t, 3), "end": round(t + d, 3)}); t += d
 KEY = {w.lower() for w in T.get("highlight", [])}
-cap = lambda text: " ".join(f'<span class="hl">{esc(w)}</span>' if re.sub(r"[^\w-]", "", w.lower()) in KEY else esc(w) for w in text.split())
-fit = lambda t: f' style="font-size:{int(72 * 18 / len(t))}px"' if len(t) > 18 else ""
+cap = lambda text: " ".join(f'<span class="hl">{esc(w)}</span>' if re.sub(r"[^\w'-]", "", w.lower()) in KEY else esc(w) for w in text.split())
 captions = f"""<template>
 <style>
 #captions{{position:absolute;inset:0}}
-#captions .cg{{position:absolute;left:60px;right:200px;top:1080px;text-align:center;font:700 72px/1.1 Oswald,sans-serif;color:#fff;text-transform:uppercase;opacity:0;white-space:nowrap;-webkit-text-stroke:10px #000;paint-order:stroke fill}}
+#captions .cg{{position:absolute;left:60px;right:200px;top:1100px;text-align:center;font:800 64px/1.1 Inter,sans-serif;color:#fff;opacity:0;white-space:nowrap;-webkit-text-stroke:9px #000;paint-order:stroke fill;text-shadow:0 4px 14px #000}}
 #captions .hl{{color:{acc}}}
 </style>
-<div id="captions" data-composition-id="captions" data-width="{W}" data-height="{H}">{"".join(f'<div class="cg" id="cg{i}"{fit(g["text"])}>{cap(g["text"])}</div>' for i, g in enumerate(groups))}</div>
+<div id="captions" data-composition-id="captions" data-width="{W}" data-height="{H}">{"".join(f'<div class="cg" id="cg{i}">{cap(g["text"])}</div>' for i, g in enumerate(groups))}</div>
 <script>
 {{
 const G = {json.dumps(groups)};
 const tl = gsap.timeline({{paused:true}});
 G.forEach((g,i)=>{{
   const el = "#cg"+i;
-  tl.fromTo(el,{{opacity:0,scale:0.85}},{{opacity:1,scale:1,duration:0.12,ease:"power2.out"}},g.start);
+  tl.fromTo(el,{{opacity:0,y:14}},{{opacity:1,y:0,duration:0.12,ease:"power2.out"}},g.start);
   tl.to(el,{{opacity:0,duration:0.08,ease:"power2.in"}},Math.max(g.start+0.14,g.end-0.08));
   tl.set(el,{{opacity:0,visibility:"hidden"}},g.end);
 }});
@@ -115,54 +201,75 @@ window.__timelines["captions"] = tl;
 </template>
 """
 
-# ---------- code-made sounds: knock, phone buzz, handle creak, drone bed ----------
+# ---------- code-made sounds ----------
 SR = 48000
 def save(name, x, folder="sfx"):
     (P / f"assets/{folder}").mkdir(parents=True, exist_ok=True)
     x = x / (np.abs(x).max() + 1e-9) * 0.9
     with wave.open(str(P / f"assets/{folder}/{name}.wav"), "w") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32000).astype(np.int16).tobytes())
-    return len(x) / SR
 rng = np.random.default_rng(3)
-def lp(x, a):  # one-pole low-pass
-    y = np.empty_like(x); s = 0.0
-    for i, v in enumerate(x):
-        s += a * (v - s); y[i] = s
-    return y
+def lp(x, a):  # one-pole low-pass as a truncated exponential kernel (numpy only)
+    k = a * (1 - a) ** np.arange(int(8 / a))
+    return np.convolve(x, k)[: len(x)]
 t = np.arange(int(0.35 * SR)) / SR
-knock = (np.sin(2 * np.pi * 95 * t) * np.exp(-t * 28) + 0.6 * np.sin(2 * np.pi * 180 * t) * np.exp(-t * 45)
-         + lp(rng.standard_normal(len(t)), 0.15) * np.exp(-t * 60) * 1.5)
-dur = {"knock": save("knock", np.tanh(knock * 1.6))}
+save("knock", np.tanh(1.6 * (np.sin(2 * np.pi * 95 * t) * np.exp(-t * 28) + 0.6 * np.sin(2 * np.pi * 180 * t) * np.exp(-t * 45)
+                              + lp(rng.standard_normal(len(t)), 0.15) * np.exp(-t * 60) * 1.5)))
 t = np.arange(int(1.1 * SR)) / SR
 gate = ((t % 0.55) < 0.38).astype(float)
-dur["buzz"] = save("buzz", (np.sign(np.sin(2 * np.pi * 150 * t)) * 0.4 + np.sin(2 * np.pi * 300 * t) * 0.3) * gate * lp(gate, 0.01))
-t = np.arange(int(2.0 * SR)) / SR
-f = 260 + 120 * np.sin(t * 2.3) + 60 * t
+save("buzz", (np.sign(np.sin(2 * np.pi * 150 * t)) * 0.4 + np.sin(2 * np.pi * 300 * t) * 0.3) * lp(gate, 0.01))
+t = np.arange(int(4.0 * SR)) / SR  # ringtone: two soft bell notes, repeated
+ring = np.zeros_like(t)
+for k0 in np.arange(0, 4, 1.0):
+    for dt, f in ((0, 988), (0.18, 1319)):
+        m = t >= k0 + dt; tt = t[m] - k0 - dt
+        ring[m] += np.sin(2 * np.pi * f * tt) * np.exp(-tt * 6) + 0.3 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt * 9)
+save("ring", ring)
+t = np.arange(int(2.4 * SR)) / SR
+f = 240 + 110 * np.sin(t * 2.1) + 50 * t
 cr = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 23 * t)))
-dur["creak"] = save("creak", lp(cr * (rng.random(len(t)) > 0.3), 0.3) * np.minimum(1, t / 0.2) * np.minimum(1, (2 - t) / 0.4))
-# drone: low detuned pair + wind noise; gone in the silence, swells into the climax, quiet under the CTA
-t = np.arange(int(END * SR)) / SR
+save("creak", lp(cr * (rng.random(len(t)) > 0.3), 0.3) * np.minimum(1, t / 0.2) * np.minimum(1, (2.4 - t) / 0.5))
+t = np.arange(int(END * SR)) / SR  # drone bed that breathes with the story
 dr = (np.sin(2 * np.pi * 55 * t) + np.sin(2 * np.pi * 58.3 * t) * 0.8 + np.sin(2 * np.pi * 110.7 * t) * 0.3
       + lp(rng.standard_normal(len(t)), 0.02) * 6 * (0.6 + 0.4 * np.sin(t * 0.7)))
-hi = np.sin(2 * np.pi * 932 * t) * 0.08 + np.sin(2 * np.pi * 988 * t) * 0.08  # dissonant high pair for the climax
-env = np.interp(t, [0, 1.4, b["silence"] - 0.2, b["silence"] + 0.3, b["climax"], STING, STING + 0.4, b["cta"] + 0.5, LOOP, END],
-                [0.5, 0.7, 0.9, 0.0, 0.25, 1.0, 0.5, 0.45, 0.6, 0.5])
-henv = np.interp(t, [0, b["climax"], STING, STING + 0.3, END], [0, 0, 1, 0, 0])
+hi = np.sin(2 * np.pi * 932 * t) * 0.08 + np.sin(2 * np.pi * 988 * t) * 0.08
+pts = [(0, 0.5), (1.4, 0.7)]
+for k in ("lightsout", "dark"):
+    if k in ev:
+        e = L[ev[k]]["end"]
+        pts += [(e - 0.2, 0.9), (e + 0.1, 0.0), (e + 0.9, 0.0), (e + 1.6, 0.8)]
+pts += [(STING - 0.05, 1.0), (STING + 0.5, 0.5), (LOOP, 0.6), (END, 0.5)]
+pts.sort()
+env = np.interp(t, [p[0] for p in pts], [p[1] for p in pts])
+henv = np.interp(t, [0, STING - 0.01, STING, STING + 0.4, END], [0, 0, 1, 0, 0])
 save("drone", (dr * env + hi * henv * 6) * 0.5, "music")
-(P / "assets/sfx").mkdir(parents=True, exist_ok=True)
 for name in ("heartbeat", "stinger", "whoosh1", "whoosh2"):
     if (SK / f"assets/sfx/{name}.wav").exists():
         shutil.copy(SK / f"assets/sfx/{name}.wav", P / f"assets/sfx/{name}.wav")
 def secs(name):
     with wave.open(str(P / f"assets/sfx/{name}.wav")) as w:
         return w.getnframes() / w.getframerate()
-sfx = [("knock", k, 1.0) for k in KN]
-sfx += [("buzz", b["phone"] - 0.15, 0.7), ("heartbeat", L[T["beats"]["silence"]]["end"] - 0.05, 0.9),
-        ("creak", b["climax"] + 0.1, 0.55), ("stinger", STING, 0.85), ("whoosh2", b["cta"] - 0.12, 0.4), ("whoosh1", b["stand"], 0.25)]
+sfx = [("knock", k, 1.0) for k in KN] + [("knock", k, 0.8) for k in KN2]
+for s in scr:
+    if s["type"] in ("lock", "chat"):
+        sfx.append(("buzz", s["t0"] - 0.3, 0.6))
+    if s["type"] == "call" and s["ta"]:
+        sfx.append(("ring", s["t0"], 0.35))
+if "lightsout" in ev:
+    sfx.append(("heartbeat", L[ev["lightsout"]]["end"] - 0.05, 0.9))
+if "handle" in ev:
+    sfx.append(("creak", b["handle"] + 0.5, 0.35))
+if "wardrobe" in ev:
+    sfx += [("whoosh2", b["wardrobe"] - 0.1, 0.35), ("creak", b["wardrobe"] + 0.6, 0.6)]
+sfx += [("stinger", STING, 0.85), ("whoosh1", b["cta"] - 0.12, 0.35)]
 sfx = [x for x in sfx if (P / f"assets/sfx/{x[0]}.wav").exists()]
-audio = "".join(f'<audio id="sfx{n}" src="assets/sfx/{f}.wav" data-start="{t0:.2f}" data-duration="{secs(f):.2f}" data-track-index="{3 + n % 2}" data-volume="{v}"></audio>'
-                for n, (f, t0, v) in enumerate(sfx))
-audio += f'<audio id="music" src="assets/music/drone.wav" data-start="0" data-duration="{END}" data-track-index="5" data-volume="0.22"></audio>'
+audio = ""
+for n, (f, t0, v) in enumerate(sfx):
+    d = secs(f)
+    if f == "ring":
+        d = min(d, next(s["ta"] - s["t0"] for s in scr if s["type"] == "call"))
+    audio += f'<audio id="sfx{n}" src="assets/sfx/{f}.wav" data-start="{t0:.2f}" data-duration="{d:.2f}" data-track-index="{3 + n % 3}" data-volume="{v}"></audio>'
+audio += f'<audio id="music" src="assets/music/drone.wav" data-start="0" data-duration="{END}" data-track-index="6" data-volume="0.22"></audio>'
 
 three = (S / "horror3d.js").read_text().replace("__H__", json.dumps(D))
 index = f"""<!doctype html>
@@ -181,7 +288,7 @@ html,body{{width:{W}px;height:{H}px;overflow:hidden;background:#000}}
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{END}" data-width="{W}" data-height="{H}">
-  <canvas id="three" width="{W}" height="{H}" style="position:absolute;left:0;top:0;width:{W}px;height:{H}px"></canvas>
+  <canvas id="three" width="{W}" height="{H}" data-layout-allow-overflow style="position:absolute;left:0;top:0;width:{W}px;height:{H}px"></canvas>
   <div id="scene" data-composition-id="scene" data-composition-src="compositions/scene.html" data-start="0" data-duration="{END}" data-track-index="0" data-track-kind="graphics" data-width="{W}" data-height="{H}"></div>
   <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="{END}" data-track-index="1" data-track-kind="captions" data-width="{W}" data-height="{H}" style="z-index:5"></div>
   <audio id="voice" src="assets/voice.wav" data-start="{O}" data-track-index="2" data-volume="1"></audio>
@@ -205,4 +312,4 @@ desc = (yt.get("description", T["lines"][0]) + "\n\nFiktive Geschichte. Musik & 
         + " ".join("#" + h for h in yt.get("hashtags", ["shorts"])))
 (P / "upload.json").write_text(json.dumps({"title": yt.get("title", T["lines"][0])[:100], "description": desc[:4900],
     "tags": yt.get("tags", []), "made_for_kids": False, "category_id": yt.get("category_id", "24")}, ensure_ascii=False, indent=1))
-print("horror3d", END, "s,", len(groups), "captions,", len(sfx), "sfx")
+print("horror3d", END, "s,", len(groups), "captions,", len(sfx), "sfx,", len(scr), "screens")

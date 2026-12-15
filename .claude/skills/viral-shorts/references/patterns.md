@@ -52,3 +52,11 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - The climax happens slowly (the handle turns by itself over ~2 s) and is shown, not said; payoff is a small detail (two pale eyes in the gap), never gore: suspense stays advertiser-friendly, weapons and blood get limited ads.
 - 3D lessons: a dark room needs strong cool moonlight + hemisphere light and exposure ~1.6, or it reads as black on a phone. Show the object of the climax above the caption line. A door that swings towards the camera hides the gap: film the gap from the handle side. Small bright details (eyes) need about 3 cm spheres with fog off.
 - Narration in the user's own story voice (from their TikTok narrations, ~2.6 words/s, calm and low).
+
+### Horror story reference analysis (Dec 2026, a 142 s German TikTok horror story)
+
+- Twist chain instead of one twist: a harmless explanation, a phone message that disproves it, an unknown caller who knows too much, a call that turns everything around, a last message that re-reads the first scene. Each twist lands every 15-25 s; the pauses before them are silent.
+- Design: dark navy, desaturated, warm lamp accents; the phone is shown full screen (lock screen with notification, incoming-call screen, active call with waveform, chat bubble) and held like by the viewer; a red digital time pill top left ticks forward (02:09 → 02:10 → 02:13) = real-time pressure; cuts every 3-5 s with slow pushes, close-ups of face, phone, door, lock.
+- Captions for stories: sentence case (not uppercase), 2-4 words, white heavy sans with black stroke, key words red (danger) or blue (phone), mid-lower frame, on top of the phone too.
+- Ending on the phone: the final reveal is a text message on screen, read by the narrator.
+- Our version keeps it as a Short (~55 s, du-form) and our 3D look; the phone message must stay up >= 2 s after it appears (check floor), so pop the bubble when the narrator starts reading it (`reveal`).

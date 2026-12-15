@@ -2,69 +2,123 @@
   "template": "horror3d",
   "voice": "story",
   "title": "3:07 UHR",
-  "clock": "3:07",
   "accent": "#FF3B30",
   "lines": [
-    "Es ist drei Uhr sieben. Jemand klopft an deine Zimmertür.",
-    "Drei Mal. Ganz langsam.",
+    "Drei Uhr sieben. Es klopft an deine Zimmertür. Drei Mal.",
     "Du bist allein zu Hause. Deine Eltern sind übers Wochenende weg.",
-    "Dann hörst du die Stimme deiner Mutter: Schatz, mach bitte auf.",
-    "Du stehst auf. Deine Hand liegt schon auf der Klinke.",
-    "Da vibriert dein Handy.",
-    "Eine Nachricht von Mama: Schlaf gut! Wir sind morgen Abend zurück.",
-    "Hinter der Tür wird es still.",
-    "Dann flüstert die Stimme: Ich weiß, dass du wach bist.",
-    "Würdest du die Tür aufmachen? Ja oder nein?"
+    "Dann flüstert jemand: Schatz, mach auf. Ich bin's, Mama.",
+    "Du willst gerade aufstehen, da leuchtet dein Handy.",
+    "Mama: Schlaf gut! Wir sind morgen Abend zurück.",
+    "Hinter der Tür wird es totenstill.",
+    "Drei Uhr neun. Eine unbekannte Nummer ruft dich an.",
+    "Du gehst ran. Jemand flüstert: Ich sehe dein Handy leuchten.",
+    "Sofort machst du das Display aus. Im Zimmer ist es stockdunkel.",
+    "Dann vibriert es noch ein letztes Mal.",
+    "Nicht an der Tür. Dreh dich um.",
+    "Denn hinter dir, aus deinem Kleiderschrank, klopft es.",
+    "Drei Mal.",
+    "Würdest du dich umdrehen? Ja oder nein?"
   ],
-  "beats": {
-    "feet": 2,
-    "voice": 3,
-    "stand": 4,
-    "phone": 5,
-    "message": 6,
-    "silence": 7,
-    "climax": 8,
-    "cta": 9
-  },
   "pause_after": {
-    "1": 0.6,
-    "5": 0.85,
-    "7": 1.0
+    "0": 0.45,
+    "4": 0.5,
+    "5": 0.95,
+    "8": 1.0,
+    "11": 1.35,
+    "12": 0.6
   },
-  "message": {
-    "from": "Mama",
-    "text": "Schlaf gut! Wir sind morgen Abend zurück."
+  "shots": [
+    [0, "bed"],
+    [1, "window"],
+    [2, "low"],
+    [3, "clock"],
+    [4, "door"],
+    [5, "low"],
+    [6, "clock"],
+    [7, "handle"],
+    [8, "bed"],
+    [9, "door"],
+    [11, "wardrobe"],
+    [12, "wardrobeClose"],
+    [13, "bed"]
+  ],
+  "events": {
+    "feet": 2,
+    "lightsout": 5,
+    "handle": 7,
+    "dark": 8,
+    "wardrobe": 11,
+    "knock": 12,
+    "cta": 13
   },
+  "clock": [
+    ["03:07", 0],
+    ["03:08", 3],
+    ["03:09", 6],
+    ["03:10", 9]
+  ],
+  "screens": [
+    {
+      "type": "lock",
+      "line": 4,
+      "lead": 0.6,
+      "until": 5,
+      "time": "03:08",
+      "date": "Samstag, 12. Dezember",
+      "from": "Mama",
+      "text": "Schlaf gut! Wir sind morgen Abend zurück."
+    },
+    {
+      "type": "call",
+      "line": 6,
+      "lead": -0.9,
+      "until": 8,
+      "answer": 7,
+      "from": "Unbekannte Nummer"
+    },
+    {
+      "type": "chat",
+      "line": 9,
+      "lead": 1.2,
+      "until": 11,
+      "time": "03:10",
+      "from": "Unbekannte Nummer",
+      "text": "Nicht an der Tür. Dreh dich um.",
+      "reveal": 10
+    }
+  ],
   "cta": {
-    "big": "WÜRDEST DU AUFMACHEN?",
+    "big": "WÜRDEST DU DICH UMDREHEN?",
     "small": "JA oder NEIN – in die Kommentare"
   },
   "highlight": [
-    "drei",
-    "Uhr",
     "klopft",
     "allein",
-    "Mutter",
-    "Klinke",
-    "Handy",
     "Mama",
-    "still",
-    "flüstert",
-    "wach",
-    "aufmachen"
+    "Handy",
+    "totenstill",
+    "unbekannte",
+    "leuchten",
+    "stockdunkel",
+    "Tür",
+    "Dreh",
+    "um",
+    "Kleiderschrank",
+    "umdrehen"
   ],
   "yt": {
-    "title": "Um 3:07 Uhr klopft es an deiner Tür… 😨",
-    "description": "Fiktive Gruselgeschichte. Du bist allein zu Hause – und jemand klopft. Würdest du aufmachen?",
+    "title": "Es klopft um 3:07 Uhr – aber nicht an der Tür… 😨",
+    "description": "Fiktive Gruselgeschichte. Du bist allein zu Hause, um 3:07 Uhr klopft es. Würdest du dich umdrehen?",
     "tags": [
       "gruselgeschichte",
       "horror",
       "creepypasta deutsch",
       "3 uhr nachts",
       "pov",
-      "horror story",
+      "horror story deutsch",
       "gruselig",
-      "3d animation"
+      "3d animation",
+      "unbekannte nummer"
     ],
     "hashtags": ["shorts", "horror", "gruselgeschichte"],
     "category_id": "24"
