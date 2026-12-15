@@ -1,6 +1,6 @@
 ---
 name: viral-shorts
-description: Make (and optionally upload) a German YouTube Short for the user's automated channel in the proven viral ranking format ("Wer ist am stärksten/schnellsten/…?"), with the fixed channel voice, free pictures, sound effects and captions, in one command. Use when the user asks for a new Short, a daily Short, the next video for the channel, or to run/change the Shorts automation.
+description: Make (and optionally upload) a German YouTube Short for the user's automated channel (3D folklore horror stories with the user's voice, 3D facts/versus, ranking format), with the fixed channel voice, free pictures, sound effects and captions, in one command. Use when the user asks for a new Short, a daily Short, the next video for the channel, or to run/change the Shorts automation.
 ---
 
 # Viral Shorts (sparsam)
@@ -11,7 +11,8 @@ Write ONE file, run ONE command, read only its status lines. Do not open the gen
 
 `SK=.claude/skills/viral-shorts` (inside the hyperframes repo)
 
-1. Pick a topic: a ranking of 4–6 real, sourced values that escalate to a surprising winner (ideas: biggest, fastest, strongest, hottest, oldest). Check each number against a real source; round it; mark `ca.` / `gemessen` / `geschätzt`.
+0. **Until monetized, follow the plan in `references/monetization.md`** (YouTube rejects many channels for "Reused content"): main series = 3D folklore story (`horror3d`), second = 3D facts (`race3d`); no photo rankings; each Short differs in ≥ 3 points.
+1. Ranking format (after monetization): pick a topic: a ranking of 4–6 real, sourced values that escalate to a surprising winner (ideas: biggest, fastest, strongest, hottest, oldest). Check each number against a real source; round it; mark `ca.` / `gemessen` / `geschätzt`.
 2. Write `<proj>/topic.json` like `$SK/examples/biss.topic.json` (copy it, change only the content). Rules that make it work (`references/patterns.md`):
    - `lines`: 11–12 short German sentences, ≈ 80–90 words, numbers written as words, in this arc (the open loop is the backbone):
      0 **hook** = the most extreme, physical fact, item unnamed ("Ein Tier beißt so fest, als würden vier Autos auf dir stehen.") · 1 the loop question ("Welches Tier ist das?") · one line per item, smallest first (micro → macro) · the runner-up as fake winner (`stamp: "REKORD!"`) · **re-hook** line pointing back to the hook ("Aber es ist nicht das Tier vom Anfang.", `rehook.line`, `pause_after` 0.85) · reveal ("Es ist der T-Rex.") · its number (`countLine`) · **payoff** in 2nd person, closing the loop with the hook's words (`payoff`) · comment question (`cta`).
