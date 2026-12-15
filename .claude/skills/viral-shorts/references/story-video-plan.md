@@ -59,6 +59,11 @@ We take its structure and clarity, not its look one to one: our videos stay 3D, 
   (2) one recurring named creature across the series (name in the badge, same look every episode) so viewers
   recognise and follow it; (3) scarier creature: slow, then jerky head snaps (step easing, no smooth sway), the
   grin shown late (first on the whisper/hit), eyes/teeth only in close-up. Each episode still differs in ≥ 3 points.
+- **Better 3D models (free, local):** `scripts/get_models.sh` fetches Quaternius packs to `~/.cache/models3d`
+  (commercial use OK, credit not needed, never commit the files). Universal Base Characters + Universal Animation
+  Library share one rig: `GLTFLoader` + `AnimationMixer.clipAction(clip).play(); mixer.setTime(t)` (seekable, so
+  deterministic). Best uses: hero head/hair on the pillow; the creature = pale base human in `Crouch_Idle_Loop`
+  (uncanny) with our own face; bestiary monsters are static. Serve gltf over http (external .bin/textures).
 - **Graphics engine:** use the satire skill's character and set kit (`banal-satire-video/template/lib`:
   `makeChar`, prop library, `drift` camera, flashes + shake, `check_frames.mjs`) instead of `horror3d.js` people.
 
