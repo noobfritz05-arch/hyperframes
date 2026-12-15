@@ -64,3 +64,6 @@ loss; otherwise fewer Shorts per day.
 - Shorts feed shows no thumbnail (the hook counts), but channel page, search and subscriptions do: set the hook frame
   with the big question, captions hidden. Free path: push JPEG to the public branch `shorts-thumbs/`, then Windsor
   `youtube_update_video_thumbnail` with the raw URL. Needs a phone-verified channel (youtube.com/verify), else refused.
+- Engagement (15.12.): reply to every viewer comment (Windsor youtube_reply_to_comment, free; vidIQ costs 1 credit)
+  with a teasing counter-question; the description opens with the viewer question. No API posts or pins a top-level
+  comment: suggest the pinned question to the user.
