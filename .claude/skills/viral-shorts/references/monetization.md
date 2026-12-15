@@ -58,3 +58,9 @@ loss; otherwise fewer Shorts per day.
 4. **AI disclosure:** stylised 3D needs no label. Set YouTube's "altered or synthetic" label for realistic generated people/places (for example `vidiq_generate_video` clips; credits, use only for a single hook shot and only with the user's OK).
 5. **Voices:** `tief` (designed, facts), `warm` (designed, light), `story` (the user's own voice with consent, stories). Never a third party's voice.
 6. **Audience:** `made_for_kids: false`, general audience.
+
+## Thumbnails (15.12.2026)
+
+- Shorts feed shows no thumbnail (the hook counts), but channel page, search and subscriptions do: set the hook frame
+  with the big question, captions hidden. Free path: push JPEG to the public branch `shorts-thumbs/`, then Windsor
+  `youtube_update_video_thumbnail` with the raw URL. Needs a phone-verified channel (youtube.com/verify), else refused.
