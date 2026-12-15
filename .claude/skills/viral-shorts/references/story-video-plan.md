@@ -25,6 +25,19 @@ We take its structure and clarity, not its look one to one: our videos stay 3D, 
 - Medium shots (subject + context) more than extreme close-ups; close-ups only for a detail that matters (clock, handle, salt, eyes).
 - Darkness is a story beat (lights out), never the default.
 
+## Market check Dec 2026 (vidIQ outliers: YouTube DE Shorts + TikTok/Instagram, 3D horror stories)
+
+- **Hook that wins:** a world rule + the threat BIG in frame 1. "In this town…/In meiner Stadt…/In diesem Dorf…"
+  (Craftee 1.5M, @storytellerforevers 755× median, @creeps.stories 30× "Gran's rules, one at a time").
+  The rule also stands as a title text at the top for the first 2–3 s (guiding text).
+- **Look:** bright, toy-like stylised 3D (Roblox/low-poly), many cuts (every 1–2 s), voice + music + SFX,
+  the monster/creature is shown, not only hinted. Our dark rooms without a visible threat lose.
+- **Length:** YouTube DE 30–40 s (BigDanBabyDe 485K–541K at 0:35–0:40); Instagram 30–90 s; TikTok 78 s+
+  (rewards need > 60 s). German TikTok: "Teil 1 / Tag 1" series and "Würdest du …?" choices (Leewalky 24×).
+- **Ending:** loop back to the first image/sentence, or a choice question for comments.
+- **Graphics engine:** use the satire skill's character and set kit (`banal-satire-video/template/lib`:
+  `makeChar`, prop library, `drift` camera, flashes + shake, `check_frames.mjs`) instead of `horror3d.js` people.
+
 ## Rules from the user (binding)
 
 - **Improve, don't multiply:** one story at a time; change its elements until it works, no flood of new videos.
