@@ -9,14 +9,14 @@ from qwen_tts import Qwen3TTSModel
 
 PRESETS = {
     # the thing at the door imitating a parent: almost right, but wrong
-    "kreatur": "Eine männliche Stimme, die versucht freundlich wie ein Vater zu klingen, aber heiser, zu langsam und "
-               "zu ruhig ist, fast flüsternd, sehr nah am Mikrofon, unheimlich und leicht krächzend.",
+    "kreatur": "Eine männliche Stimme, die versucht freundlich wie ein Vater zu klingen, aber nicht ganz menschlich: "
+               "tief, heiser, unnatürlich gleichmäßig und zu ruhig, sehr nah am Mikrofon, unheimlich und leicht krächzend.",
     # Fakt-oder-Fiktion host: clear, mysterious, a bit faster
     "fof": "Ein deutscher Erzähler um die 35, mittlere bis tiefe Stimme, klar und deutlich, geheimnisvoll und "
            "spannend wie ein Mystery-Moderator, mittleres Tempo, sachlich aber mit Neugier.",
     # the real parent (phone message): warm, tired, normal - the contrast makes the door voice wrong
-    "papa": "Ein müder, warmer deutscher Vater um die 45, ruhige normale Stimme, liebevoll, spricht eine Sprachnachricht "
-            "aus der Nachtschicht, leicht gedämpft wie am Telefon.",
+    "papa": "Ein ganz normaler deutscher Vater um die 45, natürliche alltägliche Stimme, zügiges normales Sprechtempo, "
+            "unaufgeregt und freundlich, spricht kurz eine Sprachnachricht von der Arbeit, nicht theatralisch.",
     # whispered key line for a story
     "fluester": "Eine leise geflüsterte männliche Stimme, sehr nah am Ohr, langsam, gehaucht, ohne Stimmton.",
 }

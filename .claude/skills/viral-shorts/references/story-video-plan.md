@@ -126,6 +126,9 @@ The user's story voice (`"voice": "story"`), 1st person, calm, ~2.4 words/s; pau
   loudnorm -19), `papa` (real parent as voice message: atempo 1.2, band 320–3400 Hz phone, -18), `fluester`
   (whispered key line, dry and close, compressor ratio 5, -16 — louder than you'd think, a whisper drowns otherwise).
   Narrator -15 LUFS, drone ~-30, impact on the scare word right after a silence.
+- User feedback 15.12.: every voice must sound **plainly human, not overacted** (no theatre, normal speed). Papa's
+  message: faster and normal (atempo ~1.25, only a light phone band 250–3800 Hz). Only the creature may sound
+  otherworldly — but creepy (pitch down + a little echo), never silly.
 - The contrast is the scare: the door voice says "Mach auf, schnell!", the real Papa's calm message says he is at work.
 - Trim each TTS line (silenceremove both ends), check its words with whisper, then concat with 0.25–0.6 s gaps;
   remap the shot list with a piecewise time map (`mapT`) instead of rewriting every shot.
