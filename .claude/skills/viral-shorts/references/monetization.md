@@ -14,7 +14,15 @@ Our risk order: photo rankings (`build.py`, Commons pictures) = highest · one t
 
 1. **One channel identity.** Main series (≈ 70 %): German folklore horror stories in our 3D look with the user's own voice (`horror3d`, `voice: story`), numbered "Legende #N". Second series (≈ 30 %): 3D facts / versus (`race3d` or new three.js sets, `voice: tief`). No more photo rankings until monetized (they stay as an option for later).
 2. **Every Short differs in ≥ 3 of:** legend/topic, set (room, farmhouse, ship, forest, city), people, ritual object, proof, final reveal, camera poses, colour. Never reuse a script structure word for word. Track used legends in `references/patterns.md`.
-3. **Cadence:** 1 Short a day max, 4–6 a week; legends on their calendar dates (Rauhnächte 21.12.–6.1., Perchten Jan, Walpurgis 30.4., Allerheiligen 1.11.). Same video may also go to TikTok (own account, Windsor `tiktok_organic`); TikTok rewards need > 60 s, so stories of 61–90 s fit both.
+3. **Cadence and times (DE, agreed Dec 2026):** quality over volume: 1 Short a day, 7 days, for the first
+   4 weeks; 2 a day (story 18:00 + "Fakt oder Fiktion?" 12:30) only once 1/day runs smoothly and every video
+   still differs in ≥ 3 points; never 3+/day (inauthentic risk, lower average retention). Times (Europe/Berlin):
+   Mon–Fri 18:00 (horror also 20:30 test), Sat/Sun 11:00 or 18:00; TikTok 19:00–21:00. Upload as scheduled/private
+   2–3 h early so processing is done. Measure per 10 uploads and move the slot to the best hour.
+   Formats in priority: (a) "Würdest du …?" horror POV series, Teil 1/2, 25–35 s; (b) "Fakt oder Fiktion?" (fits
+   the channel name: a creepy claim in 3D, comments vote, reveal at the end; facts must be checked);
+   (c) calendar series: Rauhnächte "Nacht 1/12" daily from 25.12. to 5.1., then Perchten (Jan),
+   Walpurgis 30.4., Allerheiligen 1.11. TikTok rewards need > 60 s.
 4. **Measure after every 10 uploads** (vidIQ `user_videos`, cheap): keep the hooks/legends with the best retention and views, drop the rest; write the finding into `patterns.md`.
 5. **Before applying:** set weak or near-duplicate videos to private; About page: "Eigene Geschichten, eigene 3D-Animation, eigene Stimme"; channel trailer = the best story. Apply once both series show variety.
 6. After a rejection: fix the named reason, wait the 30 days, re-apply with ≥ 10 new clearly different videos.
