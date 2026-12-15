@@ -11,7 +11,7 @@ Write ONE file, run ONE command, read only its status lines. Do not open the gen
 
 `SK=.claude/skills/viral-shorts` (inside the hyperframes repo)
 
-0. **Until monetized, follow the plan in `references/monetization.md`** (YouTube rejects many channels for "Reused content"): main series = 3D folklore story (`horror3d`), second = 3D facts (`race3d`); no photo rankings; each Short differs in ≥ 3 points.
+0. **Until monetized, follow the plan in `references/monetization.md`** (YouTube rejects many channels for "Reused content"): main series = 3D folklore story (`horror3d`), second = 3D facts (`race3d`); no photo rankings; each Short differs in ≥ 3 points (place, light/colour, camera, creature, overlay layout, twist) — YouTube's 16.07.2026 policy demonetises the whole channel for template-like AI/CGI videos with little variation. Fakt-oder-Fiktion: answers about half FAKT / half FIKTION, never 3 the same in a row; every claim creepy and split-opinion.
 1. Ranking format (after monetization): pick a topic: a ranking of 4–6 real, sourced values that escalate to a surprising winner (ideas: biggest, fastest, strongest, hottest, oldest). Check each number against a real source; round it; mark `ca.` / `gemessen` / `geschätzt`.
 2. Write `<proj>/topic.json` like `$SK/examples/biss.topic.json` (copy it, change only the content). Rules that make it work (`references/patterns.md`):
    - `lines`: 11–12 short German sentences, ≈ 80–90 words, numbers written as words, in this arc (the open loop is the backbone):
