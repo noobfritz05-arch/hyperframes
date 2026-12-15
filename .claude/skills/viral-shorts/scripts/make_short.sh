@@ -29,9 +29,10 @@ if [ "${VOICE:-}" != "skip" ]; then
   rm -f "$P/assets/transcript.json"
 fi
 
-step "images"; python3 "$S/images.py" "$P" 2>>"$LOG" | tr "\n" " "; echo
-[ "${MUSIC:-on}" = off ] || { step "music"; python3 "$S/make_music.py" "$P"; }
-B=build.py; grep -q '"template": *"race3d"' "$P/topic.json" && B=build_race3d.py
+TPL="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("template","ranking"))' "$P/topic.json")"
+[ "$TPL" = horror3d ] || { step "images"; python3 "$S/images.py" "$P" 2>>"$LOG" | tr "\n" " "; echo; }
+[ "${MUSIC:-on}" = off ] || [ "$TPL" = horror3d ] || { step "music"; python3 "$S/make_music.py" "$P"; }
+B=build.py; [ "$TPL" = race3d ] && B=build_race3d.py; [ "$TPL" = horror3d ] && B=build_horror.py
 step "build"; python3 "$S/$B" "$P" | tail -1
 (cd "$P" && $HF lint >>"$LOG" 2>&1) || { echo "lint failed, see $LOG"; exit 1; }
 (cd "$P" && $HF check --json >>"$LOG" 2>&1) || true

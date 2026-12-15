@@ -44,3 +44,11 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - Portrait frames need a wide lens (fov 55) and the camera 10–20 m away; at fov 40 cars fill the frame and the camera ends up inside neighbours.
 - Put the subject in the lower half (look point ~1.5 m above it): the HUD owns y 300–800, captions ~1060.
 - Keep the camera on the road side away from the crowd; things that leave the scene (tarp) fly away from the camera.
+
+## Horror POV stories (Dec 2026)
+
+- The format that works: 2nd person ("du liegst…"), a clock time in the title ("3:07 Uhr"), one everyday setting, a rule or a familiar voice that turns out to be wrong, the phone as the twist, a 0.8–1 s silence before the climax, an open ending and a yes/no question ("Würdest du aufmachen?"); comments come from people answering it.
+- The hook is sound first: knocks before the first word; the same knocks play when the loop starts again.
+- The climax happens slowly (the handle turns by itself over ~2 s) and is shown, not said; payoff is a small detail (two pale eyes in the gap), never gore: suspense stays advertiser-friendly, weapons and blood get limited ads.
+- 3D lessons: a dark room needs strong cool moonlight + hemisphere light and exposure ~1.6, or it reads as black on a phone. Show the object of the climax above the caption line. A door that swings towards the camera hides the gap: film the gap from the handle side. Small bright details (eyes) need about 3 cm spheres with fog off.
+- Narration in the user's own story voice (from their TikTok narrations, ~2.6 words/s, calm and low).

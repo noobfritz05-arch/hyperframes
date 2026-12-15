@@ -1,0 +1,72 @@
+{
+  "template": "horror3d",
+  "voice": "story",
+  "title": "3:07 UHR",
+  "clock": "3:07",
+  "accent": "#FF3B30",
+  "lines": [
+    "Es ist drei Uhr sieben. Jemand klopft an deine Zimmertür.",
+    "Drei Mal. Ganz langsam.",
+    "Du bist allein zu Hause. Deine Eltern sind übers Wochenende weg.",
+    "Dann hörst du die Stimme deiner Mutter: Schatz, mach bitte auf.",
+    "Du stehst auf. Deine Hand liegt schon auf der Klinke.",
+    "Da vibriert dein Handy.",
+    "Eine Nachricht von Mama: Schlaf gut! Wir sind morgen Abend zurück.",
+    "Hinter der Tür wird es still.",
+    "Dann flüstert die Stimme: Ich weiß, dass du wach bist.",
+    "Würdest du die Tür aufmachen? Ja oder nein?"
+  ],
+  "beats": {
+    "feet": 2,
+    "voice": 3,
+    "stand": 4,
+    "phone": 5,
+    "message": 6,
+    "silence": 7,
+    "climax": 8,
+    "cta": 9
+  },
+  "pause_after": {
+    "1": 0.6,
+    "5": 0.85,
+    "7": 1.0
+  },
+  "message": {
+    "from": "Mama",
+    "text": "Schlaf gut! Wir sind morgen Abend zurück."
+  },
+  "cta": {
+    "big": "WÜRDEST DU AUFMACHEN?",
+    "small": "JA oder NEIN – in die Kommentare"
+  },
+  "highlight": [
+    "drei",
+    "Uhr",
+    "klopft",
+    "allein",
+    "Mutter",
+    "Klinke",
+    "Handy",
+    "Mama",
+    "still",
+    "flüstert",
+    "wach",
+    "aufmachen"
+  ],
+  "yt": {
+    "title": "Um 3:07 Uhr klopft es an deiner Tür… 😨",
+    "description": "Fiktive Gruselgeschichte. Du bist allein zu Hause – und jemand klopft. Würdest du aufmachen?",
+    "tags": [
+      "gruselgeschichte",
+      "horror",
+      "creepypasta deutsch",
+      "3 uhr nachts",
+      "pov",
+      "horror story",
+      "gruselig",
+      "3d animation"
+    ],
+    "hashtags": ["shorts", "horror", "gruselgeschichte"],
+    "category_id": "24"
+  }
+}
