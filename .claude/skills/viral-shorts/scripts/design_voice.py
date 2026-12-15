@@ -1,7 +1,7 @@
 """Second voices without cloning anyone: Qwen3-TTS VoiceDesign speaks from a text description.
 
 Usage: <venv>/bin/python design_voice.py PRESET OUT.wav "Text" [PRESET2 OUT2.wav "Text 2" ...]
-Presets (see references/story-video-plan.md "Voices"): kreatur, papa, fluester, fof — or a free description.
+Presets (see references/story-video-plan.md "Voices"): kreatur, papa, mama, kind, erzaehler_leise, fluester, fof — or a free description.
 """
 import sys, time
 import numpy as np, soundfile as sf, torch
@@ -17,6 +17,15 @@ PRESETS = {
     # the real parent (phone message): warm, tired, normal - the contrast makes the door voice wrong
     "papa": "Ein ganz normaler deutscher Vater um die 45, natürliche alltägliche Stimme, zügiges normales Sprechtempo, "
             "unaufgeregt und freundlich, spricht kurz eine Sprachnachricht von der Arbeit, nicht theatralisch.",
+    # a mother (voice message, call through the door): natural, normal tempo
+    "mama": "Eine ganz normale deutsche Mutter um die 40, natürliche warme Frauenstimme, zügiges normales Sprechtempo, "
+            "unaufgeregt und liebevoll, nicht theatralisch.",
+    # a child in a story: natural, not cartoonish
+    "kind": "Ein deutsches Kind von etwa 9 Jahren, natürliche helle Stimme, leise und etwas ängstlich, normales Tempo, "
+            "nicht übertrieben.",
+    # creepy story narrator variant: quiet, close, suspenseful (still a voice, not a breathy whisper)
+    "erzaehler_leise": "Ein deutscher Erzähler um die 40, tiefe ruhige Stimme, leise und sehr nah am Mikrofon, fast "
+                       "flüsternd aber verständlich, unheimlich und spannend, normales Tempo.",
     # whispered key line for a story
     "fluester": "Eine leise geflüsterte männliche Stimme, sehr nah am Ohr, langsam, gehaucht, ohne Stimmton.",
 }
