@@ -1,6 +1,6 @@
 # Story horror Short: the plan (read before every horror/story video)
 
-Built from the user's best-working story video (folklore, ~2 min, flat 2D, 1st person) and our own renders.
+Built from the user's best-working story video (folklore, ~2 min, flat 2D, 1st person); our cut is 30 s and our own renders.
 We take its structure and clarity, not its look one to one: our videos stay 3D, with the user's story voice.
 
 ## What we take from the reference (the best points)
@@ -25,17 +25,27 @@ We take its structure and clarity, not its look one to one: our videos stay 3D, 
 - Medium shots (subject + context) more than extreme close-ups; close-ups only for a detail that matters (clock, handle, salt, eyes).
 - Darkness is a story beat (lights out), never the default.
 
-## Structure (≈ 90 s, 27 lines, cut every 2–4 s)
+## Rules from the user (binding)
 
-| Act      | Lines | Picture                                                                                                                                                                                               |
-| -------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hook     | 0–2   | farmhouse in snow + title card; a dark tall figure in front of the door; protagonist in bed, eyes open                                                                                                |
-| Setting  | 3–6   | house + forest wide; grandma hands over the salt jar; salt line at the door                                                                                                                           |
-| Lore     | 7–9   | three cards (riders, voices, door)                                                                                                                                                                    |
-| Ritual   | 10    | protagonist shrugs, salt line                                                                                                                                                                         |
-| Night    | 11–18 | "3. NACHT" + clock 03:07; bed; knocks on the door; feet shadows; protagonist at the door, hand on the handle; phone glow on the face + lock screen; light dies; handle rattles, protagonist backs off |
-| Proof    | 19–20 | "AM MORGEN": footprints from the forest end at the salt                                                                                                                                               |
-| Epilogue | 21–26 | "EIN JAHR SPÄTER": city window; door without salt; phone chat; candle + photo with mourning ribbon; handle moves; knocks; end card "Würdest du aufmachen?"                                            |
+- **Improve, don't multiply:** one story at a time; change its elements until it works, no flood of new videos.
+- **Pattern, not plot:** take the viral pattern of a reference (hook, rule, night, proof, twist), never its story,
+  characters or twist. Own story, own twist; the reference may be recognisable only by rhythm.
+- **25–35 s.** Hook in the first 2 s: a thesis or question that creates a gap ("Wer in den Rauhnächten klopft, ist kein Mensch.").
+- **No flicker:** only one set visible per shot (`ext.visible`), no two surfaces at the same height (z-fighting),
+  decals ≥ 0.004 above the floor with `depthWrite:false`, shadow bias set. Check: one-frame brightness spikes
+  (`signalstats` YAVG, a frame differing > 3 from both neighbours) must be 0 outside cuts.
+
+## Structure (≈ 30 s, 10–12 lines, ≈ 65 words, cut every 1.5–2.5 s)
+
+| Beat         | Lines | Picture                                                                    |
+| ------------ | ----- | -------------------------------------------------------------------------- |
+| Hook (0–2 s) | 0     | the scariest image at once (feet shadows under the door) + thesis          |
+| Rule         | 1–2   | one lore card; "Ich habe es nicht gemacht." (protagonist shrugs)           |
+| Night        | 3–5   | "3. NACHT", clock 03:07, knocks in the pause, protagonist awake, eyes wide |
+| Proof        | 6–8   | "AM MORGEN", footprints in the snow, the detail that is wrong              |
+| Twist + loop | 9–10  | two short lines that flip everything; handle moves, knocks, end card       |
+
+Example (own story, `examples/horror.topic.json`): footprints lead AWAY from the door — "Es wollte nicht rein. Es wollte raus."
 
 ## Voice
 

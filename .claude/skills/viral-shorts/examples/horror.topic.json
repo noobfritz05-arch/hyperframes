@@ -1,234 +1,116 @@
 {
   "template": "horror3d",
   "voice": "story",
-  "lines": [
-    "In den Rauhnächten gibt es eine alte Regel.",
-    "Wenn nachts jemand klopft und deinen Namen ruft, mach nicht auf.",
-    "Egal, wie vertraut die Stimme klingt.",
-    "Letzten Winter war ich über die Feiertage allein im Haus meiner Eltern.",
-    "Ein altes Bauernhaus am Waldrand. Kein Nachbar weit und breit.",
-    "Bevor ich hingefahren bin, hat mir meine Oma ein Glas Salz gegeben.",
-    "Streu es vor jede Tür, hat sie gesagt.",
-    "In den Rauhnächten zieht die Wilde Jagd übers Land.",
-    "Sie ruft mit den Stimmen deiner Familie.",
-    "Und sie kommt nur rein, wenn man ihr aufmacht.",
-    "Ich habe gelacht. Aber das Salz habe ich trotzdem gestreut.",
-    "In der dritten Nacht bin ich um drei Uhr sieben aufgewacht.",
-    "Es hat geklopft. Drei Mal. Ganz langsam.",
-    "Dann die Stimme meiner Mutter: Schatz, mach auf. Wir sind früher zurück.",
-    "Ich stand schon an der Tür. Meine Hand lag auf der Klinke.",
-    "Da hat mein Handy geleuchtet. Eine Nachricht von Mama:",
-    "Schlaf gut! Wir landen morgen Abend.",
-    "Hinter der Tür wurde es totenstill.",
-    "Dann hat jemand an der Klinke gerüttelt. Bis kurz vor Sonnenaufgang.",
-    "Am Morgen lag frischer Schnee. Vor der Tür waren Fußspuren.",
-    "Sie kamen aus dem Wald. Und sie hörten genau am Salz auf.",
-    "Das ist jetzt ein Jahr her. Heute Nacht beginnen die Rauhnächte wieder.",
-    "Ich wohne längst in der Stadt. Salz habe ich keins gestreut.",
-    "Vor einer Minute hat mir Mama geschrieben: Wir stehen vor deiner Tür. Mach auf.",
-    "Meine Mutter ist im März gestorben.",
-    "Und es klopft.",
-    "Drei Mal."
-  ],
-  "pause_after": {
-    "2": 0.5,
-    "9": 0.5,
-    "11": 1.2,
-    "16": 0.5,
-    "17": 0.9,
-    "20": 0.6,
-    "23": 0.5,
-    "24": 1.0,
-    "25": 1.3
-  },
   "intro_knocks": false,
   "clock_pill": false,
   "flash": false,
   "captions": "word",
   "title": "RAUHNÄCHTE",
   "accent": "#E5322B",
+  "lines": [
+    "Wer in den Rauhnächten nachts klopft, ist kein Mensch.",
+    "Darum streut man Salz vor die Tür.",
+    "Ich habe es nicht gemacht.",
+    "In der dritten Nacht hat es um drei Uhr sieben geklopft.",
+    "Drei Mal.",
+    "Ich habe nicht aufgemacht.",
+    "Am Morgen waren Fußspuren im Schnee.",
+    "Aber sie führten nicht zu meiner Tür.",
+    "Sie führten von meiner Tür weg.",
+    "Es wollte nicht rein.",
+    "Es wollte raus."
+  ],
+  "pause_after": {
+    "0": 0.3,
+    "2": 0.4,
+    "3": 1.1,
+    "4": 0.4,
+    "5": 0.6,
+    "7": 0.3,
+    "8": 0.6,
+    "9": 0.5,
+    "10": 2.4
+  },
   "shots": [
-    [0, "extwide"],
-    [0, "extfigure", 0, 1.2],
-    [1, "door"],
-    [1, "bedface", 0, 1.8],
-    [2, "situp"],
-    [3, "extwide"],
-    [4, "forest"],
-    [4, "ext", 0, 2.0],
-    [5, "grandma"],
-    [6, "saltline"],
-    [7, "forest"],
-    [10, "saltme"],
-    [10, "saltline", 0, 1.8],
-    [11, "clock"],
-    [11, "bedface", 0, 1.4],
-    [12, "door"],
-    [12, "situp", 0, 2.4],
-    [13, "low"],
-    [13, "situp", 0, 2.6],
-    [14, "atdoor"],
-    [14, "handleside", 0, 1.6],
-    [15, "phoneface"],
-    [17, "low"],
-    [18, "handle"],
-    [18, "backoff", 0, 2.0],
-    [19, "extmorning"],
-    [20, "footsteps"],
-    [21, "window"],
-    [22, "saltline"],
-    [23, "situp"],
-    [24, "candle"],
-    [25, "door"],
-    [26, "handle"]
+    [0, "door"],
+    [0, "extwide", 0, 1.8],
+    [1, "salt"],
+    [2, "saltme"],
+    [3, "clock"],
+    [3, "bedface", 0, 1.6],
+    [4, "door"],
+    [5, "situp"],
+    [6, "extmorning"],
+    [7, "footsteps"],
+    [8, "extmorning"],
+    [9, "door"],
+    [10, "handle"]
+  ],
+  "actor": [
+    [0, "hidden"],
+    [2, "salt"],
+    [3, "bed"],
+    [5, "situp"],
+    [6, "hidden"]
   ],
   "events": {
-    "salt": 10,
-    "feet": 13,
-    "lightsout": 17,
-    "rattle": 18,
-    "prints": 19,
-    "present": 21,
-    "sting": 24,
-    "handle2": 25,
-    "cta": 26,
-    "oma": 5,
-    "omaEnd": 6,
-    "shadeEnd": 1,
-    "shadeTurn": [0, 1.9]
+    "feet": 0,
+    "prints": 6,
+    "sting": 10,
+    "handle2": 10,
+    "cta": [10, 0.9]
   },
-  "knock_after": [11, 25],
-  "rattle_len": 4.5,
-  "clock": [
-    ["23:52", 0],
-    ["03:07", 11],
-    ["03:07", 21]
-  ],
+  "knock_after": [3, 10],
+  "clock": [["03:07", 3]],
   "chapters": [
     {
-      "line": 0,
-      "text": "DIE REGEL DER RAUHNÄCHTE",
-      "dur": 2.6
-    },
-    {
-      "line": 11,
+      "line": 3,
       "text": "3. NACHT"
     },
     {
-      "line": 19,
+      "line": 6,
       "text": "AM MORGEN"
-    },
-    {
-      "line": 21,
-      "text": "EIN JAHR SPÄTER"
     }
   ],
   "cards": [
     {
-      "line": 7,
-      "title": "DIE WILDE JAGD ZIEHT ÜBERS LAND",
-      "art": "riders"
-    },
-    {
-      "line": 8,
-      "title": "SIE RUFT MIT DEN STIMMEN DEINER FAMILIE",
-      "art": "voices"
-    },
-    {
-      "line": 9,
-      "title": "SIE KOMMT NUR REIN, WENN MAN AUFMACHT",
-      "art": "door",
-      "until": 10
+      "line": 1,
+      "title": "SALZ VOR DER TÜR – SONST KOMMT ES REIN",
+      "art": "door"
     }
   ],
-  "screens": [
-    {
-      "type": "lock",
-      "line": 15,
-      "lead": 1.0,
-      "until": 17,
-      "time": "03:09",
-      "date": "Sonntag, 27. Dezember",
-      "from": "Mama",
-      "text": "Schlaf gut! Wir landen morgen Abend."
-    },
-    {
-      "type": "chat",
-      "line": 23,
-      "lead": 0.2,
-      "until": 24,
-      "time": "03:07",
-      "from": "Mama ❤️",
-      "text": "Wir stehen vor deiner Tür. Mach auf.",
-      "reveal": 23
-    }
-  ],
+  "screens": [],
   "cta": {
-    "big": "WÜRDEST DU AUFMACHEN?",
+    "big": "HÄTTEST DU AUFGEMACHT?",
     "small": "JA oder NEIN – in die Kommentare"
   },
   "highlight": [
     "Rauhnächten",
-    "Rauhnächte",
-    "Regel",
     "klopft",
-    "Namen",
-    "nicht",
-    "allein",
-    "Waldrand",
+    "Mensch",
     "Salz",
-    "Wilde",
-    "Jagd",
-    "Stimmen",
-    "Familie",
-    "aufmacht",
+    "nicht",
     "drei",
     "sieben",
     "geklopft",
-    "Mutter",
-    "Klinke",
-    "Handy",
-    "Mama",
-    "landen",
-    "totenstill",
-    "gerüttelt",
     "Fußspuren",
-    "Wald",
-    "gestorben",
-    "klopft.",
-    "Mal"
+    "Schnee",
+    "weg",
+    "rein",
+    "raus"
   ],
   "yt": {
-    "title": "Mach in den Rauhnächten niemals die Tür auf… 😨",
-    "description": "In den Rauhnächten gibt es eine alte Regel: Wenn nachts jemand klopft und deinen Namen ruft – mach nicht auf. Würdest du aufmachen?",
+    "title": "Wer in den Rauhnächten klopft, ist kein Mensch… 😨",
+    "description": "In den Rauhnächten streut man Salz vor die Tür. Ich habe es nicht gemacht. Hättest du aufgemacht?",
     "tags": [
       "rauhnächte",
-      "wilde jagd",
       "gruselgeschichte",
       "horror deutsch",
-      "creepypasta deutsch",
-      "3 uhr nachts",
       "gruselig",
-      "volksglaube",
-      "3d animation",
-      "horror story"
+      "creepypasta deutsch",
+      "3d animation"
     ],
-    "hashtags": ["shorts", "rauhnächte", "gruselgeschichte"],
-    "category_id": "24"
-  },
-  "actor": [
-    [1, "bed", 1.7],
-    [2, "situp"],
-    [3, "hidden"],
-    [10, "salt"],
-    [10, "hidden", 1.8],
-    [11, "bed"],
-    [12, "situp", 2.3],
-    [14, "door"],
-    [15, "phone"],
-    [18, "back", 1.9],
-    [19, "hidden"],
-    [23, "bedphone"],
-    [24, "situp"]
-  ]
+    "hashtags": ["#rauhnächte", "#gruselgeschichte", "#horror", "#shorts"],
+    "category": "24"
+  }
 }

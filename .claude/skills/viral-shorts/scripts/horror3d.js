@@ -52,6 +52,8 @@ moon.position.set(-7, 4.5, 0.5);
 moon.target.position.set(0.5, 0, -1.5);
 moon.castShadow = true;
 moon.shadow.mapSize.set(1024, 1024);
+moon.shadow.bias = -0.0008;
+moon.shadow.normalBias = 0.03;
 Object.assign(moon.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 20 });
 scene.add(moon, moon.target);
 const hall = new THREE.PointLight("#ffb466", 2.2, 3.5, 2); // the light behind the door
@@ -798,6 +800,8 @@ function render(t) {
   moon.intensity = mood.moon * dim;
   scene.background.set(mood.bg);
   scene.fog.color.set(mood.fog);
+  // only one set is drawn: the snow ground lies at y 0 like the room floor (z-fighting = flicker)
+  ext.visible = pose[0][0] > 30;
   scene.fog.density = pose[0][0] > 30 ? 0.018 : 0.035;
   winLit.emissiveIntensity = mood === MOOD.morning ? 0.2 : 1;
   moon.color.set(mood === MOOD.morning ? "#ffe2c0" : "#9db8ff");
