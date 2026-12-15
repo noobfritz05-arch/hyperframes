@@ -10,8 +10,9 @@ sys.path.insert(0, os.environ.get("VOICEBOX_DIR", "/home/user/voicebox"))
 import numpy as np, soundfile as sf
 from backend.backends.pytorch_backend import PyTorchTTSBackend
 
-REF = os.path.join(HERE, "..", "assets", "voice", "erzaehler_ref.wav")
-REF_TEXT = open(os.path.join(HERE, "..", "assets", "voice", "erzaehler_ref.txt"), encoding="utf-8").read().strip()
+# VOICE_REF=<wav> (with <wav minus .wav>.txt beside it) swaps the narrator, e.g. the viral-shorts story voice
+REF = os.environ.get("VOICE_REF") or os.path.join(HERE, "..", "assets", "voice", "erzaehler_ref.wav")
+REF_TEXT = open(REF[:-4] + ".txt", encoding="utf-8").read().strip()
 jobs = list(zip(sys.argv[1::2], sys.argv[2::2]))
 
 async def main():

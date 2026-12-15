@@ -35,6 +35,24 @@ We take its structure and clarity, not its look one to one: our videos stay 3D, 
 - **Length:** YouTube DE 30–40 s (BigDanBabyDe 485K–541K at 0:35–0:40); Instagram 30–90 s; TikTok 78 s+
   (rewards need > 60 s). German TikTok: "Teil 1 / Tag 1" series and "Würdest du …?" choices (Leewalky 24×).
 - **Ending:** loop back to the first image/sentence, or a choice question for comments.
+- **Frame design of the German winners (thumbnails checked):** faces BIG and centred with exaggerated fear
+  (wide eyes, screaming mouth); the creature as a close-up of a pale uncanny face with dark sunken eyes, not a
+  black silhouette; dark frame with vignette and high contrast, only the subject lit; a fixed title at the top
+  ("WER IST ECHT?"), a time/date stamp ("21:40 · Weihnachtsnacht"), a red warning badge; the choice ending as a
+  split frame (OBEN / UNTEN, JA / NEIN). One thing per shot, no wide pastel rooms.
+- **No intersections (user feedback):** measure only visible meshes (traverse `visible`, not `Box3.setFromObject`,
+  which counts hidden parts); head on the pillow in front of the headboard, body placed by its lowest point;
+  blanket = heightfield draped over the body (raycast with head and arms hidden, dilate + blur), arms ON the blanket.
+- **Creature:** one smooth body (Lathe torso, Capsule limbs, Tube fingers), pale skin, slanted black sockets,
+  wide grin with teeth; never a dark human shape (reads as a black person), never stacked cylinders.
+- **Shots that work (Tag 1 example):** creature push-in (hook) → door from inside on the knocks (shake) →
+  fingers on the door → hero face from above (`camera.up=(0,0,-1)`) → phone buzzes → message card in HUD
+  over the lit face → silence push on the door → light slit with feet shadows → creature whispers (push-in) →
+  hero face + JA | NEIN. Night look: door/floor shots with no fill light at camera (exposure ≈ 0.55), hide the
+  hall bulb in hall shots. HUD: red badge + title + time stamp at the top, word captions at y ≈ 1180
+  (danger words red), white flash on the hit, end card "Schreib's in die Kommentare – Teil 2".
+- **Sound:** knocks/drone/buzz generated with numpy; `assets/sfx/*.wav` for impact, whoosh, heartbeat.
+  The template's `*.mp3` are 130-byte placeholders and break the audio mix: delete them.
 - **Graphics engine:** use the satire skill's character and set kit (`banal-satire-video/template/lib`:
   `makeChar`, prop library, `drift` camera, flashes + shake, `check_frames.mjs`) instead of `horror3d.js` people.
 
