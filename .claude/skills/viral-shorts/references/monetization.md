@@ -28,7 +28,9 @@ Our risk order: photo rankings (`build.py`, Commons pictures) = highest · one t
    3.5k at low competition (18) → good for "Fakt oder Fiktion?". Horror: "horrorgeschichten" 93k (DE 29k),
    "gruselgeschichten" 40k and +65 %, "horrorgeschichten animiert" 5.5k at competition 24 = our niche; titles and
    tags use these words. Topics: start from what everyone has heard (broken mirror = 7 years, Frau Holle,
-   animals talk on Christmas Eve, Coca-Cola Santa) and add the creepy origin; obscure customs only inside a story.
+   Coca-Cola Santa) and add the creepy origin; obscure customs only inside a story. "Fakt oder Fiktion?" only
+   with claims people really split on (believed myths that are false, unbelievable truths), never ones whose
+   answer is obvious (7 years bad luck); answers mixed about half/half; reveal stamp + one surprising detail.
    Christmas Eve and New Year's Eve: post 11:00 instead of 18:00.
 4. **Measure after every 10 uploads** (vidIQ `user_videos`, cheap): keep the hooks/legends with the best retention and views, drop the rest; write the finding into `patterns.md`.
 5. **Before applying:** set weak or near-duplicate videos to private; About page: "Eigene Geschichten, eigene 3D-Animation, eigene Stimme"; channel trailer = the best story. Apply once both series show variety.
