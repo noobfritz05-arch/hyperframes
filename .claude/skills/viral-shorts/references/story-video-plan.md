@@ -120,7 +120,10 @@ The user's story voice (`"voice": "story"`), 1st person, calm, ~2.4 words/s; pau
 
 ## Voices per role (15.12.2026, `scripts/design_voice.py`, Qwen3-TTS VoiceDesign = described voices, nobody cloned)
 
-- Narrator of stories = channel voice (clone of the user's own voice). Fakt oder Fiktion = preset `fof` (own host voice).
+- Narrator of stories = channel voice (clone of the user's own voice). Fakt oder Fiktion = `voice.py` with topic
+  `"voice":"fof"`: a clone of the one designed `fof` line the user liked best ("Auf der Bettdecke…",
+  assets/voice/kanalstimme_fof.wav, synthetic, nobody's real voice). Designed voices vary from line to line, so
+  never design each FoF line anew. Then `silenceremove` inner pauses + atempo ~1.08 (~2.8 words/s).
 - Lines of characters get their own voice, cut into the narrator track at the narrator's pause:
   `kreatur` (thing imitating a parent, through the door: asetrate 0.93, highpass 140, lowpass 2600, short aecho,
   loudnorm -19), `papa` (real parent as voice message: atempo 1.2, band 320–3400 Hz phone, -18), `fluester`
