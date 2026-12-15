@@ -139,3 +139,9 @@ The user's story voice (`"voice": "story"`), 1st person, calm, ~2.4 words/s; pau
 - Trim each TTS line (silenceremove both ends), check its words with whisper, then concat with 0.25–0.6 s gaps;
   remap the shot list with a piecewise time map (`mapT`) instead of rewriting every shot.
 - Titles: the big question shows 0–3.7 s and again with the vote at the end, not the whole video. No "Rauhnacht" in Teil 1.
+
+## Series parts (15.12.2026)
+
+- Part 2 gets far fewer views unless it stands alone: 2 s recap in the hook, own scare, own ending. Ask the user once to link
+  part 1 → part 2 in Studio ("Verknüpftes Video", no API for it). Numbered series: number small, every episode self-contained.
+- Every FoF claim must be creepy (death, night, body, superstition, monsters); a harmless science fact (e.g. goosebumps) is off-niche.
