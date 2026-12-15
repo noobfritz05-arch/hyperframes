@@ -17,7 +17,8 @@ Our risk order: photo rankings (`build.py`, Commons pictures) = highest · one t
 3. **Cadence and times (DE, agreed Dec 2026):** volume is not penalised (each Short is tested on its own) and
    Teil 1/2 are not copies; the limits are quality/variety (YPP reviewers judge the whole channel) and render time
    (~40 min per 3D Short). So 2 a day: 12:30 "Fakt oder Fiktion?", 18:00 story (Teil 2 the NEXT day so comments
-   can vote). 3+/day only when both formats work and every video still differs in ≥ 3 points. Times (Europe/Berlin):
+   can vote). 3/day (from week 2 if quality holds): 12:30 yesterday's Teil 2 (2 s recap first), 16:00 Fakt oder
+   Fiktion, 19:00 a new Teil 1 — never Teil 1 and 2 the same day (kills the vote and the return visit). Times (Europe/Berlin):
    Mon–Fri 18:00 (horror also 20:30 test), Sat/Sun 11:00 or 18:00; TikTok 19:00–21:00. Upload as scheduled/private
    2–3 h early so processing is done. Measure per 10 uploads and move the slot to the best hour.
    Formats in priority: (a) "Würdest du …?" horror POV series, Teil 1/2, 25–35 s; (b) "Fakt oder Fiktion?" (fits
