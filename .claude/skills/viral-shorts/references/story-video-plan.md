@@ -129,6 +129,9 @@ The user's story voice (`"voice": "story"`), 1st person, calm, ~2.4 words/s; pau
 - User feedback 15.12.: every voice must sound **plainly human, not overacted** (no theatre, normal speed). Papa's
   message: faster and normal (atempo ~1.25, only a light phone band 250–3800 Hz). Only the creature may sound
   otherworldly — but creepy (pitch down + a little echo), never silly.
+- Tempo (user 15.12.): slow TTS sounds odd. Target ~2.8–3.2 words/s. After trimming: shorten inner pauses
+  (`silenceremove=stop_periods=-1:stop_duration=0.3:stop_threshold=-40dB`), then `atempo` 1.12–1.2 (narrator, fof,
+  papa ~1.25); whisper-check words/s, if < 2.6 speed up more. Creature may stay slower (it is meant to be wrong).
 - The contrast is the scare: the door voice says "Mach auf, schnell!", the real Papa's calm message says he is at work.
 - Trim each TTS line (silenceremove both ends), check its words with whisper, then concat with 0.25–0.6 s gaps;
   remap the shot list with a piecewise time map (`mapT`) instead of rewriting every shot.

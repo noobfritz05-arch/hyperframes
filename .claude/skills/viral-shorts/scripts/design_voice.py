@@ -13,7 +13,7 @@ PRESETS = {
                "tief, heiser, unnatürlich gleichmäßig und zu ruhig, sehr nah am Mikrofon, unheimlich und leicht krächzend.",
     # Fakt-oder-Fiktion host: clear, mysterious, a bit faster
     "fof": "Ein deutscher Erzähler um die 35, mittlere bis tiefe Stimme, klar und deutlich, geheimnisvoll und "
-           "spannend wie ein Mystery-Moderator, mittleres Tempo, sachlich aber mit Neugier.",
+           "spannend wie ein Mystery-Moderator, zügiges natürliches Sprechtempo wie im Gespräch, sachlich aber mit Neugier, keine langen Pausen.",
     # the real parent (phone message): warm, tired, normal - the contrast makes the door voice wrong
     "papa": "Ein ganz normaler deutscher Vater um die 45, natürliche alltägliche Stimme, zügiges normales Sprechtempo, "
             "unaufgeregt und freundlich, spricht kurz eine Sprachnachricht von der Arbeit, nicht theatralisch.",
