@@ -12,6 +12,9 @@ Our risk order: photo rankings (`build.py`, Commons pictures) = highest · one t
 
 ## The plan until monetization
 
+**Standing approval (15.12.2026):** finished, checked Shorts may be uploaded as private with `publish_at` per
+the plan in the private repo; anything else (instant public, delete, channel changes) still needs a yes.
+
 **User priorities (binding, in this order):** 1. get monetized (every Short original, high quality, clearly
 different); 2. fast views and subscribers (hooks, cliffhanger series, split-opinion topics); 3. frequency and
 schedule, only as far as 1 and 2 allow. Speed-ups (render settings) only when side-by-side stills show no visible
