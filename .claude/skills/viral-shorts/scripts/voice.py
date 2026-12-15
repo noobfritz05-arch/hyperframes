@@ -23,6 +23,9 @@ torch.set_num_threads(max(1, torch.get_num_threads()))
 m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
 VO = TOPIC.get("voice", "tief")  # tief (default, deep trailer/doc narrator) or warm (the first channel voice)
 ref = SK / f"assets/voice/kanalstimme_{VO}.wav"
+if not ref.exists():  # the user's own story voice lives only in their private repo
+    import subprocess
+    subprocess.run(["bash", str(SK / "scripts/get_private_voice.sh")], check=True)
 p = m.create_voice_clone_prompt(ref_audio=str(ref), ref_text=(SK / f"assets/voice/kanalstimme_{VO}.txt").read_text().strip())
 for i in todo:
     torch.manual_seed(a.seed + i)
