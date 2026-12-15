@@ -64,11 +64,15 @@ We take its structure and clarity, not its look one to one: our videos stay 3D, 
   Library share one rig: `GLTFLoader` + `AnimationMixer.clipAction(clip).play(); mixer.setTime(t)` (seekable, so
   deterministic). Best uses: hero head/hair on the pillow; the creature = pale base human in `Crouch_Idle_Loop`
   (uncanny) with our own face; bestiary monsters are static. Serve gltf over http (external .bin/textures).
-  Proven creature (Tag 1): base male, scale 1.28, flat pale skin material (keep normalMap), Eyes/Eyebrows hidden,
-  `Push_Loop` = both hands on the door. Face plate: measure in `A_TPose`, build it in world space at eye level
-  (head bone + y 0.16, z 0.135), then `headBone.attach(face)`; only then switch to the real clip and place the
-  body by the finger tip (`middle_04_leaf_r`). Call `mixer.setTime()` twice before measuring. Head snaps via a
-  world-axis rotation on top of the clip. Face close-ups from the room: hide the door leaf in those shots.
+  Proven creature (Tag 1, user-approved "not human"): base male body, scale 1.28, flat pale skin (keep normalMap),
+  Eyes/Eyebrows hidden, neck_01 scale (0.85,1.35,0.85) re-set after every `setTime`, `Push_Loop` = both hands on
+  the door. Its own head: a smooth long skull (sphere 0.118×0.2×0.125, no normalMap) that hides the human face,
+  with slanted black sockets, black tear streaks, a wide grin of cone teeth (late). Build it in world space in
+  `A_TPose` (head bone + y 0.16, z 0.143, scale 1.28), then `headBone.attach(group)`; only then switch to the
+  real clip and place the body by the finger tip (`middle_04_leaf_r`). Call `mixer.setTime()` twice before
+  measuring. A real human face, even pale with painted sockets, still reads human. Head snaps via a
+  world-axis rotation on top of the clip. Hero hair: `Hairstyles/Origin at 0/*.gltf` is already placed for
+  the body at the origin (add as is, tint the material). Face close-ups from the room: hide the door leaf in those shots.
 - **Graphics engine:** use the satire skill's character and set kit (`banal-satire-video/template/lib`:
   `makeChar`, prop library, `drift` camera, flashes + shake, `check_frames.mjs`) instead of `horror3d.js` people.
 
