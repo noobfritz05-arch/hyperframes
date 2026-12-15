@@ -60,3 +60,13 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - Captions for stories: sentence case (not uppercase), 2-4 words, white heavy sans with black stroke, key words red (danger) or blue (phone), mid-lower frame, on top of the phone too.
 - Ending on the phone: the final reveal is a text message on screen, read by the narrator.
 - Our version keeps it as a Short (~55 s, du-form) and our 3D look; the phone message must stay up >= 2 s after it appears (check floor), so pop the bubble when the narrator starts reading it (`reveal`).
+
+### The user's own best story video, analysed (Dec 2026, "Strigoi", 125 s, flat 2D)
+
+- Cold open = a folklore rule in 3 short sentences, with a new image every 1.3 s (grave, eye close-up, face in the window).
+- Then a calm 1st-person setting (when, where, who) with a warner (grandma) and a ritual (garlic on every frame and keyhole).
+- Lore explained on three paper cards (cream paper, dashed border, red uppercase heading, black silhouette), one per rule.
+- The night: time, knock knock knock, the dead grandfather's voice saying your name the way only he did, almost answering, grandma's hand on your mouth; the face at the window whose breath does not fog the glass (a small physical detail).
+- Morning proof (footprints from the cemetery and back), an unexplained adult act (old men go to the grave), then "Das ist jetzt ein Jahr her" + present-day epilogue in a city flat ("4. STOCK" title card), the same knock, and a last image (frost on the glass, from inside). No CTA, no fiction label.
+- Captions: ONE word at a time, exactly on the spoken word, white heavy sans with black outline, upper-middle; red for danger words.
+- Cuts every 2-4 s, mostly static frames with slight motion; night blue outside, warm brown inside.

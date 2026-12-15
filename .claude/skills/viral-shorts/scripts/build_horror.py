@@ -10,7 +10,9 @@ twist chain told through full-screen phone screens (message -> unknown caller ->
 each turn, a final twist that re-reads the start, yes/no CTA, last frame = frame 0. No weapons, no blood.
 topic keys:
   shots   [[line, pose, blend?]]  poses: bed window low clock door handle gap wardrobe wardrobeClose (hard cut if no blend)
-  events  {feet, lightsout, handle, dark, dooropen, wardrobe, knock, cta}: line numbers (all optional but cta)
+  events  {jar, oma, omaEnd, shadeTurn, shadeEnd, salt, feet, lightsout, rattle, prints, present, sting, handle2, cta, ...}:
+          line number or [line, seconds] (all optional but cta)
+  actor   [[line, state, seconds?]]  protagonist: hidden bed situp bedphone salt door phone back
   clock   [["03:07", line], ...]  the time on the clock + HUD pill from that line on
   screens [{type lock|call|chat, line, lead, until, answer?, reveal?, time?, date?, from, text?}]  phone screen from
           line start + lead until line `until` starts; a call switches to "answered" at line `answer`; a chat bubble pops at line `reveal`
@@ -24,7 +26,8 @@ S = SK / "scripts"
 P = Path(sys.argv[1])
 T = json.loads((P / "topic.json").read_text())
 L0 = json.loads((P / "assets/lines.json").read_text())
-O = 1.45  # voice offset: the video opens with three knocks
+INTRO = T.get("intro_knocks", True)  # open with three knocks before the first word
+O = 1.45 if INTRO else 0.3
 L = [dict(x, start=round(x["start"] + O, 3), end=round(x["end"] + O, 3)) for x in L0]
 END = round(L[-1]["end"] + 1.6, 2)
 LOOP = round(END - 0.6, 2)
@@ -33,15 +36,17 @@ esc = html.escape
 acc = T.get("accent", "#FF3B30")
 ls = lambda i: L[i]["start"]
 ev = T["events"]
-b = {k: ls(v) for k, v in ev.items()}
-KN = [0.15, 0.62, 1.09]
-KN2 = [L[ev["knock"] - 1]["end"] + d for d in (0.15, 0.55, 0.95)] if "knock" in ev else []
-STING = b["knock"] - 0.1 if "knock" in ev else L[-2]["end"]
+at = lambda v: round(ls(v[0]) + v[1], 2) if isinstance(v, list) else ls(v)  # line or [line, seconds after its start]
+b = {k: at(v) for k, v in ev.items()}
+KN = [0.15, 0.62, 1.09] if INTRO else []
+KA = T.get("knock_after", [ev["knock"] - 1] if "knock" in ev else [])
+KN2 = [L[i]["end"] + d for i in KA for d in (0.15, 0.55, 0.95)]
+STING = b["sting"] if "sting" in ev else b["knock"] - 0.1 if "knock" in ev else L[-2]["end"]
 def blend(i, s):
     if len(s) > 2:
         return s[2]
     return 0.5 if i and s[1].startswith("wardrobe") and not T["shots"][i - 1][1].startswith("wardrobe") else 0
-shots = [[0 if i == 0 else ls(s[0]), s[1], blend(i, s)] for i, s in enumerate(T["shots"])]
+shots = [[0 if i == 0 else round(ls(s[0]) + (s[3] if len(s) > 3 else 0), 2), s[1], blend(i, s)] for i, s in enumerate(T["shots"])]
 scr = []
 for s in T.get("screens", []):
     t0 = ls(s["line"]) + s.get("lead", 0)
@@ -49,7 +54,30 @@ for s in T.get("screens", []):
                     tr=round(ls(s["reveal"]), 2) if "reveal" in s else round(t0 + 1.1, 2)))
 clock = [[0 if i == 0 else ls(ln), c] for i, (c, ln) in enumerate(T["clock"])]
 D = {"b": b, "knocks": KN + KN2, "sting": round(STING, 2), "loop": LOOP, "end": END, "shots": shots,
-     "glow": [[s["t0"], s["t1"]] for s in scr], "clockTimes": clock + [[LOOP, clock[0][1]]]}
+     "glow": [[s["t0"], s["t1"]] for s in scr], "clockTimes": clock + ([[LOOP, clock[0][1]]] if INTRO else []),
+     "rattleLen": T.get("rattle_len", 4), "actor": [[round(ls(a[0]) + (a[2] if len(a) > 2 else 0), 2), a[1]] for a in T.get("actor", [])], "flash": T.get("flash", True)}
+PILL = T.get("clock_pill", True)
+chapters = [dict(c, t=round(0.05 if c["line"] == 0 else ls(c["line"]) + c.get("off", 0), 2)) for c in T.get("chapters", [])]
+cards = [dict(c, t0=round(ls(c["line"]) - 0.05, 2), t1=round(ls(c.get("until", c["line"] + 1)) - 0.05, 2)) for c in T.get("cards", [])]
+D["chapters"], D["cards"] = [[c["t"], c.get("dur", 2.4)] for c in chapters], [[c["t0"], c["t1"]] for c in cards]
+
+# ---------- story cards: paper poster, red heading, black silhouette (rule / lore beats) ----------
+ART = {
+    "riders": '<circle cx="300" cy="90" r="38" fill="#111"/>' + "".join(f'<polygon points="{x},330 {x+30},{230+(x*7)%60} {x+60},330" fill="#111"/>' for x in range(-20, 600, 45))
+              + "".join(f'<g transform="translate({x},{y}) scale({k})"><ellipse cx="0" cy="0" rx="55" ry="22" fill="#111"/><path d="M40 -10 L80 -45 L92 -38 L60 0 Z" fill="#111"/>'
+                        f'<rect x="-40" y="10" width="9" height="48" fill="#111"/><rect x="30" y="10" width="9" height="48" fill="#111"/><rect x="-8" y="-62" width="18" height="44" fill="#111"/>'
+                        f'<circle cx="1" cy="-72" r="11" fill="#111"/><path d="M-6 -60 L-70 -40 L-60 -30 Z" fill="#111"/></g>' for x, y, k in ((150, 190, .9), (330, 170, 1.0), (480, 200, .8))),
+    "voices": '<rect x="170" y="140" width="260" height="190" fill="#111"/><polygon points="150,145 300,40 450,145" fill="#111"/>'
+              '<rect x="205" y="190" width="50" height="50" fill="#f2b84b"/><rect x="345" y="190" width="50" height="50" fill="#f2b84b"/>'
+              '<rect x="285" y="240" width="40" height="90" fill="#2b2b2b"/><g fill="#111"><rect x="470" y="200" width="30" height="130"/><circle cx="485" cy="185" r="16"/></g>'
+              '<path d="M440 170 q-20 15 0 30 M425 160 q-30 25 0 50" stroke="#a3201a" stroke-width="5" fill="none"/>',
+    "door": '<rect x="320" y="60" width="150" height="270" fill="#111"/><rect x="332" y="72" width="126" height="258" fill="#2b2b2b"/><circle cx="440" cy="205" r="7" fill="#f2b84b"/>'
+            '<g fill="#111"><rect x="190" y="110" width="60" height="220"/><circle cx="220" cy="85" r="26"/><rect x="185" y="52" width="70" height="10"/><rect x="200" y="22" width="40" height="34"/></g>'
+            '<rect x="0" y="328" width="600" height="6" fill="#111"/><rect x="300" y="336" width="190" height="8" fill="#ddd"/>',
+}
+def card_html(i, c):
+    return (f'<div class="card" id="card{i}"><div class="ct">{esc(c["title"])}</div>'
+            f'<svg viewBox="0 0 600 340" class="art">{ART.get(c.get("art", "door"), "")}</svg></div>')
 
 # ---------- HUD: hook title, clock pill, phone screens, CTA ----------
 def screen_html(i, s):
@@ -106,27 +134,43 @@ scene = f"""<template>
 #cta{{position:absolute;left:60px;right:200px;top:420px;text-align:center;opacity:0}}
 #cta .big{{font:700 84px/1.05 Oswald,sans-serif;color:#fff;text-shadow:0 6px 0 #000}}
 #cta .small{{margin-top:22px;display:inline-block;background:{acc};color:#fff;font:800 38px/1 Inter,sans-serif;padding:16px 28px;border-radius:16px}}
-#fic{{position:absolute;right:210px;top:1205px;font:600 28px/1 Inter,sans-serif;color:#ffffffaa}}
+#scene .card{{position:absolute;left:150px;width:640px;top:430px;height:760px;background:#efe6d0;border-radius:10px;box-shadow:0 30px 80px #000c;padding:40px 36px;opacity:0;background-image:radial-gradient(#0000 60%,#8a6a3a33)}}
+#scene .card::before{{content:"";position:absolute;inset:14px;border:3px dashed #b39b72;border-radius:6px}}
+#scene .card .ct{{position:relative;font:800 36px/1.25 Inter,sans-serif;color:#a3201a;text-align:center;letter-spacing:1px}}
+#scene .card .art{{position:absolute;left:20px;right:20px;bottom:60px;width:600px;height:340px}}
+#scene .chap{{position:absolute;left:60px;right:200px;top:330px;text-align:center;font:700 80px/1.05 Oswald,sans-serif;color:#fff;letter-spacing:3px;text-shadow:0 6px 30px #000;opacity:0}}
 #flash{{position:absolute;inset:0;background:{acc};opacity:0;mix-blend-mode:screen}}
 </style>
 <div id="scene" data-composition-id="scene" data-width="{W}" data-height="{H}">
   <div id="vig"></div>
   <div id="dim"></div>
-  <div id="tease" data-layout-allow-overlap>{esc(T["title"])}<small>NICHT AUFMACHEN</small></div>
-  <div id="clk" data-layout-allow-overlap>{esc(clock[0][1])}</div>
+  {f'<div id="tease" data-layout-allow-overlap>{esc(T["title"])}<small>NICHT AUFMACHEN</small></div>' if INTRO else ""}
+  {f'<div id="clk" data-layout-allow-overlap>{esc(clock[0][1])}</div>' if PILL else ""}
+  {"".join(card_html(i, c) for i, c in enumerate(cards))}
+  {"".join(f'<div class="chap" id="chap{i}" data-layout-allow-overlap>{esc(c["text"])}</div>' for i, c in enumerate(chapters))}
   <div id="phone" data-layout-allow-overlap data-layout-allow-overflow><div class="isl"></div>{"".join(screen_html(i, s) for i, s in enumerate(scr))}</div>
   <div id="cta" data-layout-allow-overlap><div class="big">{esc(T["cta"]["big"])}</div><div class="small">{esc(T["cta"]["small"])}</div></div>
-  <div id="fic">Fiktive Geschichte</div>
   <div id="flash"></div>
 </div>
 <script>
 {{
 const D = {json.dumps(D)}, SC = {json.dumps([{k: s.get(k) for k in ("type", "t0", "t1", "ta", "tr")} for s in scr])};
 const tl = gsap.timeline({{paused:true}});
-D.knocks.slice(0,3).forEach(k => tl.fromTo("#tease",{{scale:1.08}},{{scale:1,duration:0.2,ease:"power4.out",immediateRender:false}},k));
-tl.to("#tease",{{opacity:0,y:-40,duration:0.3,ease:"power4.in"}},2.6);
-tl.fromTo("#clk",{{opacity:0,x:-30}},{{opacity:1,x:0,duration:0.35,ease:"power4.out",immediateRender:false}},2.75);
-D.clockTimes.slice(1,-1).forEach(([t,v]) => {{ tl.set("#clk",{{textContent:v}},t); tl.fromTo("#clk",{{scale:1.35}},{{scale:1,duration:0.4,ease:"power4.out",immediateRender:false}},t); }});
+const has = q => document.querySelector(q);
+if (has("#tease")) {{
+  D.knocks.slice(0,3).forEach(k => tl.fromTo("#tease",{{scale:1.08}},{{scale:1,duration:0.2,ease:"power4.out",immediateRender:false}},k));
+  tl.to("#tease",{{opacity:0,y:-40,duration:0.3,ease:"power4.in"}},2.6);
+  tl.fromTo("#tease",{{y:0,opacity:0}},{{y:0,opacity:1,duration:0.2,immediateRender:false}},D.loop);
+}}
+if (has("#clk")) {{
+  tl.fromTo("#clk",{{opacity:0,x:-30}},{{opacity:1,x:0,duration:0.35,ease:"power4.out",immediateRender:false}},2.75);
+  D.clockTimes.slice(1).filter(([t]) => t < D.loop).forEach(([t,v]) => {{ tl.set("#clk",{{textContent:v}},t); tl.fromTo("#clk",{{scale:1.35}},{{scale:1,duration:0.4,ease:"power4.out",immediateRender:false}},t); }});
+  tl.to("#clk",{{opacity:0,duration:0.2}},D.loop-0.2);
+}}
+D.chapters.forEach(([t,d],i) => {{ tl.fromTo("#chap"+i,{{opacity:0,y:20}},{{opacity:1,y:0,duration:0.3,ease:"power4.out",immediateRender:false}},t);
+  tl.to("#chap"+i,{{opacity:0,duration:0.25}},t+d); }});
+D.cards.forEach(([a,z],i) => {{ tl.set("#card"+i,{{opacity:1}},a); tl.fromTo("#card"+i,{{scale:1.04}},{{scale:1,duration:z-a,ease:"none",immediateRender:false}},a);
+  tl.set("#card"+i,{{opacity:0}},z); }});
 SC.forEach((s,i) => {{
   const el = "#scr"+i;
   tl.set(el,{{opacity:1}},s.t0); tl.set(el,{{opacity:0}},s.t1+0.4);
@@ -149,20 +193,53 @@ SC.forEach((s,i) => {{
     }}}},s.ta);
   }}
 }});
-tl.fromTo("#flash",{{opacity:0.7}},{{opacity:0,duration:0.6,ease:"power2.out",immediateRender:false}},D.sting);
+if (D.flash) tl.fromTo("#flash",{{opacity:0.7}},{{opacity:0,duration:0.6,ease:"power2.out",immediateRender:false}},D.sting);
 tl.fromTo("#cta",{{y:120,opacity:0}},{{y:0,opacity:1,duration:0.45,ease:"power4.out",immediateRender:false}},D.b.cta);
 tl.to("#cta",{{opacity:0,duration:0.25,ease:"power2.in"}},D.loop-0.25);
-tl.to("#clk",{{opacity:0,duration:0.2}},D.loop-0.2);
-tl.fromTo("#tease",{{y:0,opacity:0}},{{y:0,opacity:1,duration:0.2,immediateRender:false}},D.loop);
 window.__timelines["scene"] = tl;
 }}
 </script>
 </template>
 """
 
-# ---------- captions: story style (sentence case, up to 3 words / 20 chars, key words in the accent colour) ----------
+# ---------- captions ----------
+# "word" (default, like the best story channels): one word at a time, timed to the spoken word (assets/words.json from
+# the transcription, aligned to the script); "phrase": up to 3 words / 20 chars, timed by length.
 groups = []
-for ln in L:
+WORDMODE = T.get("captions", "word") == "word"
+if WORDMODE:
+    import difflib
+    script = [(w, i) for i, ln in enumerate(L) for w in ln["text"].split()]
+    nrm = lambda w: re.sub(r"[^\wäöüß]", "", w.lower())
+    heard = json.loads((P / "assets/words.json").read_text()) if (P / "assets/words.json").exists() else []
+    times = [None] * len(script)
+    sm = difflib.SequenceMatcher(None, [nrm(w) for w, _ in script], [nrm(h["text"]) for h in heard], autojunk=False)
+    for bl in sm.get_matching_blocks():
+        for k in range(bl.size):
+            h = heard[bl.b + k]; st = h["start"] + O; en = h["end"] + O
+            li = script[bl.a + k][1]
+            if L[li]["start"] - 0.5 <= st <= L[li]["end"] + 0.5:  # ignore matches in the wrong line
+                times[bl.a + k] = (st, en)
+    for li, ln in enumerate(L):  # unmatched words: spread over the gaps inside their line by length
+        idx = [k for k, (_, i) in enumerate(script) if i == li]
+        k = 0
+        while k < len(idx):
+            if times[idx[k]] is not None:
+                k += 1; continue
+            j = k
+            while j < len(idx) and times[idx[j]] is None:
+                j += 1
+            a0 = times[idx[k - 1]][1] if k > 0 else ln["start"]
+            a1 = times[idx[j]][0] if j < len(idx) else ln["end"]
+            run = idx[k:j]; tot = sum(len(script[r][0]) for r in run) or 1; t = a0
+            for r in run:
+                d = (a1 - a0) * len(script[r][0]) / tot; times[r] = (t, t + d); t += d
+            k = j
+    for k, (w, li) in enumerate(script):
+        st, en = times[k]
+        nxt = times[k + 1][0] if k + 1 < len(script) and script[k + 1][1] == li else L[li]["end"]
+        groups.append({"text": w, "start": round(st, 3), "end": round(max(st + 0.12, min(nxt, en + 0.35)), 3)})
+for ln in ([] if WORDMODE else L):
     chunks, cur = [], []
     for w in ln["text"].split():
         if cur and (len(cur) == 3 or len(" ".join(cur + [w])) > 20):
@@ -178,10 +255,11 @@ for ln in L:
         groups.append({"text": " ".join(c), "start": round(t, 3), "end": round(t + d, 3)}); t += d
 KEY = {w.lower() for w in T.get("highlight", [])}
 cap = lambda text: " ".join(f'<span class="hl">{esc(w)}</span>' if re.sub(r"[^\w'-]", "", w.lower()) in KEY else esc(w) for w in text.split())
+CAPTOP, CAPSIZE = (640, 78) if WORDMODE else (1100, 64)
 captions = f"""<template>
 <style>
 #captions{{position:absolute;inset:0}}
-#captions .cg{{position:absolute;left:60px;right:200px;top:1100px;text-align:center;font:800 64px/1.1 Inter,sans-serif;color:#fff;opacity:0;white-space:nowrap;-webkit-text-stroke:9px #000;paint-order:stroke fill;text-shadow:0 4px 14px #000}}
+#captions .cg{{position:absolute;left:60px;right:200px;top:{CAPTOP}px;text-align:center;font:800 {CAPSIZE}px/1.1 Inter,sans-serif;color:#fff;opacity:0;white-space:nowrap;-webkit-text-stroke:9px #000;paint-order:stroke fill;text-shadow:0 4px 14px #000}}
 #captions .hl{{color:{acc}}}
 </style>
 <div id="captions" data-composition-id="captions" data-width="{W}" data-height="{H}">{"".join(f'<div class="cg" id="cg{i}">{cap(g["text"])}</div>' for i, g in enumerate(groups))}</div>
@@ -225,6 +303,13 @@ for k0 in np.arange(0, 4, 1.0):
         m = t >= k0 + dt; tt = t[m] - k0 - dt
         ring[m] += np.sin(2 * np.pi * f * tt) * np.exp(-tt * 6) + 0.3 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt * 9)
 save("ring", ring)
+t = np.arange(int(4.0 * SR)) / SR  # handle rattle: metal clicks in bursts
+rat = np.zeros_like(t)
+for k0 in np.arange(0.05, 4, 0.11):
+    if np.sin(k0 * 2.1) > -0.3:
+        m = t >= k0; tt = t[m] - k0
+        rat[m] += (np.sin(2 * np.pi * 2300 * tt) + 0.6 * np.sin(2 * np.pi * 3700 * tt)) * np.exp(-tt * 90)
+save("rattle", rat)
 t = np.arange(int(2.4 * SR)) / SR
 f = 240 + 110 * np.sin(t * 2.1) + 50 * t
 cr = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 23 * t)))
@@ -259,9 +344,12 @@ if "lightsout" in ev:
     sfx.append(("heartbeat", L[ev["lightsout"]]["end"] - 0.05, 0.9))
 if "handle" in ev:
     sfx.append(("creak", b["handle"] + 0.5, 0.35))
+if "rattle" in ev:
+    sfx.append(("rattle", b["rattle"], 0.5))
+sfx += [("whoosh1", c["t0"] - 0.1, 0.25) for c in cards] + [("whoosh2", c["t"], 0.3) for c in chapters]
 if "wardrobe" in ev:
     sfx += [("whoosh2", b["wardrobe"] - 0.1, 0.35), ("creak", b["wardrobe"] + 0.6, 0.6)]
-sfx += [("stinger", STING, 0.85), ("whoosh1", b["cta"] - 0.12, 0.35)]
+sfx += [("stinger", STING, 0.85)] + ([("whoosh1", b["cta"] - 0.12, 0.35)] if "cta" in ev else [])
 sfx = [x for x in sfx if (P / f"assets/sfx/{x[0]}.wav").exists()]
 audio = ""
 for n, (f, t0, v) in enumerate(sfx):
@@ -308,7 +396,7 @@ window.__timelines["main"] = gsap.timeline({{ paused: true }});
 (P / "compositions/captions.html").write_text(captions)
 (P / "index.html").write_text(index)
 yt = T.get("yt", {})
-desc = (yt.get("description", T["lines"][0]) + "\n\nFiktive Geschichte. Musik & Sounds: eigene Produktion.\n\n"
+desc = (yt.get("description", T["lines"][0]) + "\n\nMusik & Sounds: eigene Produktion.\n\n"
         + " ".join("#" + h for h in yt.get("hashtags", ["shorts"])))
 (P / "upload.json").write_text(json.dumps({"title": yt.get("title", T["lines"][0])[:100], "description": desc[:4900],
     "tags": yt.get("tags", []), "made_for_kids": False, "category_id": yt.get("category_id", "24")}, ensure_ascii=False, indent=1))

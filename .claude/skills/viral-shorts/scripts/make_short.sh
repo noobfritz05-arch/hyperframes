@@ -26,7 +26,7 @@ if [ "${VOICE:-}" != "skip" ]; then
   done
   [ -n "${BAD:-}" ] && (cd "$P" && $HF transcribe assets/voice.wav --model small --language de --json >>"$LOG" 2>&1) && \
     BAD="$(python3 "$S/verify_voice.py" "$P" 2>>"$LOG")" && [ -n "$BAD" ] && step "WARN lines still unclear: $BAD (see $LOG)"
-  rm -f "$P/assets/transcript.json"
+  [ -f "$P/assets/transcript.json" ] && mv "$P/assets/transcript.json" "$P/assets/words.json"  # word timings for captions
 fi
 
 TPL="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("template","ranking"))' "$P/topic.json")"
