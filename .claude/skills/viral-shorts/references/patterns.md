@@ -20,6 +20,8 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - Make it physical at the end (57,000 N = 4 cars standing on you).
 - Real data only, rounded, "ca./gemessen/geschätzt", source line on screen.
 - YouTube Shorts safe area: text only in x 48–888, y 288–1248 (the template uses x 60–880).
+  Custom (hand-built) Shorts too: vote buttons, CTA text and end cards inside it — below y≈1300 the Shorts title/channel bar covers them (Huhn + Teil 2 of 16.12 had the vote at y 1400–1700: fixed rule, check every HUD element).
+- Tail: the last frame comes ≤ 1 s after the last spoken word (a 2–3 s static end card lowers the watch percentage); the vote silence ≤ 1.3 s; end on the hook frame so the replay loops.
 
 ## Story arc (structure analysis: "Bear cave" 33.5M, "Everyone glows the day they die")
 
