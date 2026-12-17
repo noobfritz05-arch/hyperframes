@@ -72,3 +72,12 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - Morning proof (footprints from the cemetery and back), an unexplained adult act (old men go to the grave), then "Das ist jetzt ein Jahr her" + present-day epilogue in a city flat ("4. STOCK" title card), the same knock, and a last image (frost on the glass, from inside). No CTA, no fiction label.
 - Captions: ONE word at a time, exactly on the spoken word, white heavy sans with black outline, upper-middle; red for danger words.
 - Cuts every 2-4 s, mostly static frames with slight motion; night blue outside, warm brown inside.
+
+## Learned 17.12 (Weihnachtsstern FoF, Babyphone T1)
+
+- Captions vanish while the vote card is up (the card already carries the CTA line) and after the end card appears; otherwise they collide in the 1000–1110 band.
+- A reveal shot must show the creature's FACE: put the camera on the victim's side (POV from the bed/crib), never behind the creature.
+- Night rooms: exposure ≤ 0.62, hemi ≤ 0.13 — a pastel room otherwise reads as daytime.
+- A Fakt-oder-Fiktion number reveal works as a HUD stat card ("22.793 Fälle · 0 Tote") over a matching prop shot (case files).
+- Thumbnail: pick a frame where the subject fills the frame and the title is up; hide `#caps` and `#vote` for the snapshot.
+- Never run TTS during a render (both CPU-bound); give long background jobs a 2 h timeout.
