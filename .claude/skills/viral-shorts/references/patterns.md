@@ -81,3 +81,10 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - A Fakt-oder-Fiktion number reveal works as a HUD stat card ("22.793 Fälle · 0 Tote") over a matching prop shot (case files).
 - Thumbnail: pick a frame where the subject fills the frame and the title is up; hide `#caps` and `#vote` for the snapshot.
 - Never run TTS during a render (both CPU-bound); give long background jobs a 2 h timeout.
+
+## Learned 18.12 (Mumie FoF, Babyphone T2)
+
+- A figure lying down hides whatever is behind it from a low side camera: lay creature and victim head to head and film from the head end. Check positions with one top-down debug frame before any polish rounds.
+- Never `cp` shared audio from another project over `assets/audio/` — it overwrites `voice.wav`.
+- Whisper mistimes words next to filtered monster lines: re-place them from `silencedetect` gaps.
+- A worker restart kills running renders: after one, check the log for `EXIT` and restart.

@@ -115,8 +115,8 @@ The user's story voice (`"voice": "story"`), 1st person, calm, ~2.4 words/s; pau
   from the mouth position (`P0.mO`) — never a raycast. Closed eyes: setExpr "frozen" then eyes scale y 0.07.
 - Look per video must differ (policy): Spinnen = teal/green duvet, warm nightlight, yellow/black overlays; Tag 1 = red
   duvet, blue moon, red badge.
-- Render: keep auto workers (2) — `-w 4` on 4 cores failed (page busy > 45 s per frame with swiftshader); set PRODUCER_PAGE_UNRESPONSIVE_TIMEOUT_MS=300000 and start it detached (`setsid nohup … & disown`) so no
-  tool timeout can kill a 3-hour render.
+- Render: keep auto workers (2) — `-w 4` on 4 cores failed (page busy > 45 s per frame with swiftshader); set PRODUCER_PAGE_UNRESPONSIVE_TIMEOUT_MS=300000 and run it as a Bash background job (`run_in_background`,
+  timeout 7200000). `setsid nohup … < /dev/null` gets `render_cancelled_parent_exited` at once (18.12).
 
 ## Voices per role (15.12.2026, `scripts/design_voice.py`, Qwen3-TTS VoiceDesign = described voices, nobody cloned)
 
