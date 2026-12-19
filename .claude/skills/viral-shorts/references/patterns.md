@@ -88,3 +88,12 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - Never `cp` shared audio from another project over `assets/audio/` — it overwrites `voice.wav`.
 - Whisper mistimes words next to filtered monster lines: re-place them from `silencedetect` gaps.
 - A worker restart kills running renders: after one, check the log for `EXIT` and restart.
+
+## Learned 19.12 (Hänsel & Gretel FoF, Schneemann T1)
+
+- three.js snow/dust `Points` with default size attenuation turn into a huge white square when a camera passes close (flicker check caught it): use `sizeAttenuation: false` with a pixel size.
+- vidIQ `social_post_draft_update` on one destination drops its `publishAt`: always resend `publishAt` + `privacyStatus` in the same update, then check `scheduledFor` before publishing.
+- Whisper drift after role lines: remap words line by line onto the measured voice spans (word counts per line, linear map) instead of fixing words by hand.
+- A door that opens needs a real hole in the wall (split the wall boxes) with a dark box behind it; a door in front of a solid wall reads as nothing.
+- Keep cameras out of buildings: start characters ≥ 1.8 m in front of a wall the hook camera looks away from.
+- Descriptions never reveal a FoF answer (the Short's loop is the reveal).
