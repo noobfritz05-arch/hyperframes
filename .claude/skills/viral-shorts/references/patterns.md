@@ -97,3 +97,11 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - A door that opens needs a real hole in the wall (split the wall boxes) with a dark box behind it; a door in front of a solid wall reads as nothing.
 - Keep cameras out of buildings: start characters ≥ 1.8 m in front of a wall the hook camera looks away from.
 - Descriptions never reveal a FoF answer (the Short's loop is the reveal).
+
+## Retention analysis 19.12 (Windsor audience_watch_ratio, 5 Shorts, 410–1137 views each)
+
+- Average view percentage: Biss 77 %, Spinnen 77 %, Tag 1 68 %, Tag 2 64 %, Huhn 58 %. Start ratio 1.16–1.39 = the loop gets rewatches; keep it.
+- **Every Short loses its biggest chunk at 5–6.5 s (−0.14 to −0.21)**, exactly where the hook hands over to a calm setup line ("Colorado 1945", "Es ist drei Uhr nachts", "Jetzt ist es still"). Rule: line 2 must escalate, never set the scene. Put year/place on screen as a card while the voice keeps raising the stakes ("…und er lebte noch 18 Monate."), and cut at ~5 s to the strongest image (creature, wound, twist), not to an establishing wide shot.
+- **Stories drop −0.18 to −0.26 in the last 3 s** (CTA + end card; end ratio 0.09–0.19): end on the cliffhanger image, CTA ≤ 2 s and spoken over moving action, no static end card after the last word.
+- **FoF drops −0.09 to −0.12 at "Schreib Fakt oder Fiktion in die Kommentare" + vote pause**: shorten the CTA to one beat ("Fakt oder Fiktion? Schreib's unten!"), vote silence ≤ 0.8 s with a ticking sound, the camera keeps moving.
+- Huhn (58 %): back half sags after the reveal (75 % point 0.36): reveal + proof ≤ 8 s, last word = the punch (Spinnen ends on it: end ratio 0.42, best).
