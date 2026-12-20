@@ -105,3 +105,12 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - **Stories drop −0.18 to −0.26 in the last 3 s** (CTA + end card; end ratio 0.09–0.19): end on the cliffhanger image, CTA ≤ 2 s and spoken over moving action, no static end card after the last word.
 - **FoF drops −0.09 to −0.12 at "Schreib Fakt oder Fiktion in die Kommentare" + vote pause**: shorten the CTA to one beat ("Fakt oder Fiktion? Schreib's unten!"), vote silence ≤ 0.8 s with a ticking sound, the camera keeps moving.
 - Huhn (58 %): back half sags after the reveal (75 % point 0.36): reveal + proof ≤ 8 s, last word = the punch (Spinnen ends on it: end ratio 0.42, best).
+
+## Learned 20.12
+- Never chain a render to a foreground Bash with `&` – a worker restart kills it (`render_cancelled_parent_exited`); always `run_in_background`.
+- Macro shots: keep the camera ≥ 0.25 m from small props and outside tables/walls (check that no mesh spans the camera position); a spotlight at close range blows out pale skin/sheets – key ≤ 0.9, skin ~0x7c7a6c.
+- Small details (nails, stubble) read only when facing the camera: lay the hand palm-down on the table, nails up; stubble = thin cylinders rooted inside the head, shrink the head mesh to "pull the skin back".
+- Wet floor tracks: glossy light-blue emissive discs (0x7a9cc8 / emissive 0x1e3450); metal-only puddles render black without an env map.
+- A doorway "gap" needs ≥ 0.45 m (door rotation ~1 rad) or the push-through shot sees only the door leaf.
+- Story finale: plant the payoff object early (scarf on the hall hook) and pay it off in the last line – end on that image, question ≤ 1 s after.
+- YAVG check: a cut followed by a HUD card fade-in shows as a one-frame dip; confirm with the YAVG sequence (monotonic rise = fine).
