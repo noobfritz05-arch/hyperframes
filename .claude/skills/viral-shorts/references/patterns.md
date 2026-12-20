@@ -129,3 +129,7 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - Neon/glow: additive sprite behind each light source; give the hero object its own soft key light (0xd8d0ff, ~1.6) or it renders black.
 - Vertical frame: the horizontal FOV is only ~0.56 of the vertical one. A 0.8 m prop needs ≥ 2 m camera distance at fov 40. Keep roof beams and rafters out of the line between the camera and the subject.
 - Raised arms: rotate them outward (rotation.z away from the head) or they cross the face.
+
+## Learned 21.12
+- `nacht_setup.sh` leaves `python3 -m http.server 8765` running, so a backgrounded `bash nacht_setup.sh | tail` never ends; check for "nacht_setup ok"/the copied projects instead of waiting for the job.
+- Thumbnails: branch `shorts-thumbs` (orphan, one `<videoId>.jpg` each) on the public hyperframes repo; recreate it if missing. Windsor account id is `202837`, not the channel id.
