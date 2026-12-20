@@ -114,3 +114,10 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - A doorway "gap" needs ≥ 0.45 m (door rotation ~1 rad) or the push-through shot sees only the door leaf.
 - Story finale: plant the payoff object early (scarf on the hall hook) and pay it off in the last line – end on that image, question ≤ 1 s after.
 - YAVG check: a cut followed by a HUD card fade-in shows as a one-frame dip; confirm with the YAVG sequence (monotonic rise = fine).
+
+## Retention analysis 20.12 (6 Shorts with data; newest 4 still without analytics)
+- Avg view %: stories 65–69 % (Tag1, Babyphone T1, Lena T2), FoF 48–58 % (Mumien 48, Blatt 49, Huhn 58). FoF is now the weaker format.
+- **FoF loses 36–48 % of viewers between 4 and 8 s** (stories: 20–26 %). After the hook question, the setup line is still too calm. Fix: open loop from second 0: FAKT/FIKTION buttons + "Auflösung bei 0:15" countdown already in the hook, the viewer commits early; line 2 = the most shocking detail + a visual proof object on screen; a new camera move every ≤ 1.5 s in 3–9 s.
+- FoF second drop 16–20 s (CTA/vote): CTA ≤ 1 beat, ticking sound, no static frame.
+- **Stories lose 15–23 % in the last 4 s**: the ending felt open/unexplained. Every story (also T1) ends with a clear resolution: what happened + a rational or creepy explanation in one line, then the final twist image. T2 must answer T1's question explicitly. Prefer single-episode stories; use two parts only when T1 closes one mystery and opens a new one.
+- Visuals: add a post pass to every world (film grain + vignette + colour grade, bloom on light sources, fog sprites), textured materials instead of flat colours, smooth-shaded characters; keep the creature non-human.
