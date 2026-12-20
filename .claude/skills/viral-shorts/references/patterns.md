@@ -121,3 +121,11 @@ Source: 4 vidIQ queries (trending + outliers, DE/EN Shorts, channels < 50k subs)
 - FoF second drop 16–20 s (CTA/vote): CTA ≤ 1 beat, ticking sound, no static frame.
 - **Stories lose 15–23 % in the last 4 s**: the ending felt open/unexplained. Every story (also T1) ends with a clear resolution: what happened + a rational or creepy explanation in one line, then the final twist image. T2 must answer T1's question explicitly. Prefer single-episode stories; use two parts only when T1 closes one mystery and opens a new one.
 - Visuals: add a post pass to every world (film grain + vignette + colour grade, bloom on light sources, fog sprites), textured materials instead of flat colours, smooth-shaded characters; keep the creature non-human.
+
+## New templates 21.12 (apply the 20.12 retention findings)
+- **FoF structure** (project `angst`): hook question + `#pre` block from 0.15 s to `pre_off` (compact FAKT/FIKTION buttons, "⏱ Auflösung bei 0:XX", a bar filling to the reveal) → line 2 = shocking number + proof object → one-beat CTA → stamp → explanation with a `#stat` card (source, number, comparison) → next-topic card. Reveal at ≤ 13 s.
+- **Story structure** (project `nacht`): hook (rule + sound) → escalation → role lines → climax (light out) → **resolution** ("Am Morgen erzählte sie alles: …" = what happened + why) → final twist image (the payoff object comes alive) → question ≤ 1 s, captions hidden under the end card. Single episode by default.
+- **Film look:** `scripts/film_look.py` `add_look(src, D, grade="cold|warm|neon", grain=…)` adds a colour grade, vignette and seeded 24-fps grain (idempotent). Grain 0.16 for bright scenes, 0.08 for dark ones (above that it reads as noise).
+- Neon/glow: additive sprite behind each light source; give the hero object its own soft key light (0xd8d0ff, ~1.6) or it renders black.
+- Vertical frame: the horizontal FOV is only ~0.56 of the vertical one. A 0.8 m prop needs ≥ 2 m camera distance at fov 40. Keep roof beams and rafters out of the line between the camera and the subject.
+- Raised arms: rotate them outward (rotation.z away from the head) or they cross the face.
