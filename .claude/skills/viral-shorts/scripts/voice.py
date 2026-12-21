@@ -29,7 +29,7 @@ if not ref.exists():  # the user's own story voice lives only in their private r
 p = m.create_voice_clone_prompt(ref_audio=str(ref), ref_text=(SK / f"assets/voice/kanalstimme_{VO}.txt").read_text().strip())
 for i in todo:
     torch.manual_seed(a.seed + i)
-    w, sr = m.generate_voice_clone(text=lines[i], language="German", voice_clone_prompt=p)
+    w, sr = m.generate_voice_clone(text=lines[i], language=TOPIC.get("language", "German"), voice_clone_prompt=p)
     w = w[0]; x = np.abs(w); k = np.where(x > .02 * x.max())[0]
     sf.write(LD / f"{i:02d}.wav", w[max(0, k[0] - int(.03 * sr)): k[-1] + int(.08 * sr)], sr)
     print(f"line {i} ok", flush=True)

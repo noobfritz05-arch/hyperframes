@@ -6,7 +6,7 @@
 - Stories lose 15–23 % in the last 4 s when the end is open: always resolve (what happened + why in one line), then the twist image.
 - CTA/vote drops: CTA one beat, vote silence ≤ 0.8–1.3 s with ticking, camera keeps moving, no static end card.
 
-## Formats (templates = projects in the private repo `projekte/`)
+## Formats (templates = projects in the private repo `projekte/`; English from 22.12: "FACT or FICTION?", "⏱ Answer at 0:XX", "Comment your answer.", "The next morning, she told me everything: …", end question "Would you …?")
 - **Fakt oder Fiktion** (`angst`): hook question + `#pre` (FAKT/FIKTION buttons, "⏱ Auflösung bei 0:XX", filling bar) from 0.15 s → line 2 = shocking number + proof object → one-beat CTA → stamp → `#stat` card (source, number, comparison) → next-topic card. Reveal ≤ 13 s. Answers ~50/50, never 3 the same in a row; description never reveals the answer.
 - **Story** (`nacht`, roles: `baby`): hook = rule + sound (knocks before the first word) → escalation → role lines → climax shown slowly, 0.8–1 s silence before it → resolution ("Am Morgen erzählte sie alles: …") → payoff object planted early comes alive → yes/no question ≤ 1 s after the last word. Single episode by default; two parts only when part 1 closes one mystery and opens a new one, and part 2 answers it explicitly (first 2 s = mini recap).
 - Folklore rule cold open, du-form or 1st person, one everyday setting, small physical details (breath that doesn't fog the glass), no gore/weapons/blood, no fiction label.
@@ -18,6 +18,8 @@
 
 ## Figures (user rule 21.12: they must look real, not like blocks)
 - Humans: prefer the rigged Quaternius Universal Base Characters (`assets/models/Superhero_Male_FullBody.gltf` + hair textures, same rig as `UAL1_Standard.glb` clips). Hand-built only when no model fits.
+- `scripts/people.js` (copy to `<proj>/lib/` with `GLTFLoader.js` + `SkeletonUtils.js` from `~/.cache/models3d/three/`): `People.make(scene, {sex, child, top, pattern, hair:[…], hairColor, pos, rotY})` → `p.pose(clip, t)`. Clothes = body texture painted except face + hands (knit stripes by default), a hair cap with the hair texture covers the bare crown, hair/brows attach to the head bone. Needs ALL textures in `assets/models/` (female ones too) and `assets/models/hair/` from `ubc/…/Hairstyles/Origin at 0/glTF (Godot)/` — a missing texture renders the figure grey and nude.
+- The base bodies are anatomical: never scale the adult female body for a child (use the male base, `child: true`); frame people head-and-shoulders in close-ups (look at the head bone, fov 32, camera from the face side via the body's rotation), full bodies only in dim wide shots. Lathe skirts/robes looked like lampshades: don't.
 - Hand-built humans are ONE connected body: a neck (cylinder/capsule, ~0.35× head width) that sinks 2–3 cm into both head and torso, so the head never floats; tapered torso (`LatheGeometry`/capsule, wider chest, narrower waist); shoulders as spheres the arms grow out of; upper arm + forearm + elbow sphere; hands with palm + 4 fingers + thumb (capsules); legs the same. No visible gaps at any joint.
 - Smooth shading (`flatShading: false`, ≥ 24 segments), real proportions (adult ≈ 7 heads, child ≈ 5), face with brows, nose, lips, ears and eyes set into the head (not stickers on the surface); hair as a volume covering the scalp plus strands/locks; clothes with collar and sleeve edges overlapping the body.
 - Check each new figure once: one snapshot from the side (3/4) at head height – neck, shoulders and hairline must be continuous.

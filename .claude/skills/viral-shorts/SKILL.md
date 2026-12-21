@@ -16,6 +16,7 @@ description: Make (and optionally upload) a German YouTube Short for the user's 
 4. Monetization rules first (`references/monetization.md`): each Short differs in ≥ 3 points (place, light, camera, creature, layout, twist); no reused or template-like content.
 
 ## Fixed rules (user)
+- **Language (user 21.12.2026): English from the 22.12. videos for the whole current plan.** Spoken lines, captions, HUD, titles, descriptions, tags and the end-card question in natural US English (du-form → "you"); German folklore topics stay, explained for an international audience. `topic.json`: `"language":"English"`, `"voice":"en"` (designed AI narrator `assets/voice/kanalstimme_en.wav`, cloned for every narrator line); roles via `TTS_LANG=English design_voice.py en_creature|en_mom|en_dad|en_kid`. The user's own German story voice is not used for English videos. Reports to the user stay German.
 - 25–35 s, hook in 2 s, new shot every 1.5–2.5 s, camera always moving, no flicker, nothing intersects, end ≤ 1 s after the last word, HUD in y 288–1248.
 - Figures look real: connected bodies (neck, shoulders, joints), smooth shading, hair on humans; creature non-human (details in patterns.md "Figures"). Niche: creepy until end of January.
 - Voices: narrator = ONE cloned voice (`"voice":"fof"`) for every narrator line; each role its own voice via `scripts/design_voice.py` (designed once, then cloned); creature deep and otherworldly; all human voices natural, ~3 words/s. Fakt oder Fiktion = one voice only.
