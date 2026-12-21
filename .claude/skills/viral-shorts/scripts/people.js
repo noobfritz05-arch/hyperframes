@@ -65,7 +65,7 @@ window.People = (function () {
     tp.stop();
     const s = (o.scale || 1) * (o.child ? 0.68 : 1);
     body.scale.setScalar(s);
-    if (o.child) { head.scale.setScalar(1.22); }
+    if (o.child) { body.scale.set(s * 0.8, s, s * 0.8); head.scale.set(1.22 / 0.8, 1.22, 1.22 / 0.8); } // slimmer child build, normal head width
     if (o.pos) body.position.set(o.pos[0], o.pos[1], o.pos[2]);
     body.rotation.y = o.rotY || 0;
     let cur = null;
