@@ -12,6 +12,11 @@
 - Folklore rule cold open, du-form or 1st person, one everyday setting, small physical details (breath that doesn't fog the glass), no gore/weapons/blood, no fiction label.
 - Captions: 1–2 words exactly on the spoken word, white heavy sans with black outline, red = danger, blue = phone/creature; hidden under the vote card and end card.
 
+## English titles & times (vidIQ outliers 21.12)
+- Stories: the rule IS the title ("Never Open Door 24…", "If You Hear …, Never Say It Back", "In This Town, …"); European folklore with a rule breaks out even on tiny channels (Lady Midday: 248 subs, 28k).
+- Facts: a bold statement + curiosity ("They put a PIG on trial for murder 🐷 Fact or Fiction?"), not a dry question.
+- Upload 17:00 FoF + 23:30 story (Berlin) = US late morning / evening. 95 % of views come from the Shorts feed and 99 % from non-subscribers, so a language switch costs almost nothing.
+
 ## Layout & timing
 - Text only in the Shorts safe area x 48–888, y 288–1248 (captions top 1110, vote ~850–1060, end card from 300). Check every HUD element.
 - Frame 0 = hook with the question on screen. New shot or clear camera move every 1.5–2.5 s, cut on the beat. 25–35 s. Last frame ≤ 1 s after the last word, ideally = hook frame.
