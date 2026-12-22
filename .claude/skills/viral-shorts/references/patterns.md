@@ -17,6 +17,7 @@
 ## English titles & times (vidIQ outliers 21.12)
 
 - Stories: the rule IS the title ("Never Open Door 24…", "If You Hear …, Never Say It Back", "In This Town, …"); European folklore with a rule breaks out even on tiny channels (Lady Midday: 248 subs, 28k).
+- 3D horror breakouts (22.12): family + one concrete anomaly + a time in the title ("My Grandpa's Arms Keep Growing 😨", "His Baby Sister Cried At 3 AM Every NIGHT"); kid/teen lead; characters talk to each other (several voices, little narrator); recurring family/cast; the anomaly visible in frame 1.
 - Facts: a bold statement + curiosity ("They put a PIG on trial for murder 🐷 Fact or Fiction?"), not a dry question.
 - Upload 17:00 FoF + 23:30 story (Berlin) = US late morning / evening. 95 % of views come from the Shorts feed and 99 % from non-subscribers, so a language switch costs almost nothing.
 
