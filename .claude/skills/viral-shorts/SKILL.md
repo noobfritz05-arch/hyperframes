@@ -1,6 +1,6 @@
 ---
 name: viral-shorts
-description: Make (and optionally upload) a German YouTube Short for the user's automated channel (3D folklore horror stories with the user's voice, 3D facts/versus, ranking format), with the fixed channel voice, free pictures, sound effects and captions, in one command. Use when the user asks for a new Short, a daily Short, the next video for the channel, or to run/change the Shorts automation.
+description: Make (and optionally upload) a YouTube Short for the user's automated channel FaktundFiktion. Since 24.12.2026 English two-part horror stories (Part 1 hook + cliffhanger, Part 2 payoff) in a flat 2D cartoon style with an AI narrator and role voices, captions and sound effects. Use when the user asks for a new Short, a daily Short, the next video for the channel, or to run/change the Shorts automation.
 ---
 
 # Viral Shorts (sparsam)
