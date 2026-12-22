@@ -1,36 +1,45 @@
 # Patterns (condensed; newest evidence wins)
 
 ## Retention data (Windsor, Dec 2026)
+
 - Avg view %: stories 65–69 %, FoF 48–58 %, old rankings 77 %. Loop start ratio 1.16–1.39: keep the seamless loop.
 - Biggest drop at 4–8 s (FoF −36–48 %, stories −20–26 %) when line 2 calms down. Line 2 escalates (shocking detail + proof object), never sets the scene; year/place go on a card.
 - Stories lose 15–23 % in the last 4 s when the end is open: always resolve (what happened + why in one line), then the twist image.
 - CTA/vote drops: CTA one beat, vote silence ≤ 0.8–1.3 s with ticking, camera keeps moving, no static end card.
 
 ## Formats (templates = projects in the private repo `projekte/`; English from 22.12: "FACT or FICTION?", "⏱ Answer at 0:XX", "Comment your answer.", "The next morning, she told me everything: …", end question "Would you …?")
+
 - **Fakt oder Fiktion** (`angst`): hook question + `#pre` (FAKT/FIKTION buttons, "⏱ Auflösung bei 0:XX", filling bar) from 0.15 s → line 2 = shocking number + proof object → one-beat CTA → stamp → `#stat` card (source, number, comparison) → next-topic card. Reveal ≤ 13 s. Answers ~50/50, never 3 the same in a row; description never reveals the answer.
 - **Story** (`nacht`, roles: `baby`): hook = rule + sound (knocks before the first word) → escalation → role lines → climax shown slowly, 0.8–1 s silence before it → resolution ("Am Morgen erzählte sie alles: …") → payoff object planted early comes alive → yes/no question ≤ 1 s after the last word. Single episode by default; two parts only when part 1 closes one mystery and opens a new one, and part 2 answers it explicitly (first 2 s = mini recap).
 - Folklore rule cold open, du-form or 1st person, one everyday setting, small physical details (breath that doesn't fog the glass), no gore/weapons/blood, no fiction label.
 - Captions: 1–2 words exactly on the spoken word, white heavy sans with black outline, red = danger, blue = phone/creature; hidden under the vote card and end card.
 
 ## English titles & times (vidIQ outliers 21.12)
+
 - Stories: the rule IS the title ("Never Open Door 24…", "If You Hear …, Never Say It Back", "In This Town, …"); European folklore with a rule breaks out even on tiny channels (Lady Midday: 248 subs, 28k).
 - Facts: a bold statement + curiosity ("They put a PIG on trial for murder 🐷 Fact or Fiction?"), not a dry question.
 - Upload 17:00 FoF + 23:30 story (Berlin) = US late morning / evening. 95 % of views come from the Shorts feed and 99 % from non-subscribers, so a language switch costs almost nothing.
 
 ## Layout & timing
+
 - Text only in the Shorts safe area x 48–888, y 288–1248 (captions top 1110, vote ~850–1060, end card from 300). Check every HUD element.
 - Frame 0 = hook with the question on screen. New shot or clear camera move every 1.5–2.5 s, cut on the beat. 25–35 s. Last frame ≤ 1 s after the last word, ideally = hook frame.
 
 ## Figures (user rule 21.12: they must look real, not like blocks)
+
 - Humans: prefer the rigged Quaternius Universal Base Characters (`assets/models/Superhero_Male_FullBody.gltf` + hair textures, same rig as `UAL1_Standard.glb` clips). Hand-built only when no model fits.
 - `scripts/people.js` (copy to `<proj>/lib/` with `GLTFLoader.js` + `SkeletonUtils.js` from `~/.cache/models3d/three/`): `People.make(scene, {sex, child, top, pattern, hair:[…], hairColor, pos, rotY})` → `p.pose(clip, t)`. Clothes = body texture painted except face + hands (knit stripes by default), a hair cap with the hair texture covers the bare crown, hair/brows attach to the head bone. Needs ALL textures in `assets/models/` (female ones too) and `assets/models/hair/` from `ubc/…/Hairstyles/Origin at 0/glTF (Godot)/` — a missing texture renders the figure grey and nude.
 - The base bodies are anatomical: never scale the adult female body for a child (use the male base, `child: true`); frame people head-and-shoulders in close-ups (look at the head bone, fov 32, camera from the face side via the body's rotation), full bodies only in dim wide shots. Lathe skirts/robes looked like lampshades: don't.
 - Hand-built humans are ONE connected body: a neck (cylinder/capsule, ~0.35× head width) that sinks 2–3 cm into both head and torso, so the head never floats; tapered torso (`LatheGeometry`/capsule, wider chest, narrower waist); shoulders as spheres the arms grow out of; upper arm + forearm + elbow sphere; hands with palm + 4 fingers + thumb (capsules); legs the same. No visible gaps at any joint.
 - Smooth shading (`flatShading: false`, ≥ 24 segments), real proportions (adult ≈ 7 heads, child ≈ 5), face with brows, nose, lips, ears and eyes set into the head (not stickers on the surface); hair as a volume covering the scalp plus strands/locks; clothes with collar and sleeve edges overlapping the body.
+- Hair (user 22.12): no flat strands in front of the face. `people.js` trims fringe triangles in front of the head bone (`trimFront`, default on); Hair_Long/Hair_Buns still keep side strands → for new figures prefer Hair_SimpleParted, Hair_Buzzed(Female), or Buns only for a recurring series character.
+- No assembly-line cast (user 22.12): recurring figures only inside one series; every new story gets new people (age, sex, hairstyle, hair colour, clothes, build).
+- Lying body (corpse, sleeper): set `body.quaternion` = qy(±90°)·qx(−90°) instead of Euler angles, pose a still frame (Idle_Loop at 0).
 - Check each new figure once: one snapshot from the side (3/4) at head height – neck, shoulders and hairline must be continuous.
 - Creature stays non-human (long limbs, wrong number of eyes, no mouth or a slit); humans always have hair. The toy-block look (test `kloetze`) was rejected 21.12: stay with the film look.
 
 ## 3D craft (three.js in HyperFrames)
+
 - Everything a pure function of t, drawn in `hf-seek`; no unseeded random.
 - Vertical frame: horizontal FOV ≈ 0.56 × vertical. A 0.5 m prop needs ≥ 1.5 m distance, 0.8 m ≥ 2 m at fov 40. Camera ≥ 0.25 m from props, never inside walls/tables/roof beams (check no mesh spans the camera position).
 - Night rooms: moonlight + hemisphere, exposure ~0.6–1.1 so it is dark but readable; key light ≤ 0.9 on pale skin/sheets; give the hero object its own soft key light.
@@ -42,14 +51,19 @@
 - Free CC0 props: Kenney Furniture Kit GLBs via npm `cortico-world-coo-room-3d` (`web/models/`; kenney.nl is blocked); Quaternius via itch.io (`scripts/get_models.sh`, never commit those files). Fit imported models with `Box3` to a target size.
 
 ## Audio & voice
+
 - Narrator `voice.py` `"voice":"fof"` for every narrator line; roles via `design_voice.py` (once per role, then cloned); creature: asetrate 0.84 + light echo. Tempo ~3 words/s (trim inner pauses, atempo 1.12–1.2). TTS never in parallel with a render.
 - Mix ≈ −14/−15 dB mean. Don't `cp` audio folders between projects (overwrites `voice.wav`). Whisper drifts after filtered role lines: remap words per line onto measured voice spans.
 
 ## Checks before upload
+
 - Duration, `volumedetect`, YAVG flicker scan (a single-frame spike that decays smoothly = intended flash; cut + HUD fade = one-frame dip, fine), contact sheet (max 3 snapshot rounds).
 - Thumbnail: hook frame with the title, `#caps #vote #pre #end #end2` hidden; JPEG pushed to the orphan branch `shorts-thumbs` (`<videoId>.jpg`, public hyperframes repo), then Windsor `youtube_update_video_thumbnail` (account `202837`) with the raw.githubusercontent URL.
 
 ## Ops
+
+- Found-footage/CCTV shot: set `canvas.style.filter = "grayscale(1) sepia(1) hue-rotate(58deg) saturate(2.4) contrast(1.35) brightness(1.15)"` on the three.js canvas for the cue range, high corner camera (fov ~62, zoom to ~9 on the face), plus a green REC HUD card.
+- A shell pipe after a script that leaves a server running (`… | tail`) hangs forever; a backgrounded `&` render inside a tool call is cancelled when the call ends (`render_cancelled_parent_exited`).
 - Renders and long jobs only with `run_in_background` (timeout 7200000), never chained with `&`; after a worker restart check the log for `EXIT` and restart.
 - `nacht_setup.sh` leaves `http.server 8765` running, so its background job never ends: check for the copied projects instead.
 - vidIQ: 3 YouTube uploads/day (reset 09:00 Berlin). `social_post_draft_update` drops `publishAt`: always resend `publishAt` + `privacyStatus`, check `scheduledFor`.
