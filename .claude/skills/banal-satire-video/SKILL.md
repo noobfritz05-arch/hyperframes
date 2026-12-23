@@ -1,6 +1,6 @@
 ---
 name: banal-satire-video
-description: ONLY when the user explicitly asks for this skill by name – e.g. "/banal-satire-video", "benutze den Satire-Skill", "mit dem Satire-Skill", "banal-satire-video". Then: make a short German low-poly 3D TikTok video (satire or story) with the cloned narrator voice, word-synced captions and the house character. Do NOT use it for any other video, animation or TikTok request, even similar ones; without an explicit mention, use the normal tools.
+description: 'ONLY when the user explicitly asks for this skill by name – e.g. "/banal-satire-video", "benutze den Satire-Skill", "mit dem Satire-Skill", "banal-satire-video". Then: make a short German low-poly 3D TikTok video (satire or story) with the cloned narrator voice, word-synced captions and the house character. Do NOT use it for any other video, animation or TikTok request, even similar ones; without an explicit mention, use the normal tools.'
 metadata:
   internal: true
 ---
@@ -8,11 +8,14 @@ metadata:
 # Banal 3D TikTok video (compact start page)
 
 Talk German. Two modes:
+
 - **sparsam** (default when the user says „sparsam“/„spar“, or asks to save usage): follow ONLY this page. Do not open other docs.
 - **voll** (otherwise): first read `references/full-guide.md`, then `references/learnings.md`.
 
 ## Sparsam: the whole loop
+
 `SK=.claude/skills/banal-satire-video`, venv `VENV` (once: `$SK/scripts/setup_voice_env.sh <venv>`).
+
 1. `$SK/scripts/sync_skill.sh pull`.
 2. Text: 6–8 short sentences (≤ 9 words), hook first (question/warning/strong word, never „Warte aufs Ende“), absurd overkill, normal fix with „einfach“, „Denn …“, last word = punchline that calls back the hook. No „hingegen nicht“. One `text_check.py "<text>"` run.
 3. `VENV=… $SK/scripts/new_video.sh <proj> "<text>" "<first words of shots 2–5>"` → voice (locked, one take), captions, `__kShots`.

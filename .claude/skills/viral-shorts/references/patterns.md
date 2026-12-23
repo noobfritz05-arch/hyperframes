@@ -17,6 +17,7 @@
 ## English titles & times (vidIQ outliers 21.12)
 
 - Stories: the rule IS the title ("Never Open Door 24…", "If You Hear …, Never Say It Back", "In This Town, …"); European folklore with a rule breaks out even on tiny channels (Lady Midday: 248 subs, 28k).
+- 3D horror breakouts (22.12): family + one concrete anomaly + a time in the title ("My Grandpa's Arms Keep Growing 😨", "His Baby Sister Cried At 3 AM Every NIGHT"); kid/teen lead; characters talk to each other (several voices, little narrator); recurring family/cast; the anomaly visible in frame 1.
 - Facts: a bold statement + curiosity ("They put a PIG on trial for murder 🐷 Fact or Fiction?"), not a dry question.
 - Upload 17:00 FoF + 23:30 story (Berlin) = US late morning / evening. 95 % of views come from the Shorts feed and 99 % from non-subscribers, so a language switch costs almost nothing.
 
@@ -29,6 +30,9 @@
 
 - Humans: prefer the rigged Quaternius Universal Base Characters (`assets/models/Superhero_Male_FullBody.gltf` + hair textures, same rig as `UAL1_Standard.glb` clips). Hand-built only when no model fits.
 - `scripts/people.js` (copy to `<proj>/lib/` with `GLTFLoader.js` + `SkeletonUtils.js` from `~/.cache/models3d/three/`): `People.make(scene, {sex, child, top, pattern, hair:[…], hairColor, pos, rotY})` → `p.pose(clip, t)`. Clothes = body texture painted except face + hands (knit stripes by default), a hair cap with the hair texture covers the bare crown, hair/brows attach to the head bone. Needs ALL textures in `assets/models/` (female ones too) and `assets/models/hair/` from `ubc/…/Hairstyles/Origin at 0/glTF (Godot)/` — a missing texture renders the figure grey and nude.
+- MakeHuman (`scripts/make_people.mjs`) tested 22.12, rejected by the user. Stories now use the flat 2D style (`projekte/flat2d`): bold outlines, flat fills, big readable faces, one glowing anomaly, head turns by scaleX squash with `transformOrigin` (never `svgOrigin`), always voiced.
+- Viral story schema (outliers 22.12): line 1 "In this world/town, [rule]." · mechanic in one line · kid + family routine · family silences the warning · quiet = danger · creature shown · kid acts · payoff reframes the warning as protection · cuts every 1–3 s. Part 1 stops right before the kid acts.
+- 2D rhythm: new shot every 1.3–1.8 s (~26 per part); key objects get a mini-sequence (hand reaches → close-up → detail → reaction), slow zooms; walkers get a leg cycle + bob. Never tween x/y/rotation on a `<g transform>`; wrap it.
 - The base bodies are anatomical: never scale the adult female body for a child (use the male base, `child: true`); frame people head-and-shoulders in close-ups (look at the head bone, fov 32, camera from the face side via the body's rotation), full bodies only in dim wide shots. Lathe skirts/robes looked like lampshades: don't.
 - Hand-built humans are ONE connected body: a neck (cylinder/capsule, ~0.35× head width) that sinks 2–3 cm into both head and torso, so the head never floats; tapered torso (`LatheGeometry`/capsule, wider chest, narrower waist); shoulders as spheres the arms grow out of; upper arm + forearm + elbow sphere; hands with palm + 4 fingers + thumb (capsules); legs the same. No visible gaps at any joint.
 - Smooth shading (`flatShading: false`, ≥ 24 segments), real proportions (adult ≈ 7 heads, child ≈ 5), face with brows, nose, lips, ears and eyes set into the head (not stickers on the surface); hair as a volume covering the scalp plus strands/locks; clothes with collar and sleeve edges overlapping the body.

@@ -19,7 +19,9 @@
     "chrome/",
     "packages/cli/src/media-use/lib/svg-sanitize.mjs",
     "skills/media-use/audio/scripts/lib/audio-carve.mjs",
-    "packages/cli/src/audio/scripts/lib/audio-carve.mjs"
+    "packages/cli/src/audio/scripts/lib/audio-carve.mjs",
+    ".claude/skills/**/*.part.js",
+    ".claude/skills/banal-satire-video/examples/**"
   ],
   "overrides": [
     {
