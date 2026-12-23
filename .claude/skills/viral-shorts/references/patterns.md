@@ -38,6 +38,14 @@
 - Check each new figure once: one snapshot from the side (3/4) at head height – neck, shoulders and hairline must be continuous.
 - Creature stays non-human (long limbs, wrong number of eyes, no mouth or a slit); humans always have hair. The toy-block look (test `kloetze`) was rejected 21.12: stay with the film look.
 
+## Flat 2D stories (template `projekte/flat2d`, examples `gift`, `jagd`)
+
+- One kit per story in `<proj>/lib/*.js` (e.g. `jagd/lib/hunt.js`: own characters, sets, props); copy a kit only as a start and redraw the cast (no assembly line).
+- `S(t, svg, [[x,y,s],[x,y,s]], fx)` must name only cue keys that are in `seq.json`: a shot timed with `at("n1", 0)` after n1 was cut from seq leaves the WHOLE video blank (all frames empty in the snapshot). Grep `at("` keys against `window.__C.c` after every seq edit.
+- Windows: clip the outside view with an SVG `<clipPath>`; CSS `clip-path: inset()` on SVG groups does not clip.
+- Too long after build (39 s): raise `tempo`/`role_tempo` (≤ 1.18), gaps 0.16, then drop a narration line from `seq` (keep the shot, move it to the next cue) – never rush with atempo > 1.2.
+- Night scenes: sky gradient from `#0e1440` up, not near-black, or the dark creatures vanish; hands/arms entering from the frame edge read as floating limbs: give them a body or cut them.
+
 ## 3D craft (three.js in HyperFrames)
 
 - Everything a pure function of t, drawn in `hf-seek`; no unseeded random.
