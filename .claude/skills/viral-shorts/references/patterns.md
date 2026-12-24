@@ -48,6 +48,8 @@
 - `S(t, svg, [[x,y,s],[x,y,s]], fx)` must name only cue keys that are in `seq.json`: a shot timed with `at("n1", 0)` after n1 was cut from seq leaves the WHOLE video blank (all frames empty in the snapshot). Grep `at("` keys against `window.__C.c` after every seq edit.
 - Windows: clip the outside view with an SVG `<clipPath>`; CSS `clip-path: inset()` on SVG groups does not clip.
 - Too long after build (39 s): raise `tempo`/`role_tempo` (≤ 1.18), gaps 0.16, then drop a narration line from `seq` (keep the shot, move it to the next cue) – never rush with atempo > 1.2.
+- Clarity beats atmosphere (user 24.12 rejected a moody but vague story): show the creature in the first frame, one simple rule the viewer can check (e.g. "count the breath clouds"), on-screen counters/marks for that rule, and a one-line payoff. Kit `karol/lib/carol.js`: parts carry `transform="rotate(a px py)"` attributes tweened with `tl.fromTo(el,{attr:{transform}})` (arms, heads, lock), `.mA/.mB` mouth swap for talking/singing, `.lids` blinks, `.pup` looks, neck/head attr tweens for growth.
+- HUD counters as stacked `.clip` divs flicker or all show at once: draw them as SVG `<text>` inside the shot panel. Caption-timed beats: search `C.caps` only after the shot's cue start (`k.a >= c.n1.s`), or an earlier word with the same text matches.
 - Night scenes: sky gradient from `#0e1440` up, not near-black, or the dark creatures vanish; hands/arms entering from the frame edge read as floating limbs: give them a body or cut them.
 
 ## 3D craft (three.js in HyperFrames)
@@ -79,3 +81,4 @@
 - Renders and long jobs only with `run_in_background` (timeout 7200000), never chained with `&`; after a worker restart check the log for `EXIT` and restart.
 - `nacht_setup.sh` leaves `http.server 8765` running, so its background job never ends: check for the copied projects instead.
 - vidIQ: 3 YouTube uploads/day (reset 09:00 Berlin). `social_post_draft_update` drops `publishAt`: always resend `publishAt` + `privacyStatus`, check `scheduledFor`.
+- Pull a scheduled video back (vidIQ `replaceScheduled` fails, "YouTube kept its publish time"): Windsor `youtube_update_video_details` with `privacy_status: private` and a far-future `publish_at`; delete only with the user's yes.
