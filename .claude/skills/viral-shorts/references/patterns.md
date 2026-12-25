@@ -82,3 +82,8 @@
 - `nacht_setup.sh` leaves `http.server 8765` running, so its background job never ends: check for the copied projects instead.
 - vidIQ: 3 YouTube uploads/day (reset 09:00 Berlin). `social_post_draft_update` drops `publishAt`: always resend `publishAt` + `privacyStatus`, check `scheduledFor`.
 - Pull a scheduled video back (vidIQ `replaceScheduled` fails, "YouTube kept its publish time"): Windsor `youtube_update_video_details` with `privacy_status: private` and a far-future `publish_at`; delete only with the user's yes.
+
+- **Caption lookup for counters:** search from `c[k0].s - 0.05`, not `>= c[k0].s` — the first word cap can start a few ms before the cue and `find` returns undefined, which kills the whole timeline (blank frames). Always open the page once in Playwright and check `pageerror` before snapshotting.
+- **Faces in small door windows:** put the face so the eyes sit in the window centre and keep the vote buttons above the window (camera y lower), or the buttons hide the eyes.
+- **Thumbnail:** take the hook frame (creature face over the setting), not an empty establishing shot.
+- Long eerie role lines: `role_tempo` 1.16 keeps two-part stories under 35 s.
