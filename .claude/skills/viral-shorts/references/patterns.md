@@ -87,3 +87,6 @@
 - **Faces in small door windows:** put the face so the eyes sit in the window centre and keep the vote buttons above the window (camera y lower), or the buttons hide the eyes.
 - **Thumbnail:** take the hook frame (creature face over the setting), not an empty establishing shot.
 - Long eerie role lines: `role_tempo` 1.16 keeps two-part stories under 35 s.
+- **Memory:** the TTS model needs ~9 GB. Never run two TTS jobs, or Chromium (snapshot/render/Playwright), during TTS: OOM kills one (exit 137). After a container restart run `build.py` with `$HOME/.cache/viral-shorts/venv/bin/python` (system python lacks soundfile).
+- **Creepy faces:** a cute face kills the scare. Use dark eye sockets with solid black eyes and a tiny highlight, angled brows and a toothy grin (Moon Man kit `projekte/mond/lib/moon.js`). For a "copy" of a character (mirror reflection), use the same kit figure and toggle a `.evil` black-eye overlay on single beats (kit `projekte/spiegel/lib/mirror.js`: bathroom, mirror with clipped reflection, cloth with a hand bump, hallway with sheet-covered mirrors).
+- **Over-the-shoulder mirror shot:** back of the hero's head large in the foreground, the reflection inside the mirror. It makes a strong hook with a knock ripple from inside.
