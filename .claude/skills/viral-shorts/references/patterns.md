@@ -95,3 +95,5 @@
 - **Two-part thumbnails:** use different frames (P1 the hook, P2 the final creature close-up), never the same image twice.
 - **Container restarts:** check the vidIQ draft status before publishing again. A publish cut off by a restart is still a `draft` and needs one more `social_post_publish`.
 - **Real globe hook** (`projekte/tanzwut`, True Horror format): Natural Earth data from npm `world-atlas` (land-110m + countries-50m cut to the region) baked into `lib/geo.js`, drawn with local `d3-geo` + `d3-array` UMD files. One GSAP tween on a proxy `{t}` calls `draw(t)` in `onUpdate` (orthographic rotate, then scale up), so seeking stays deterministic. Spin about 1.4 s, pin drop, zoom to the country (highlight fill) before the cut. No network at render time.
+
+**Neujahrs-Kit (lib/newyear.js, projekte/silvester):** MAYA/RUTH, `oldYear()` (Kalenderblatt-Körper + Uhrkopf, `.ohand` tickt), `fw()` Feuerwerk, `balcony()`, `wall()` Glastür, `leaf({back})`, `confetti()`. Blick durch die Glastür: Figur bei x≈395 setzen, sonst teilt der Mittelsteg das Gesicht.
